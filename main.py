@@ -7,13 +7,14 @@ import html
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 import feedparser
 import requests
-from deep_translator import GoogleTranslator
+from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 KST = timezone(timedelta(hours=9))
 WEEKDAYS_KO = ("월", "화", "수", "목", "금", "토", "일")
@@ -109,15 +110,55 @@ def contains_korean(text: str) -> bool:
 
 
 def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
-    """Translate non-Korean text into Korean using GoogleTranslator."""
+    """Translate non-Korean text into Korean with multi-provider fallback."""
     if source_lang == "ko" or contains_korean(text):
         return text, False
+
+    # 1) Google Translate gtx endpoint (lightweight JSON, works well on GitHub runners)
+    try:
+        resp = requests.get(
+            "https://translate.googleapis.com/translate_a/single",
+            params={
+                "client": "gtx",
+                "sl": source_lang,
+                "tl": "ko",
+                "dt": "t",
+                "q": text,
+            },
+            headers={"User-Agent": USER_AGENT},
+            timeout=10,
+        )
+        if resp.ok:
+            data = resp.json()
+            translated = "".join(
+                seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0]
+            ).strip()
+            if translated:
+                time.sleep(0.25)
+                return translated, True
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] gtx translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
+
+    # 2) MyMemory fallback (independent server, avoids Google runner IP rate-limits)
+    try:
+        lang_map = {"en": "en-US", "ja": "ja-JP"}
+        mm_source = lang_map.get(source_lang, source_lang)
+        translated = MyMemoryTranslator(source=mm_source, target="ko-KR").translate(text)
+        if translated and translated.strip():
+            time.sleep(0.25)
+            return translated.strip(), True
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] MyMemory translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
+
+    # 3) deep-translator GoogleTranslator final fallback
     try:
         translated = GoogleTranslator(source=source_lang, target="ko").translate(text)
         if translated and translated.strip():
+            time.sleep(0.3)
             return translated.strip(), True
     except Exception as exc:  # noqa: BLE001
-        print(f"[WARN] Translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
+        print(f"[WARN] GoogleTranslator failed ({source_lang}->ko): {exc}", file=sys.stderr)
+
     return text, False
 
 
