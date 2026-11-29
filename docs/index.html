@@ -16,6 +16,9 @@
       --text-muted: #94a3b8;
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.16);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #fb7185;
       --radius: 16px;
     }
 
@@ -43,18 +46,19 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .brand {
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       display: flex;
@@ -63,25 +67,71 @@
     }
 
     .brand-meta {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
-    .refresh-btn {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .collect-btn {
+      background: var(--accent);
+      border: 0;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .collect-btn:hover {
+      opacity: 0.92;
+    }
+
+    .collect-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .icon-btn {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-muted);
       border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      padding: 7px 9px;
+      font-size: 0.82rem;
       cursor: pointer;
     }
 
-    .refresh-btn:hover {
+    .icon-btn:hover {
       background: var(--surface-hover);
       color: var(--text);
     }
+
+    /* Status Toast */
+    .toast {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .toast.show { display: block; }
+    .toast.info { border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; }
+    .toast.ok { border-color: rgba(52, 211, 153, 0.45); color: var(--ok); }
+    .toast.err { border-color: rgba(251, 113, 133, 0.45); color: var(--err); }
 
     /* Segmented League Tabs */
     .tabs {
@@ -372,6 +422,100 @@
       font-size: 0.74rem;
       color: #64748b;
     }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #131d31;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .modal p {
+      margin: 0 0 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal a {
+      color: #60a5fa;
+    }
+
+    .modal input {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fb7185;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: auto;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: 0;
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -381,8 +525,13 @@
         <div class="brand-title">⚾ BASEBALL DAILY BRIEFING</div>
         <div class="brand-meta" id="updated-meta">데이터 불러오는 중...</div>
       </div>
-      <button class="refresh-btn" id="refresh-btn" type="button">↻ 새로고침</button>
+      <div class="header-actions">
+        <button class="collect-btn" id="collect-btn" type="button">⚡ 지금 수집</button>
+        <button class="icon-btn" id="settings-btn" type="button" title="GitHub 토큰 설정">⚙️</button>
+      </div>
     </header>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <nav class="tabs" role="tablist" aria-label="리그 선택">
       <button class="tab-btn active" data-league="KBO" type="button">
@@ -415,7 +564,38 @@
     <p class="footer-note">매일 07:00 KST 자동 업데이트 · 중요도 필터 적용</p>
   </main>
 
+  <!-- One-time PAT Setup Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h3 id="modal-title">⚙️ 원터치 즉시 수집 설정</h3>
+      <p>
+        GitHub에 들어가지 않고 여기서 바로 <strong>⚡ 지금 수집</strong>을 실행하려면,
+        GitHub <strong>Fine-grained 토큰(PAT)</strong>을 본인 기기 브라우저에 딱 1번만 저장해 주세요.<br />
+        • <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 발급 페이지 열기 ↗</a><br />
+        • Repository access: <strong>Only select repositories → parksbaseballbot</strong><br />
+        • Repository permissions: <strong>Actions → Read and write</strong><br />
+        <em>※ 토큰은 이 기기(localStorage)에만 저장되며 외부로 유출되지 않습니다.</em>
+      </p>
+      <input
+        type="password"
+        id="pat-input"
+        placeholder="github_pat_..."
+        autocomplete="off"
+      />
+      <div class="modal-actions">
+        <button class="btn-danger" id="clear-pat-btn" type="button">삭제</button>
+        <button class="btn-secondary" id="close-modal-btn" type="button">닫기</button>
+        <button class="btn-primary" id="save-pat-btn" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const GITHUB_OWNER = "voncarr1735-spec";
+    const GITHUB_REPO = "parksbaseballbot";
+    const WORKFLOW_FILE = "daily-baseball-news.yml";
+    const PAT_STORAGE_KEY = "baseball_dashboard_gh_pat";
+
     const CATEGORIES = ["전체", "이적", "캠프", "로스터", "오피셜", "경기", "주요"];
     const CAMP_GUIDES = {
       KBO: {
@@ -442,6 +622,7 @@
       data: null,
       league: "KBO",
       category: "전체",
+      pollingTimer: null,
     };
 
     function escapeHtml(str) {
@@ -450,6 +631,17 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message, type = "info") {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+    }
+
+    function hideToast() {
+      const toast = document.getElementById("toast");
+      toast.className = "toast";
     }
 
     function renderScores() {
@@ -583,19 +775,94 @@
 
     async function loadData() {
       try {
-        const resp = await fetch(`./data.json?t=${Date.now()}`);
+        const resp = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        state.data = await resp.json();
+        const nextData = await resp.json();
+        const prevIso = state.data?.updated_iso || "";
+        state.data = nextData;
         renderAll();
+        return prevIso && nextData.updated_iso && nextData.updated_iso !== prevIso;
       } catch (err) {
         document.getElementById("updated-meta").textContent = "데이터를 아직 불러오지 못했습니다.";
         document.getElementById("news-list").innerHTML = `
           <div class="empty-state">
             아직 첫 데이터 업데이트 전입니다.<br />
-            GitHub Actions에서 <strong>Run workflow</strong>를 1회 실행해 주세요.
+            우측 상단 <strong>⚡ 지금 수집</strong> 또는 GitHub Actions에서 1회 실행해 주세요.
           </div>
         `;
+        return false;
       }
+    }
+
+    function openModal() {
+      const saved = localStorage.getItem(PAT_STORAGE_KEY) || "";
+      document.getElementById("pat-input").value = saved;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    async function triggerWorkflowCollect() {
+      const token = (localStorage.getItem(PAT_STORAGE_KEY) || "").trim();
+      if (!token) {
+        openModal();
+        return;
+      }
+
+      const btn = document.getElementById("collect-btn");
+      btn.disabled = true;
+      btn.textContent = "수집 요청중...";
+      showToast("⏳ 최신 야구 뉴스 수집을 시작했습니다... (약 30~60초 후 자동 반영 + 텔레그램 발송)", "info");
+
+      try {
+        const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${token}`,
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ ref: "main" }),
+        });
+
+        if (resp.status === 204) {
+          showToast("✅ 수집이 시작되었습니다! 텔레그램으로 곧 도착하며 이 화면도 자동 갱신됩니다.", "ok");
+          startPollingForUpdate();
+        } else if (resp.status === 401 || resp.status === 403) {
+          showToast("❌ 토큰 권한 오류입니다. ⚙️ 버튼에서 토큰(Actions: Read and write)을 다시 확인해 주세요.", "err");
+          openModal();
+        } else {
+          const errText = await resp.text();
+          showToast(`❌ 요청 실패 (${resp.status}): ${errText.slice(0, 80)}`, "err");
+        }
+      } catch (err) {
+        showToast(`❌ 네트워크 오류: ${err.message}`, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ 지금 수집";
+      }
+    }
+
+    function startPollingForUpdate() {
+      if (state.pollingTimer) clearInterval(state.pollingTimer);
+      let attempts = 0;
+      state.pollingTimer = setInterval(async () => {
+        attempts += 1;
+        const updated = await loadData();
+        if (updated) {
+          clearInterval(state.pollingTimer);
+          state.pollingTimer = null;
+          showToast("🎉 최신 뉴스 대시보드가 업데이트되었습니다!", "ok");
+          setTimeout(hideToast, 5000);
+        } else if (attempts >= 18) {
+          clearInterval(state.pollingTimer);
+          state.pollingTimer = null;
+        }
+      }, 6000);
     }
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -608,7 +875,31 @@
       });
     });
 
-    document.getElementById("refresh-btn").addEventListener("click", loadData);
+    document.getElementById("collect-btn").addEventListener("click", triggerWorkflowCollect);
+    document.getElementById("settings-btn").addEventListener("click", openModal);
+    document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+    document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modal-backdrop") closeModal();
+    });
+
+    document.getElementById("save-pat-btn").addEventListener("click", () => {
+      const val = document.getElementById("pat-input").value.trim();
+      if (!val) {
+        showToast("토큰을 입력해 주세요.", "err");
+        return;
+      }
+      localStorage.setItem(PAT_STORAGE_KEY, val);
+      closeModal();
+      showToast("✅ 토큰이 이 기기에 저장되었습니다. 이제 ⚡ 지금 수집을 눌러보세요!", "ok");
+    });
+
+    document.getElementById("clear-pat-btn").addEventListener("click", () => {
+      localStorage.removeItem(PAT_STORAGE_KEY);
+      document.getElementById("pat-input").value = "";
+      closeModal();
+      showToast("저장된 토큰을 삭제했습니다.", "info");
+    });
+
     loadData();
   </script>
 </body>
