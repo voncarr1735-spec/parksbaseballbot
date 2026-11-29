@@ -1,6 +1,6 @@
 {
-  "updated_kst": "2026.11.29 (일) 22:09 KST",
-  "updated_iso": "2026-11-29T22:09:12.311100+09:00",
+  "updated_kst": "2026.11.29 (일) 22:11 KST",
+  "updated_iso": "2026-11-29T22:11:25.540016+09:00",
   "favorite_teams": [],
   "counts": {
     "KBO": 8,
@@ -9,6 +9,20 @@
   },
   "leagues": {
     "KBO": [
+      {
+        "title": "'기적의 업셋' 삼성, 20년 만에 우승 퍼레이드…그런데 구자욱·원태인 없다, 왕조 재현하려면 재계약 필수 - 머니투데이",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9RM0RIYjRBS3g0amlHdkhRLWxRT1NXb1NzWVlaSmhhcFRCOGxqOHhHRGptMXV2VXNILUh0QzJOekdoNk9oXzRGbGI1RFV4VGg0SE11S0RnVlgxUTZnYUJHOENrXzhXQjc4OHotRU9xMNIBb0FVX3lxTE9RM0RIYjRBS3g0amlHdkhRLWxRT1NXb1NzWVlaSmhhcFRCOGxqOHhHRGptMXV2VXNILUh0QzJOekdoNk9oXzRGbGI1RFV4VGg0SE11S0RnVlgxUTZnYUJHOENrXzhXQjc4OHotRU9xMA?oc=5",
+        "source": "머니투데이",
+        "category": "이적",
+        "team_ids": [
+          "kbo-samsung"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "4시간 전",
+        "published_iso": "2026-11-29T17:41:00+09:00"
+      },
       {
         "title": "\"말도 안돼. 한국에 간다고?\" 독립리그 MVP의 깜짝 SSG행에 화들짝 놀란 日…아시아쿼터로 15만달러 계약",
         "original_title": "",
@@ -100,20 +114,6 @@
         "translated": false,
         "age_label": "10시간 전",
         "published_iso": "2026-11-29T12:03:42+09:00"
-      },
-      {
-        "title": "\"(홍)창기에 FA 조언? 개인이 잘 결정할 일이라...\" LG 잔류 택한 박해민, 말 아꼈지만 동행 희망? \"좋은 수비수 있으니 투수들 쫄지 마라\"",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5BYUZtTElUUHQxOUxHajVpQTNvYWdfLThHdVJ6NDFMYVFMSlhCTVBPOTR4dmhyMGJZTmVzRWpMd3dHUThtZGt5ekZiVkZQcm9TTmx6MDB5R29YdUNIdFdGag?oc=5",
-        "source": "마이데일리",
-        "category": "이적",
-        "team_ids": [
-          "kbo-lg"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "12시간 전",
-        "published_iso": "2026-11-29T10:05:00+09:00"
       }
     ],
     "MLB": [
@@ -231,30 +231,6 @@
     ],
     "NPB": [
       {
-        "title": "SSG 새 아시아쿼터 찾았다, ‘日 독립리그 MVP’ 이시와타 다이키 15만 달러 계약 [공식 발표] - 머니투데이",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBhclQ5Y2xGWXVrVHlqMW85cFkwazNvUnVtRWxCVFlBX2FUdzdfSnEyS284Rk04V0pWb1RYWmR5R2l0NTJXaVFtVmJGVlZfVEdWZnNON0k0dVhVREtIOXhxalpwRENCTk9TVFJyb3QyWdIBb0FVX3lxTFBhclQ5Y2xGWXVrVHlqMW85cFkwazNvUnVtRWxCVFlBX2FUdzdfSnEyS284Rk04V0pWb1RYWmR5R2l0NTJXaVFtVmJGVlZfVEdWZnNON0k0dVhVREtIOXhxalpwRENCTk9TVFJyb3QyWQ?oc=5",
-        "source": "머니투데이",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "12시간 전",
-        "published_iso": "2026-11-29T10:01:00+09:00"
-      },
-      {
-        "title": "[공식발표]'이제 타자 한명만 남았다' NPB 출신 153km 아시아쿼터 영입 완료",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPMXRyd2Vpb3NHc0pIQ2Z6cUIwd05WUGF6YW9PVEp2TFJEbFN6VU1PR3BlZ3FrY3BkRHJmM0VIRjJxVEdRbW4zeHFkR2h3bzk5eVN0aWN5R05NSTMzMmU2akVjYVMwckxWVFdnODNQLXRieTB5cFNSY1poeTZTM2hfbTJBWQ?oc=5",
-        "source": "조선일보",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "10시간 전",
-        "published_iso": "2026-11-29T11:11:00+09:00"
-      },
-      {
         "title": "【프로야구 은퇴·퇴단 특집 2026】은퇴, 퇴단, 자유계약, 전력외 통고, 트레이드, FA, 이번 시즌의 현역 은퇴·퇴단 선수 일람 | 야구 정리 - 주간 베이스볼 ONLINE",
         "original_title": "【プロ野球 引退・退団特集2026】引退、退団、自由契約、戦力外通告、トレード、FA、今季の現役引退・退団選手一覧 | 野球まとめ - 週刊ベースボールONLINE",
         "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1FZTRGSkxaZzBDWVlhX3dqLXVQRkV6bGQ5TGxJUVhhUGthaXFlMFpVdTVSSGZMajBnV1lBeVV2bXNRVHlxVWtIMHFETnNhdGIwMDZ1TjRpUzExWXFvYVNWVWZ1RTk0LXlUNkVUc1FJd0U5Sk1mWnA4bzVn0gF_QVVfeXFMTW0xV1E5bndFbGxpRFNBWVZ0V2dCR3FIbFM4RkM5UUhaMTlRNGVhTklsdUsxckNfSDYtVi1wSzBRcFhSOER4MGV3TWlWNm5UNkFfVnd4Sk5PckxzNE5ncUwtQ2tCNEZIZzJpZFlieU1ySVhFS0laTHVDeFNDdVlVdw?oc=5",
@@ -265,30 +241,6 @@
         "translated": true,
         "age_label": "8시간 전",
         "published_iso": "2026-11-29T14:07:33+09:00"
-      },
-      {
-        "title": "'진짜 미쳤다' 충격 방출→日 독립리그 제패→2억에 한국행, 어떻게 이런 선수를…\"日 국대 경험 있는 실력파, 韓에서 다시 빛 발휘할까\"",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFByNFVsTzZRY3VMWEpSU05lbXQ4dFd5U3ZaSklOdXhMaUFEbTEzUGZ2Z1B4aEJ2aVVuWWF6YzF2UXJ0SGV6MGlDYjBmbHc4eWR5N2hISEdRcDRXRGRCQWpKWA?oc=5",
-        "source": "마이데일리",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "2시간 전",
-        "published_iso": "2026-11-29T19:41:00+09:00"
-      },
-      {
-        "title": "\"와, 거짓말이지?\" 방출 1년 만에 SSG 이적 선택, 日 야구팬들 왜 깜짝 놀랐나 - 머니투데이",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBaTEdFM09wMS1UUk9kb0h4Unh0LXhtdWQ0RGJoTnp1TWZ4aUlRM2l2cXI5NzM3TV81MVdiRThjMTNLNkxTMjVDOXZCWms1X3dBbFMyWW50endLQVNPUURMQmRwcFJ2dFV5X3dkUDZOSdIBb0FVX3lxTFBaTEdFM09wMS1UUk9kb0h4Unh0LXhtdWQ0RGJoTnp1TWZ4aUlRM2l2cXI5NzM3TV81MVdiRThjMTNLNkxTMjVDOXZCWms1X3dBbFMyWW50endLQVNPUURMQmRwcFJ2dFV5X3dkUDZOSQ?oc=5",
-        "source": "머니투데이",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "2시간 전",
-        "published_iso": "2026-11-29T19:20:00+09:00"
       },
       {
         "title": "2026년 프로야구 FA 이적·포스팅 주목 선수 일람 | 야구 정리 - 주간 베이스볼 ONLINE",
@@ -325,6 +277,56 @@
         "translated": true,
         "age_label": "2시간 전",
         "published_iso": "2026-11-29T19:20:00+09:00"
+      },
+      {
+        "title": "우에하라 코지씨, 우승 퍼레이드는 “회사가 쉬게 될 정도로 현지가 열광해 주는 것이 매우 고맙다”",
+        "original_title": "上原浩治氏、優勝パレードは「会社が休みになるくらい地元が熱狂してくれるのですごくありがたい」",
+        "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBzRWhyR1VOeGRBNXp5cW5TMUVBMTZkT3VTR0tuajhWWTZKcUtZX3R1UkFaQW1HUHZ6SjAxeFpqQWZVUVc5dGFZdHlR?oc=5",
+        "source": "BASEBALL KING",
+        "category": "경기",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "9시간 전",
+        "published_iso": "2026-11-29T12:11:48+09:00"
+      },
+      {
+        "title": "사토와 구리하라가 MVP 신인왕은 다케마루와 마에다 유우",
+        "original_title": "佐藤と栗原がＭＶＰ 新人王は竹丸と前田悠",
+        "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFB2ZTRCNkJJQmVvU0VkRlF5WTIzY3FQRVVqenRlQkpxdEdidGZuREdzaVhxSzFuZjVLUEg1c2NsZDBlcUYyVkRuRFlLeU9xcDBZU3c?oc=5",
+        "source": "山陽新聞",
+        "category": "주요",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "2시간 전",
+        "published_iso": "2026-11-29T19:51:30+09:00"
+      },
+      {
+        "title": "순위표 - 프로야구 세파12구단 속보 & 데이터 | 스포츠 불 (스포블)",
+        "original_title": "順位表 - プロ野球 セ・パ12球団 速報 & データ | スポーツブル (スポブル)",
+        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFA1S2NIRWZTNlNrV2kzY01feFFxNzBTWUpueGJwem5rMzhCT3VpamJtZmoxVGxEY3Uwa2Q2SkkwUzROaS1nc05UUWpTMG9RX0Vjckwydw?oc=5",
+        "source": "スポーツブル",
+        "category": "주요",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "2시간 전",
+        "published_iso": "2026-11-29T19:18:26+09:00"
+      },
+      {
+        "title": "거인 입단·관련 타로 「14세의 결단」은 프로야구의 미래를 바꾸는 것인가? 「고시엔을 목표로 할 수 없다」 「대학 야구부에 입부할 수 없다」… NPB 구단의 U18 유스팀 창설의 장벽이 되는 「프로아마 규정」",
+        "original_title": "巨人入団・関連太郎「14歳の決断」はプロ野球の未来を変えるのか？「甲子園を目指せない」「大学野球部に入部できない」…NPB球団のU18ユースチーム創設の障壁となる「プロアマ規定」（NEWSポストセブン）",
+        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1wakZCclRmWGMwMS1KSWx0LUFHT2FSU0JlWE1lbkc2M3RDRmJhN3AyY0hJaWIxZXhvRGZzQjRHX2NhWUNFa3MweVhsMkRqZXBEaTE1QkRZUWpmS2NvWGFfLWZma1A4YV9kcDZoMlRZd2sxaFJvbm1GbkJvOTZ5S1k?oc=5",
+        "source": "Yahoo!ニュース",
+        "category": "주요",
+        "team_ids": [
+          "npb-giants"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "10시간 전",
+        "published_iso": "2026-11-29T11:15:00+09:00"
       }
     ]
   },
@@ -337,7 +339,7 @@
         "team_id": "kbo-lg",
         "thumbnail": "https://i.ytimg.com/vi/4N-PKHc9J8k/hqdefault.jpg",
         "translated": false,
-        "age_label": "16분 전"
+        "age_label": "18분 전"
       },
       {
         "title": "V9블루웨이브 류지혁 우승공약 𝑳𝑶𝑽𝑬 𝑺𝑯𝑶𝑻 직캠 (Full ver.)",
@@ -346,7 +348,7 @@
         "team_id": "kbo-samsung",
         "thumbnail": "https://i.ytimg.com/vi/mx_kf-bE2FM/hqdefault.jpg",
         "translated": false,
-        "age_label": "54분 전"
+        "age_label": "56분 전"
       },
       {
         "title": "💥설거지 논쟁💥 여사친이 좋아하는 사람은 누구? [왁갸지껄]",
@@ -432,7 +434,7 @@
         "age_label": "11시간 전"
       },
       {
-        "title": "일본 슈퍼스타 사토 테루아키가 컵스와 계약을 맺었습니다. (월드 베이스볼 클래식 하이라이트) | 佐藤輝메이메이하이라이트",
+        "title": "일본의 슈퍼스타 사토 테루아키가 컵스와 계약을 맺었습니다. (월드 베이스볼 클래식 하이라이트) | 佐藤輝메이메이하이라이트",
         "link": "https://www.youtube.com/watch?v=3U9EM7ewB88",
         "channel": "MLB 공식",
         "team_id": "",
@@ -441,7 +443,7 @@
         "age_label": "1일 전"
       },
       {
-        "title": "전체 2026 월드 시리즈 게임 4: Williamson의 끝내기 경기, Rays가 탈락(Brewers vs. Rays)",
+        "title": "전체 2026년 월드 시리즈 게임 4: Williamson의 끝내기 경기, Rays가 탈락(Brewers vs. Rays)",
         "link": "https://www.youtube.com/watch?v=uER7lhEJyIs",
         "channel": "MLB 공식",
         "team_id": "",
