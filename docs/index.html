@@ -172,6 +172,37 @@
       font-size: 0.72rem;
     }
 
+    /* AI 3-Line Briefing Card */
+    .briefing-card {
+      display: none;
+      margin-bottom: 13px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(129, 140, 248, 0.08));
+      border: 1px solid rgba(96, 165, 250, 0.32);
+    }
+
+    .briefing-card.show {
+      display: block;
+    }
+
+    .briefing-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .briefing-list {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
     /* Status Toast */
     .toast {
       display: none;
@@ -716,6 +747,8 @@
     <div class="fav-bar" id="fav-bar"></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <section class="briefing-card" id="briefing-card" aria-label="오늘 야구계 3줄 핵심 브리핑"></section>
+
     <nav class="tabs" role="tablist" aria-label="리그 선택">
       <button class="tab-btn active" data-league="KBO" type="button">
         🇰🇷 KBO <span class="tab-count" id="count-KBO">0</span>
@@ -733,7 +766,7 @@
     <section class="news-list" id="news-list" aria-live="polite"></section>
 
     <div class="section-label">
-      <span>🎥 구단·리그 공식 유튜브</span>
+      <span id="yt-section-title">🎥 KBO 구단 공식 유튜브</span>
       <span id="yt-subtitle" style="font-weight:500;font-size:0.72rem;">공식 RSS</span>
     </div>
     <section class="yt-strip" id="yt-strip" aria-label="공식 유튜브 영상"></section>
@@ -1064,10 +1097,35 @@
         .join("");
     }
 
+    function renderBriefing() {
+      const card = document.getElementById("briefing-card");
+      const lines = state.data?.ai_briefing || [];
+      if (!Array.isArray(lines) || lines.length === 0) {
+        card.className = "briefing-card";
+        card.innerHTML = "";
+        return;
+      }
+      card.innerHTML = `
+        <div class="briefing-title">🧠 오늘 야구계 핵심 3줄 브리핑</div>
+        <ul class="briefing-list">
+          ${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
+        </ul>
+      `;
+      card.className = "briefing-card show";
+    }
+
     function renderYouTube() {
       const strip = document.getElementById("yt-strip");
+      const titleEl = document.getElementById("yt-section-title");
       const subtitle = document.getElementById("yt-subtitle");
       const videos = (state.data?.youtube && state.data.youtube[state.league]) || [];
+
+      const ytHeaders = {
+        KBO: "🎥 🇰🇷 KBO 10개 구단 공식 유튜브",
+        MLB: "🎥 🇺🇸 MLB 공식 유튜브",
+        NPB: "🎥 🇯🇵 NPB 12개 구단 공식 유튜브",
+      };
+      titleEl.textContent = ytHeaders[state.league] || "🎥 구단 공식 유튜브";
 
       if (videos.length === 0) {
         subtitle.textContent = "수집 대기";
@@ -1104,6 +1162,7 @@
     function renderAll() {
       renderFavBar();
       if (!state.data) return;
+      renderBriefing();
       const total =
         (state.data.counts?.KBO || 0) +
         (state.data.counts?.MLB || 0) +
