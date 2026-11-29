@@ -45,28 +45,39 @@
 
     .header {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
+      flex-direction: column;
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .brand {
+    .header-top {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .brand-title {
-      font-size: 1.08rem;
+      font-size: 1.12rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
 
     .brand-meta {
       font-size: 0.75rem;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .header-actions {
@@ -80,10 +91,11 @@
       background: var(--gold-soft);
       border: 1px solid rgba(251, 191, 36, 0.38);
       color: var(--gold);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.76rem;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.75rem;
       font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
     }
 
@@ -95,10 +107,11 @@
       background: var(--accent);
       border: 0;
       color: #ffffff;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.76rem;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.75rem;
       font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
     }
@@ -733,14 +746,16 @@
 <body>
   <main class="container">
     <header class="header">
-      <div class="brand">
+      <div class="header-top">
         <div class="brand-title">⚾ BASEBALL BRIEFING</div>
-        <div class="brand-meta" id="updated-meta">데이터 불러오는 중...</div>
-      </div>
-      <div class="header-actions">
-        <button class="fav-btn" id="fav-btn" type="button">⭐ 응원구단</button>
-        <button class="collect-btn" id="collect-btn" type="button">⚡ 지금 수집</button>
         <button class="icon-btn" id="settings-btn" type="button" title="GitHub 토큰 설정">⚙️</button>
+      </div>
+      <div class="header-bottom">
+        <div class="brand-meta" id="updated-meta">데이터 불러오는 중...</div>
+        <div class="header-actions">
+          <button class="fav-btn" id="fav-btn" type="button">⭐ 응원</button>
+          <button class="collect-btn" id="collect-btn" type="button">⚡ 지금 수집</button>
+        </div>
       </div>
     </header>
 
@@ -789,8 +804,8 @@
     <div class="modal">
       <h3 id="fav-modal-title">⭐ 내 응원 구단 선택 (KBO·MLB·NPB 52개 팀)</h3>
       <p>
-        응원 구단을 선택하면 대시보드에서 최상단 하이라이트 및 필터링이 적용되고,
-        <strong>텔레그램 반영</strong>을 누르면 앞으로의 텔레그램 알림과 공식 유튜브 수집도 선택한 구단 기준으로 자동 동기화됩니다.
+        <strong>저장 (즉시 필터)</strong>을 누르면 재수집 없이 화면에서 바로 응원 구단 하이라이트 및 필터링이 적용됩니다.<br />
+        <em>※ 텔레그램 아침 알림에도 반영하고 싶을 때만 <strong>텔레그램 반영(재수집)</strong>을 눌러주세요.</em>
       </p>
       <div class="team-tabs" id="modal-team-tabs">
         <button class="team-tab active" data-league="KBO" type="button">🇰🇷 KBO (10)</button>
@@ -801,8 +816,8 @@
       <div class="modal-actions">
         <button class="btn-danger" id="clear-favs-btn" type="button">초기화</button>
         <button class="btn-secondary" id="close-fav-btn" type="button">닫기</button>
-        <button class="btn-secondary" id="save-fav-local-btn" type="button">화면만 저장</button>
-        <button class="btn-primary" id="save-fav-sync-btn" type="button">저장 + 텔레그램 반영</button>
+        <button class="btn-secondary" id="save-fav-sync-btn" type="button">텔레그램 반영(재수집)</button>
+        <button class="btn-primary" id="save-fav-local-btn" type="button">저장 (즉시 필터)</button>
       </div>
     </div>
   </div>
@@ -922,7 +937,7 @@
     function renderFavBar() {
       const bar = document.getElementById("fav-bar");
       const btn = document.getElementById("fav-btn");
-      btn.textContent = state.favorites.length > 0 ? `⭐ 응원(${state.favorites.length})` : "⭐ 응원구단";
+      btn.textContent = state.favorites.length > 0 ? `⭐ 응원(${state.favorites.length})` : "⭐ 응원";
 
       if (state.favorites.length === 0) {
         bar.className = "fav-bar";
@@ -1167,8 +1182,12 @@
         (state.data.counts?.KBO || 0) +
         (state.data.counts?.MLB || 0) +
         (state.data.counts?.NPB || 0);
+      const compactTime = (state.data.updated_kst || "")
+        .replace(/^\d{4}\./, "")
+        .replace(/\s*\((.)\)\s*/, "($1) ")
+        .replace(/\s*KST$/, "");
       document.getElementById("updated-meta").textContent =
-        `${state.data.updated_kst || ""} · 총 ${total}건`;
+        `${compactTime} · ${total}건`;
 
       ["KBO", "MLB", "NPB"].forEach((lg) => {
         document.getElementById(`count-${lg}`).textContent =
