@@ -1,0 +1,19 @@
+{
+  "updated_kst": "초기 데이터 대기 중",
+  "updated_iso": "",
+  "counts": {
+    "KBO": 0,
+    "MLB": 0,
+    "NPB": 0
+  },
+  "leagues": {
+    "KBO": [],
+    "MLB": [],
+    "NPB": []
+  },
+  "scores": {
+    "MLB": [],
+    "KBO": [],
+    "NPB": []
+  }
+}

@@ -1,10 +1,11 @@
-"""Daily KBO, MLB, and NPB news dashboard collector and Telegram notifier."""
+"""Daily KBO, MLB, and NPB news collector, Telegram card bot, and Web Dashboard data builder."""
 
 from __future__ import annotations
 
 import argparse
 import calendar
 import html
+import json
 import os
 import re
 import sys
@@ -18,18 +19,31 @@ import requests
 from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 KST = timezone(timedelta(hours=9))
+US_ET = timezone(timedelta(hours=-5))
 WEEKDAYS_KO = ("월", "화", "수", "목", "금", "토", "일")
 TELEGRAM_VISIBLE_MAX = 3600
 REQUEST_TIMEOUT = 20
 MAX_ARTICLE_AGE_HOURS = 36
-USER_AGENT = "BaseballNewsBot/3.0 (+https://github.com)"
+USER_AGENT = "BaseballNewsBot/4.0 (+https://github.com)"
 
-# RSS feed definitions per league.
+DEFAULT_DASHBOARD_URL = "https://voncarr1735-spec.github.io/parksbaseballbot/"
+DEFAULT_DATA_OUTPUT = Path("docs/data.json")
+
+# Portal URLs for Telegram 6-button layout and Web Dashboard quick links.
+PORTAL_LINKS: dict[str, str] = {
+    "dashboard": DEFAULT_DASHBOARD_URL,
+    "statiz": "https://statiz.sporki.com/",
+    "naver": "https://m.sports.naver.com/kbaseball/index",
+    "kbo": "https://www.koreabaseball.com/",
+    "mlb": "https://www.mlb.com/news",
+    "npb": "https://npb.jp/",
+}
+
+# RSS feed definitions per league (no web scraping; official/Google RSS only).
 LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
     "KBO": {
         "flag": "🇰🇷",
         "title": "KBO 리그",
-        "portal_url": "https://www.koreabaseball.com/",
         "feeds": [
             {
                 "url": "https://news.google.com/rss/search?q=KBO+%ED%94%84%EB%A1%9C%EC%95%BC%EA%B5%AC+when:1d&hl=ko&gl=KR&ceid=KR:ko",
@@ -41,7 +55,6 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
     "MLB": {
         "flag": "🇺🇸",
         "title": "MLB 메이저리그",
-        "portal_url": "https://www.mlb.com/news",
         "feeds": [
             {
                 "url": "https://www.mlb.com/feeds/news/rss.xml",
@@ -58,7 +71,6 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
     "NPB": {
         "flag": "🇯🇵",
         "title": "NPB 일본프로야구",
-        "portal_url": "https://npb.jp/",
         "feeds": [
             {
                 "url": "https://news.google.com/rss/search?q=NPB+%E3%83%97%E3%83%AD%E9%87%8E%E7%90%83+when:1d&hl=ja&gl=JP&ceid=JP:ja",
@@ -78,16 +90,13 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
 NOISE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     re.compile(pat, re.IGNORECASE)
     for pat in (
-        # Korean fluff / photo / betting / promo
         r"\[포토\]|\[사진\]|\[영상\]|\[화보\]|포토뉴스|움짤",
         r"치어리더|시구|시타|인스타|SNS\s*화제|미모|몸매|여신",
         r"프로토|스포츠토토|배당률|승부예측|토토|베팅",
         r"굿즈|할인|프로모션|이벤트\s*진행|경품|사은품|티켓\s*예매|퀴즈|운세",
-        # English betting / fantasy / merch / trivia
         r"\b(odds|parlay|betting|sportsbook|draftkings|fanduel|best bets|picks against)\b",
         r"\b(fantasy baseball|waiver wire|start/sit|mock draft promo)\b",
         r"\b(bobblehead|giveaway|merch|jersey sale|promo code|tickets? on sale|trivia|quiz)\b",
-        # Japanese fluff / promo / gravure
         r"グラビア|チアガール|始球式|グッズ|キャンペーン|チケット販売|クイズ|写真特集|美少女|タレント",
     )
 )
@@ -105,6 +114,16 @@ CATEGORY_RULES: tuple[tuple[str, int, re.Pattern[str]], ...] = (
         ),
     ),
     (
+        "캠프",
+        3,
+        re.compile(
+            r"스프링캠프|연습경기|청백전|시범경기|평가전|교육리그|오키나와\s*캠프|애리조나\s*캠프|"
+            r"\b(spring training|cactus league|grapefruit league|exhibition game|scrimmage|camp)\b|"
+            r"春季キャンプ|練習試合|紅白戦|オープン戦|対外試合",
+            re.IGNORECASE,
+        ),
+    ),
+    (
         "로스터",
         3,
         re.compile(
@@ -118,9 +137,9 @@ CATEGORY_RULES: tuple[tuple[str, int, re.Pattern[str]], ...] = (
         "오피셜",
         3,
         re.compile(
-            r"감독|선임|경질|사퇴|코치|단장|드래프트|공식\s*발표|확정|WBC|대표팀|프리미어12|스프링캠프|"
-            r"\b(manager|hire[ds]?|fired|resign\w*|coach|GM|draft|official|WBC|spring training|Hall of Fame|HOF)\b|"
-            r"監督|就任|退任|解任|コーチ|ドラフト|公式発表|侍ジャパン|キャンプ",
+            r"감독|선임|경질|사퇴|코치|단장|드래프트|공식\s*발표|확정|WBC|대표팀|프리미어12|"
+            r"\b(manager|hire[ds]?|fired|resign\w*|coach|GM|draft|official|WBC|Hall of Fame|HOF)\b|"
+            r"監督|就任|退任|解任|コーチ|ドラフト|公式発表|侍ジャパン",
             re.IGNORECASE,
         ),
     ),
@@ -136,7 +155,6 @@ CATEGORY_RULES: tuple[tuple[str, int, re.Pattern[str]], ...] = (
     ),
 )
 
-# Bonus keywords for major stars and Korean players in overseas leagues.
 STAR_BONUS_PATTERN = re.compile(
     r"이정후|김하성|김혜성|배지환|고우석|류현진|김광현|양현종|김도영|안우진|문동주|원태인|"
     r"오타니|야마모토|사사키|다르빗슈|저지|소토|베츠|프리먼|트라웃|"
@@ -204,7 +222,6 @@ def classify_and_score(title: str, source: str, feed_rank: int) -> tuple[str, in
     if source in ("MLB.com", "연합뉴스", "뉴시스", "뉴스1", "KBS", "MBC", "SBS", "ESPN"):
         score += 1
 
-    # Slight boost for top-ranked feed items (editorially prominent)
     if feed_rank < 5:
         score += 2
     elif feed_rank < 10:
@@ -247,7 +264,7 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
     if source_lang == "ko" or contains_korean(text):
         return text, False
 
-    # 1) Google Translate gtx endpoint (lightweight JSON, works well on GitHub runners)
+    # 1) Google Translate gtx endpoint
     try:
         resp = requests.get(
             "https://translate.googleapis.com/translate_a/single",
@@ -272,7 +289,7 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] gtx translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
 
-    # 2) MyMemory fallback (independent server, avoids Google runner IP rate-limits)
+    # 2) MyMemory fallback
     try:
         lang_map = {"en": "en-US", "ja": "ja-JP"}
         mm_source = lang_map.get(source_lang, source_lang)
@@ -283,7 +300,7 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] MyMemory translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
 
-    # 3) deep-translator GoogleTranslator final fallback
+    # 3) deep-translator GoogleTranslator fallback
     try:
         translated = GoogleTranslator(source=source_lang, target="ko").translate(text)
         if translated and translated.strip():
@@ -332,6 +349,8 @@ def fetch_feed_entries(
         entries.append(
             {
                 "title": clean_title,
+                "display_title": clean_title,
+                "translated": False,
                 "link": link,
                 "source": final_source,
                 "lang": feed_cfg["lang"],
@@ -374,11 +393,9 @@ def collect_league_news(
             seen_links.add(entry["link"])
             if norm:
                 seen_titles.add(norm)
-            # Slight preference for primary feed (original MLB/NPB sources)
             entry["primary_bonus"] = 1 if feed_idx == 0 else 0
             candidates.append(entry)
 
-    # Sort by importance score first, then recency
     candidates.sort(
         key=lambda x: (
             x["score"] + x["primary_bonus"],
@@ -388,17 +405,106 @@ def collect_league_news(
         reverse=True,
     )
 
-    # Keep only substantive items meeting min_score (may be fewer than max_items)
     important = [item for item in candidates if item["score"] >= min_score]
-    if not important and candidates:
-        # Quiet day fallback: still show top 3 if anything was found
-        return candidates[: min(3, max_items)]
+    selected = important[:max_items] if important else candidates[: min(3, max_items)]
 
-    return important[:max_items]
+    # Translate foreign headlines once so Telegram and Web Dashboard share results.
+    for item in selected:
+        display_title, was_translated = translate_to_korean(item["title"], item["lang"])
+        item["display_title"] = display_title
+        item["translated"] = was_translated
+
+    return selected
+
+
+def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
+    """Fetch official MLB games/scores (Spring Training, Regular, Postseason) via MLB Stats API."""
+    now_et = now_utc.astimezone(US_ET)
+    dates_to_check = [
+        (now_et - timedelta(days=1)).strftime("%Y-%m-%d"),
+        now_et.strftime("%Y-%m-%d"),
+    ]
+    game_type_labels = {
+        "S": "시범",
+        "E": "연습",
+        "R": "정규",
+        "F": "WC",
+        "D": "DS",
+        "L": "CS",
+        "W": "WS",
+    }
+    status_map = {
+        "Final": "종료",
+        "Game Over": "종료",
+        "Completed Early": "종료",
+        "In Progress": "진행중",
+        "Scheduled": "예정",
+        "Pre-Game": "경기전",
+        "Warmup": "워밍업",
+        "Postponed": "연기",
+        "Cancelled": "취소",
+    }
+
+    games: list[dict[str, Any]] = []
+    seen_pks: set[int] = set()
+
+    for date_str in dates_to_check:
+        try:
+            resp = requests.get(
+                "https://statsapi.mlb.com/api/v1/schedule",
+                params={"sportId": 1, "date": date_str},
+                headers={"User-Agent": USER_AGENT},
+                timeout=12,
+            )
+            if not resp.ok:
+                continue
+            payload = resp.json()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] MLB Stats API fetch failed ({date_str}): {exc}", file=sys.stderr)
+            continue
+
+        for date_block in payload.get("dates", []):
+            for g in date_block.get("games", []):
+                pk = g.get("gamePk")
+                if pk in seen_pks:
+                    continue
+                seen_pks.add(pk)
+
+                away = g.get("teams", {}).get("away", {})
+                home = g.get("teams", {}).get("home", {})
+                away_name = away.get("team", {}).get("name", "AWAY")
+                home_name = home.get("team", {}).get("name", "HOME")
+                away_score = away.get("score")
+                home_score = home.get("score")
+                raw_status = g.get("status", {}).get("detailedState", "")
+                status_ko = status_map.get(raw_status, raw_status or "예정")
+                gtype = game_type_labels.get(g.get("gameType", ""), "")
+
+                games.append(
+                    {
+                        "date": date_str,
+                        "game_type": gtype,
+                        "away_team": away_name.split()[-1],
+                        "home_team": home_name.split()[-1],
+                        "away_score": away_score,
+                        "home_score": home_score,
+                        "status": status_ko,
+                    }
+                )
+
+    return games[:12]
+
+
+def shorten_for_telegram(title: str, max_chars: int = 62) -> str:
+    """Keep Telegram headlines crisp and scannable on mobile screens."""
+    cleaned = re.sub(r"\s+", " ", title).strip()
+    if len(cleaned) <= max_chars:
+        return cleaned
+    return cleaned[: max_chars - 1].rstrip() + "…"
 
 
 def render_league_card(league: str, items: list[dict[str, Any]]) -> str:
-    """Render a single league section as a sleek Telegram blockquote card."""
+    """Render a league as an expandable Telegram blockquote card with separate link tag."""
     cfg = LEAGUE_FEEDS[league]
     header = f"{cfg['flag']} <b>{cfg['title']}</b>  <code>{len(items)}건</code>"
 
@@ -407,35 +513,32 @@ def render_league_card(league: str, items: list[dict[str, Any]]) -> str:
 
     body_lines: list[str] = []
     for idx, item in enumerate(items, start=1):
-        display_title, was_translated = translate_to_korean(
-            item["title"], item["lang"]
-        )
-        safe_title = html.escape(display_title)
+        safe_title = html.escape(shorten_for_telegram(item["display_title"]))
         safe_link = html.escape(item["link"], quote=True)
         safe_source = html.escape(item["source"])
         safe_cat = html.escape(item["category"])
 
         meta_parts = [safe_source]
-        if was_translated:
+        if item["translated"]:
             meta_parts.append("번역")
         if item["age_label"]:
             meta_parts.append(item["age_label"])
         meta_str = " · ".join(meta_parts)
 
         body_lines.append(
-            f'<b>{idx:02d}</b> <b>[{safe_cat}]</b> <a href="{safe_link}">{safe_title}</a>\n'
+            f'<b>{idx:02d}</b> <b>[{safe_cat}]</b> {safe_title} <a href="{safe_link}">[기사↗]</a>\n'
             f"└ <i>{meta_str}</i>"
         )
 
     card_body = "\n".join(body_lines)
-    return f"{header}\n<blockquote>{card_body}</blockquote>"
+    return f"{header}\n<blockquote expandable>{card_body}</blockquote>"
 
 
 def build_dashboard_sections(
     news_by_league: dict[str, list[dict[str, Any]]],
     now_kst: datetime,
 ) -> list[str]:
-    """Build structured HTML sections (header + league cards + footer)."""
+    """Build structured HTML sections (header + expandable league cards + footer)."""
     weekday = WEEKDAYS_KO[now_kst.weekday()]
     date_str = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
     total_count = sum(len(items) for items in news_by_league.values())
@@ -453,7 +556,7 @@ def build_dashboard_sections(
         render_league_card(league, news_by_league[league])
         for league in ("KBO", "MLB", "NPB")
     ]
-    footer = "<i>※ 중요도 필터 적용 (리그당 최대 8건 · 매일 07:00 KST)</i>"
+    footer = "<i>※ 각 리그 카드를 탭하면 전체 기사가 펼쳐집니다 (매일 07:00 KST)</i>"
     return [header, *cards, footer]
 
 
@@ -463,7 +566,7 @@ def summarize_with_gemini(
     api_key: str,
     model: str = "gemini-4-hydrogen",
 ) -> str:
-    """Use Gemini API (google-genai) to curate, translate, and summarize into cards."""
+    """Use Gemini API (google-genai) to curate and summarize into expandable cards."""
     from google import genai
 
     client = genai.Client(api_key=api_key)
@@ -486,24 +589,19 @@ def summarize_with_gemini(
 
     system_instruction = (
         "당신은 한국 야구팬을 위한 전문 스포츠 뉴스 에디터입니다. "
-        "주어진 KBO, MLB, NPB 최신 기사 목록에서 중요도가 낮거나 중복되는 기사는 과감히 제외하고, "
+        "주어진 KBO, MLB, NPB 최신 기사 목록에서 중요도가 낮거나 중복되는 기사는 제외하고, "
         "각 리그별 핵심 뉴스만 최대 8건까지 선별해 텔레그램 HTML 카드 대시보드로 작성하세요.\n"
         "규칙:\n"
-        "1. 허용되는 HTML 태그만 사용: <b>, <i>, <code>, <blockquote>, <a href=\"...\"> (마크다운 **, ## 금지)\n"
-        "2. 각 리그 목록 전체는 반드시 <blockquote>...</blockquote> 태그로 감싸 카드 형태로 표현\n"
-        "3. 영어(en)와 일본어(ja) 기사는 자연스러운 한국어 스포츠 기사체로 번역·요약하고 '· 번역' 표기\n"
-        "4. 각 항목 형식: `<b>01</b> <b>[이적]</b> <a href=\"URL\">핵심 요약 제목</a>\\n└ <i>출처 · 번역 · 시간</i>`\n"
-        "5. 중요하지 않은 기사가 많으면 억지로 8건을 채우지 말고 4~6건만 간결하게 선별\n"
-        "6. 기사에 없는 사실을 지어내지 말 것"
+        "1. 허용되는 HTML 태그만 사용: <b>, <i>, <code>, <blockquote expandable>, <a href=\"...\">\n"
+        "2. 각 리그 목록 전체는 반드시 <blockquote expandable>...</blockquote >로 감싸기\n"
+        "3. 제목은 일반 텍스트로 깔끔하게 30자 이내로 요약하고, 끝에만 <a href=\"URL\">[기사↗]</a> 링크 추가\n"
+        "4. 각 항목 형식: `<b>01</b> <b>[이적]</b> 핵심 요약 문장 <a href=\"URL\">[기사↗]</a>\\n└ <i>출처 · 번역 · 시간</i>`\n"
+        "5. 기사에 없는 사실을 지어내지 말 것"
     )
 
     prompt = (
         f"현재 시각: {date_str}\n"
-        "아래 기사 목록으로 오늘의 텔레그램 야구 뉴스 카드 대시보드를 작성해 주세요.\n"
-        "상단 헤더:\n"
-        "⚾ <b>BASEBALL DAILY BRIEFING</b>\n"
-        f"<code>{date_str}</code>\n"
-        "각 리그 헤더는 `🇰🇷 <b>KBO 리그</b>`, `🇺🇸 <b>MLB 메이저리그</b>`, `🇯🇵 <b>NPB 일본프로야구</b>`로 구분해 주세요.\n\n"
+        "아래 기사 목록으로 오늘의 텔레그램 야구 뉴스 대시보드를 작성해 주세요.\n\n"
         + "\n".join(payload_lines)
     )
 
@@ -517,6 +615,56 @@ def summarize_with_gemini(
     if not text:
         raise RuntimeError("Gemini returned an empty response.")
     return text
+
+
+def export_web_dashboard_data(
+    news_by_league: dict[str, list[dict[str, Any]]],
+    mlb_scores: list[dict[str, Any]],
+    now_kst: datetime,
+    output_path: Path = DEFAULT_DATA_OUTPUT,
+) -> None:
+    """Export collected news and official scores as JSON for GitHub Pages dashboard."""
+    weekday = WEEKDAYS_KO[now_kst.weekday()]
+    updated_label = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
+
+    leagues_payload: dict[str, list[dict[str, Any]]] = {}
+    for league in ("KBO", "MLB", "NPB"):
+        leagues_payload[league] = [
+            {
+                "title": item["display_title"],
+                "original_title": item["title"] if item["translated"] else "",
+                "link": item["link"],
+                "source": item["source"],
+                "category": item["category"],
+                "translated": item["translated"],
+                "age_label": item["age_label"],
+                "published_iso": (
+                    item["published_dt"].astimezone(KST).isoformat()
+                    if item["published_dt"]
+                    else ""
+                ),
+            }
+            for item in news_by_league[league]
+        ]
+
+    payload = {
+        "updated_kst": updated_label,
+        "updated_iso": now_kst.isoformat(),
+        "counts": {lg: len(leagues_payload[lg]) for lg in ("KBO", "MLB", "NPB")},
+        "leagues": leagues_payload,
+        "scores": {
+            "MLB": mlb_scores,
+            "KBO": [],
+            "NPB": [],
+        },
+        "portals": PORTAL_LINKS,
+    }
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
 
 
 def visible_length(html_text: str) -> int:
@@ -547,23 +695,30 @@ def pack_sections(sections: list[str], max_visible: int = TELEGRAM_VISIBLE_MAX) 
     return messages
 
 
-def build_portal_keyboard() -> dict[str, Any]:
-    """Create inline keyboard buttons for quick access to league portals."""
+def build_portal_keyboard(dashboard_url: str) -> dict[str, Any]:
+    """Create the requested 6-button (2x3) inline keyboard."""
     return {
         "inline_keyboard": [
             [
-                {"text": "🇰🇷 KBO 공식", "url": LEAGUE_FEEDS["KBO"]["portal_url"]},
-                {"text": "🇺🇸 MLB 뉴스", "url": LEAGUE_FEEDS["MLB"]["portal_url"]},
-                {"text": "🇯🇵 NPB 공식", "url": LEAGUE_FEEDS["NPB"]["portal_url"]},
-            ]
+                {"text": "📊 웹대시보드", "url": dashboard_url},
+                {"text": "📈 스탯티즈", "url": PORTAL_LINKS["statiz"]},
+                {"text": "⚾ 네이버스포츠", "url": PORTAL_LINKS["naver"]},
+            ],
+            [
+                {"text": "🇰🇷 KBO공식", "url": PORTAL_LINKS["kbo"]},
+                {"text": "🇺🇸 MLB공식", "url": PORTAL_LINKS["mlb"]},
+                {"text": "🇯🇵 NPB공식", "url": PORTAL_LINKS["npb"]},
+            ],
         ]
     }
 
 
-def send_telegram_messages(bot_token: str, chat_id: str, messages: list[str]) -> None:
+def send_telegram_messages(
+    bot_token: str, chat_id: str, messages: list[str], dashboard_url: str
+) -> None:
     """Send one or more dashboard card messages to Telegram (HTML parse mode)."""
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-    keyboard = build_portal_keyboard()
+    keyboard = build_portal_keyboard(dashboard_url)
 
     for idx, text in enumerate(messages):
         payload: dict[str, Any] = {
@@ -584,12 +739,12 @@ def send_telegram_messages(bot_token: str, chat_id: str, messages: list[str]) ->
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Collect daily KBO, MLB, and NPB news and send a Telegram card dashboard."
+        description="Collect daily KBO, MLB, and NPB news for Telegram & Web Dashboard."
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Collect and format news without sending to Telegram.",
+        help="Collect news and update docs/data.json without sending to Telegram.",
     )
     parser.add_argument(
         "--max-per-league",
@@ -605,6 +760,7 @@ def main() -> int:
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+    dashboard_url = os.getenv("DASHBOARD_URL", DEFAULT_DASHBOARD_URL).strip()
 
     if not args.dry_run and (not bot_token or not chat_id):
         print(
@@ -622,10 +778,12 @@ def main() -> int:
         news_by_league[league] = collect_league_news(
             league,
             now_utc=now_utc,
-            max_items=14 if use_ai else args.max_per_league,
+            max_items=args.max_per_league,
         )
 
-    messages: list[str]
+    mlb_scores = fetch_mlb_official_scores(now_utc)
+    export_web_dashboard_data(news_by_league, mlb_scores, now_kst)
+
     if use_ai:
         try:
             ai_message = summarize_with_gemini(
@@ -640,10 +798,9 @@ def main() -> int:
                 f"[WARN] Gemini summary failed, falling back to card dashboard: {exc}",
                 file=sys.stderr,
             )
-            trimmed = {k: v[: args.max_per_league] for k, v in news_by_league.items()}
-            messages = pack_sections(build_dashboard_sections(trimmed, now_kst=now_kst))
+            messages = pack_sections(build_dashboard_sections(news_by_league, now_kst))
     else:
-        messages = pack_sections(build_dashboard_sections(news_by_league, now_kst=now_kst))
+        messages = pack_sections(build_dashboard_sections(news_by_league, now_kst))
 
     if args.dry_run:
         for i, msg in enumerate(messages, start=1):
@@ -651,9 +808,12 @@ def main() -> int:
             print(msg)
         return 0
 
-    send_telegram_messages(bot_token, chat_id, messages)
+    send_telegram_messages(bot_token, chat_id, messages, dashboard_url=dashboard_url)
     counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
-    print(f"[OK] Sent baseball card dashboard ({counts}) for {now_kst.strftime('%Y-%m-%d')}.")
+    print(
+        f"[OK] Sent baseball card dashboard ({counts}, mlb_scores={len(mlb_scores)}) "
+        f"for {now_kst.strftime('%Y-%m-%d')}."
+    )
     return 0
 
 

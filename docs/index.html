@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>BASEBALL DAILY BRIEFING</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #131d31;
+      --surface-hover: #192640;
+      --surface-soft: #0f172a;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #13203b 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      min-height: 100vh;
+      padding: 16px 14px 40px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .refresh-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .refresh-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    /* Segmented League Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    .tab-count {
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Scoreboard / Camp Strip */
+    .strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .score-card {
+      flex: 0 0 auto;
+      min-width: 168px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .score-status {
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .score-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .score-num {
+      color: #60a5fa;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-banner {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .status-banner strong {
+      color: var(--text);
+    }
+
+    .status-link {
+      flex-shrink: 0;
+      text-decoration: none;
+      color: #60a5fa;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+    }
+
+    /* Filter Chips */
+    .filters {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: #e2e8f0;
+      color: #0f172a;
+      border-color: #e2e8f0;
+    }
+
+    /* News Cards */
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .news-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .news-card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(96, 165, 250, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+
+    .badge-이적 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .badge-캠프 { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .badge-로스터 { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+    .badge-오피셜 { background: rgba(129, 140, 248, 0.2); color: #a5b4fc; }
+    .badge-경기 { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    .badge-주요 { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+
+    .card-index {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px;
+      letter-spacing: -0.015em;
+    }
+
+    .card-orig {
+      font-size: 0.76rem;
+      color: #64748b;
+      margin: -3px 0 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .card-arrow {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Quick Portal Links */
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0 0 8px 2px;
+      letter-spacing: 0.02em;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .portal-btn {
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 6px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+
+    .portal-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-title">⚾ BASEBALL DAILY BRIEFING</div>
+        <div class="brand-meta" id="updated-meta">데이터 불러오는 중...</div>
+      </div>
+      <button class="refresh-btn" id="refresh-btn" type="button">↻ 새로고침</button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="리그 선택">
+      <button class="tab-btn active" data-league="KBO" type="button">
+        🇰🇷 KBO <span class="tab-count" id="count-KBO">0</span>
+      </button>
+      <button class="tab-btn" data-league="MLB" type="button">
+        🇺🇸 MLB <span class="tab-count" id="count-MLB">0</span>
+      </button>
+      <button class="tab-btn" data-league="NPB" type="button">
+        🇯🇵 NPB <span class="tab-count" id="count-NPB">0</span>
+      </button>
+    </nav>
+
+    <section class="strip" id="score-strip" aria-label="경기 및 캠프 현황"></section>
+
+    <section class="filters" id="filter-bar" aria-label="카테고리 필터"></section>
+
+    <section class="news-list" id="news-list" aria-live="polite"></section>
+
+    <p class="section-label">바로가기</p>
+    <section class="portal-grid">
+      <a class="portal-btn" href="https://statiz.sporki.com/" target="_blank" rel="noopener">📈 스탯티즈</a>
+      <a class="portal-btn" href="https://m.sports.naver.com/kbaseball/index" target="_blank" rel="noopener">⚾ 네이버스포츠</a>
+      <a class="portal-btn" href="https://www.sooplive.co.kr/search?szKeyword=야구중립" target="_blank" rel="noopener">🎥 캠프중계</a>
+      <a class="portal-btn" href="https://www.koreabaseball.com/" target="_blank" rel="noopener">🇰🇷 KBO공식</a>
+      <a class="portal-btn" href="https://www.mlb.com/news" target="_blank" rel="noopener">🇺🇸 MLB공식</a>
+      <a class="portal-btn" href="https://npb.jp/" target="_blank" rel="noopener">🇯🇵 NPB공식</a>
+    </section>
+
+    <p class="footer-note">매일 07:00 KST 자동 업데이트 · 중요도 필터 적용</p>
+  </main>
+
+  <script>
+    const CATEGORIES = ["전체", "이적", "캠프", "로스터", "오피셜", "경기", "주요"];
+    const CAMP_GUIDES = {
+      KBO: {
+        title: "KBO 경기·캠프 일정",
+        desc: "시범경기 공식일정 · 연습경기는 SOOP/구단 유튜브",
+        label: "일정 보기 ↗",
+        url: "https://www.koreabaseball.com/Schedule/Schedule.aspx",
+      },
+      MLB: {
+        title: "MLB 오프시즌",
+        desc: "시범경기(Spring Training) 시작 시 공식 스코어 자동 연동",
+        label: "MLB 일정 ↗",
+        url: "https://www.mlb.com/scores",
+      },
+      NPB: {
+        title: "NPB 경기·캠프 일정",
+        desc: "춘계캠프 연습경기·오픈전 공식 일정 확인",
+        label: "NPB 일정 ↗",
+        url: "https://npb.jp/games/",
+      },
+    };
+
+    let state = {
+      data: null,
+      league: "KBO",
+      category: "전체",
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderScores() {
+      const strip = document.getElementById("score-strip");
+      const scores = (state.data?.scores && state.data.scores[state.league]) || [];
+
+      if (scores.length > 0) {
+        strip.innerHTML = scores
+          .map((g) => {
+            const awayScore = g.away_score ?? "-";
+            const homeScore = g.home_score ?? "-";
+            const typeTag = g.game_type ? `[${escapeHtml(g.game_type)}] ` : "";
+            return `
+              <div class="score-card">
+                <div class="score-top">
+                  <span>${typeTag}${escapeHtml(g.date.slice(5))}</span>
+                  <span class="score-status">${escapeHtml(g.status)}</span>
+                </div>
+                <div class="score-line">
+                  <span>${escapeHtml(g.away_team)}</span>
+                  <span class="score-num">${escapeHtml(awayScore)}</span>
+                </div>
+                <div class="score-line">
+                  <span>${escapeHtml(g.home_team)}</span>
+                  <span class="score-num">${escapeHtml(homeScore)}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+        return;
+      }
+
+      const guide = CAMP_GUIDES[state.league];
+      strip.innerHTML = `
+        <div class="status-banner">
+          <div>
+            <strong>${escapeHtml(guide.title)}</strong><br />
+            <span>${escapeHtml(guide.desc)}</span>
+          </div>
+          <a class="status-link" href="${guide.url}" target="_blank" rel="noopener">${escapeHtml(guide.label)}</a>
+        </div>
+      `;
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById("filter-bar");
+      const items = (state.data?.leagues && state.data.leagues[state.league]) || [];
+      const available = new Set(items.map((item) => item.category));
+
+      bar.innerHTML = CATEGORIES.filter((cat) => cat === "전체" || available.has(cat))
+        .map(
+          (cat) => `
+          <button
+            class="filter-chip ${state.category === cat ? "active" : ""}"
+            data-cat="${cat}"
+            type="button"
+          >${cat}</button>
+        `
+        )
+        .join("");
+
+      bar.querySelectorAll(".filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          renderFilters();
+          renderNews();
+        });
+      });
+    }
+
+    function renderNews() {
+      const list = document.getElementById("news-list");
+      const items = (state.data?.leagues && state.data.leagues[state.league]) || [];
+      const filtered =
+        state.category === "전체"
+          ? items
+          : items.filter((item) => item.category === state.category);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">해당 조건의 주요 뉴스가 없습니다.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered
+        .map((item, idx) => {
+          const cat = escapeHtml(item.category || "주요");
+          const metaParts = [escapeHtml(item.source)];
+          if (item.translated) metaParts.push("번역");
+          if (item.age_label) metaParts.push(escapeHtml(item.age_label));
+          const origBlock = item.original_title
+            ? `<div class="card-orig">${escapeHtml(item.original_title)}</div>`
+            : "";
+
+          return `
+            <a class="news-card" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">
+              <div class="card-top">
+                <span class="badge badge-${cat}">${cat}</span>
+                <span class="card-index">${String(idx + 1).padStart(2, "0")}</span>
+              </div>
+              <h2 class="card-title">${escapeHtml(item.title)}</h2>
+              ${origBlock}
+              <div class="card-footer">
+                <span>${metaParts.join(" · ")}</span>
+                <span class="card-arrow">기사 보기 ↗</span>
+              </div>
+            </a>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAll() {
+      if (!state.data) return;
+      const total =
+        (state.data.counts?.KBO || 0) +
+        (state.data.counts?.MLB || 0) +
+        (state.data.counts?.NPB || 0);
+      document.getElementById("updated-meta").textContent =
+        `${state.data.updated_kst || ""} · 총 ${total}건`;
+
+      ["KBO", "MLB", "NPB"].forEach((lg) => {
+        document.getElementById(`count-${lg}`).textContent =
+          state.data.counts?.[lg] ?? 0;
+      });
+
+      renderScores();
+      renderFilters();
+      renderNews();
+    }
+
+    async function loadData() {
+      try {
+        const resp = await fetch(`./data.json?t=${Date.now()}`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        state.data = await resp.json();
+        renderAll();
+      } catch (err) {
+        document.getElementById("updated-meta").textContent = "데이터를 아직 불러오지 못했습니다.";
+        document.getElementById("news-list").innerHTML = `
+          <div class="empty-state">
+            아직 첫 데이터 업데이트 전입니다.<br />
+            GitHub Actions에서 <strong>Run workflow</strong>를 1회 실행해 주세요.
+          </div>
+        `;
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.league = btn.dataset.league;
+        state.category = "전체";
+        renderAll();
+      });
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", loadData);
+    loadData();
+  </script>
+</body>
+</html>
