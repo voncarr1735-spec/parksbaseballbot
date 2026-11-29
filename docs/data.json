@@ -1,19 +1,270 @@
 {
-  "updated_kst": "초기 데이터 대기 중",
-  "updated_iso": "",
+  "updated_kst": "2026.11.29 (일) 11:35 KST",
+  "updated_iso": "2026-11-29T11:35:04.418883+09:00",
   "counts": {
-    "KBO": 0,
-    "MLB": 0,
-    "NPB": 0
+    "KBO": 8,
+    "MLB": 8,
+    "NPB": 8
   },
   "leagues": {
-    "KBO": [],
-    "MLB": [],
-    "NPB": []
+    "KBO": [
+      {
+        "title": "'이런 아이러니가 있나, 삭감해도 갈 곳이 없다?' MLB·NPB도 외면, KBO 이적도 불가… 삼성 디아즈, 연봉 조정 후 잔류 유력",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBqcUM2ZlVwczJaVzJSZmE5cF93YnpOVjFSWGJyeG8ySVZ4aFliQU5kMUgwMEVwcVFxcjlUcUhveVBGV09lMi0xOGc1cFFRSXh1YVVDbVZwT2w3VThWWWhabUI4cWI5ZzAxNUREWkRBYkRGQkJUS25JTlRYVQ?oc=5",
+        "source": "m.maniareport.com",
+        "category": "이적",
+        "translated": false,
+        "age_label": "5시간 전",
+        "published_iso": "2026-11-29T06:11:59+09:00"
+      },
+      {
+        "title": "\"(홍)창기에 FA 조언? 개인이 잘 결정할 일이라...\" LG 잔류 택한 박해민, 말 아꼈지만 동행 희망? \"좋은 수비수 있으니 투수들 쫄지 마라\"",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1vamdNTXd5ZkN6MWNjbzR2Sm5GZFpUZlMyR1FFa095cVhuZmJheW9jLU1hLTA2T2ttTTZsMVJEenBaYmVMSUtvTkNaYUhKX001ZGVtakZpbmV2MS1FNFFBcHYwOHpEUQ?oc=5",
+        "source": "마이데일리",
+        "category": "이적",
+        "translated": false,
+        "age_label": "1시간 전",
+        "published_iso": "2026-11-29T10:05:00+09:00"
+      },
+      {
+        "title": "삼성라이온즈 한국시리즈 우승 카퍼레이드 대구 도심 개최…20년 만의 축제",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE0tNENsbG9HRWh1WnQ2ZnVyRUVneGdZSWtLekRoNVh5aFRfX2l3TUlGY1JSZ3Q5eFIwUW9HYm9oMEdOWE81eHEtTzI2VzNOUk1DXy1xdEE4bFVKTTBrRmo3eEluTC12V0tv?oc=5",
+        "source": "https://www.2news.co.kr/",
+        "category": "경기",
+        "translated": false,
+        "age_label": "1시간 전",
+        "published_iso": "2026-11-29T09:51:00+09:00"
+      },
+      {
+        "title": "삼성라이온즈 우승 카퍼레이드…오늘 대구 도심 20년 만에 '들썩'",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1GaC1JZjIzM3N1NlRDbnFRYkhwdFZFSS0wT0V2eW1kcUJKaHFic3ljZ01EU1E5YXA3MHFhX21qUEhGNDlac29XWVJ3SGlDVVVwTlFWTTgwaEFPbnBORlJz?oc=5",
+        "source": "뉴스1",
+        "category": "경기",
+        "translated": false,
+        "age_label": "2시간 전",
+        "published_iso": "2026-11-29T09:14:41+09:00"
+      },
+      {
+        "title": "\"엄청 극성 부모님이세요\" 김주일 응원단장 아들 솔직 고백! 유신고 파워히터 김하진, KBO서 함께 설 날 꿈꾼다 [인터뷰] - 머니투데이",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE8wUDVsTE1DMDNZTF9ydDRJaHVaVzRBMXhfOXNXZ0EtTE5ZWFhGRmg5Q0VaRnFDclEwd2VCMWNoMVh2YU5hZS16c3hLMlpvZHF1ejlJWVBLOXdhRHZ2QXBzNjlWTVZlNTFMaWNRSUlEc9IBb0FVX3lxTE8wUDVsTE1DMDNZTF9ydDRJaHVaVzRBMXhfOXNXZ0EtTE5ZWFhGRmg5Q0VaRnFDclEwd2VCMWNoMVh2YU5hZS16c3hLMlpvZHF1ejlJWVBLOXdhRHZ2QXBzNjlWTVZlNTFMaWNRSUlEcw?oc=5",
+        "source": "머니투데이",
+        "category": "오피셜",
+        "translated": false,
+        "age_label": "3시간 전",
+        "published_iso": "2026-11-29T08:31:00+09:00"
+      },
+      {
+        "title": "깜짝 근황! ‘같은 피’ 한국계 우완, KBO 출신 선수들과 함께 뛴다…‘WBC 대표’ 더닝, 윈터리그 첫 경기서 2이닝 2K 무실점",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOazVkMUpLTkJ5Sk9aa3ZJRWt2ZU9rSThuc3o5dG9jeE5WZHF6V251ZndTRWZjeU1MdWpQeU1LX3BHaDdaZTZEZ01fV0g0T1BGNnhqWnNDV0M0UklZZ0plbFRIbGZHeWRBVURPX1RDMTBHVTFnYTRvS1U3RElWZFVGRmxR?oc=5",
+        "source": "스포탈코리아",
+        "category": "오피셜",
+        "translated": false,
+        "age_label": "11시간 전",
+        "published_iso": "2026-11-29T00:10:00+09:00"
+      },
+      {
+        "title": "韓야구만 비보! '307억 이미 확보' 노시환만 감감무소식→'日포스팅 3인방' 전원 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBFUkhnQ2JXeS14a18tOU9wc0xqOXFHTmh2SGhXNXNRaV9XeHFVVzMxbV93SGYybXU3RnYwTjl5YXNDT3piU3l2YUMwRHY1dmt2VXdMWlhzOTY4WXdfNm00OF9yS1E3TUJzc1BLSEZ2VnhBUC04NFE?oc=5",
+        "source": "스타뉴스",
+        "category": "이적",
+        "translated": false,
+        "age_label": "17시간 전",
+        "published_iso": "2026-11-28T18:15:00+09:00"
+      },
+      {
+        "title": "[MLB] 'NPB 포스팅 전원 계약' 이토, 컵스와 계약…노시환의 시간 오나",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBsNV93WEw1RDktX1NzTFdjdlRuWHMwZzViejJjZlhBeDFNUVl2bno0cVplXzVBWks3VnlrUEdJY2ZOcVl2Y3kwSUR2Ri1ibEo0NTFZWERLZkw4bkZ6?oc=5",
+        "source": "뉴스핌",
+        "category": "이적",
+        "translated": false,
+        "age_label": "19시간 전",
+        "published_iso": "2026-11-28T16:25:00+09:00"
+      }
+    ],
+    "MLB": [
+      {
+        "title": "김하성, 디트로이트 입단 공식 발표…1년 500만달러 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBIOWZoUkdBWEEyVWNqRUNFZkF5Sy1LNzN0THc0RE9POTFlZEhqN090Y3FQcUYxZVF4blVKNl9CX3BNeDJmdjhSdkRCcXE5UHRwVUphbDk5NHRUcm9xMlVfekRoSEdUdDl0V2FV?oc=5",
+        "source": "애드뉴스인천",
+        "category": "이적",
+        "translated": false,
+        "age_label": "19시간 전",
+        "published_iso": "2026-11-28T16:21:00+09:00"
+      },
+      {
+        "title": "디트로이트, 김하성 영입 공식 발표…1년 500만달러·주전 유격수 예상",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFB0aXdSdklnMEhoRE94amtCVWJYWGVHQWd0WVYzVld4STNLVjNCTUZkS0RuV0xuWEh1MjgwR2hZUS1TS0ZDYVZpZElGbElfZFU0YkhZRjlwZUxRQzJHXy1RNjNnNGFaSXVyUWRiUFJxSV9UVHpFX0wzSVp3?oc=5",
+        "source": "로이슈",
+        "category": "이적",
+        "translated": false,
+        "age_label": "20시간 전",
+        "published_iso": "2026-11-28T14:57:55+09:00"
+      },
+      {
+        "title": "메츠는 8년 1억 3천만 달러 연장으로 Benge를 확보했습니다(출처)",
+        "original_title": "Mets secure Benge with 8-year, $130M extension (source)",
+        "link": "https://www.mlb.com/news/carson-benge-mets-extension",
+        "source": "MLB.com",
+        "category": "이적",
+        "translated": true,
+        "age_label": "2시간 전",
+        "published_iso": "2026-11-29T09:15:00+09:00"
+      },
+      {
+        "title": "메츠, 3년 계약으로 좌완 투수 베시아 추가(출처)",
+        "original_title": "Mets adding lefty reliever Vesia on 3-year deal (sources)",
+        "link": "https://www.mlb.com/news/alex-vesia-mets-contract",
+        "source": "MLB.com",
+        "category": "이적",
+        "translated": true,
+        "age_label": "3시간 전",
+        "published_iso": "2026-11-29T08:15:00+09:00"
+      },
+      {
+        "title": "Blue Jays는 계속해서 5년 1억 1500만 달러 계약에 Morejon을 추가합니다(출처)",
+        "original_title": "Blue Jays continue spree, add Morejon on 5-year, $115 million deal (source)",
+        "link": "https://www.mlb.com/news/adrian-morejon-blue-jays-contract",
+        "source": "MLB.com",
+        "category": "이적",
+        "translated": true,
+        "age_label": "3시간 전",
+        "published_iso": "2026-11-29T08:03:00+09:00"
+      },
+      {
+        "title": "[MLB] '30홈런-30도루' 치좀 주니어, 토론토와 1년 1850만 달러 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE8zV3VIZWVGdVBvVW1VLWxqNnJqNmdLQ1JtUmUtT25zYWNENDNIb0lIZEdRN1Z1ZlUzaFFFNDRVckl6aVhTdkJaYWtqZmhvQUFLTk1DQWR4OFh5c0g0?oc=5",
+        "source": "뉴스핌",
+        "category": "이적",
+        "translated": false,
+        "age_label": "20시간 전",
+        "published_iso": "2026-11-28T15:03:00+09:00"
+      },
+      {
+        "title": "스쿠벌 품은 메츠, 또 다저스 출신 투수 영입…베시아와 3년 521억원 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1zbl9oalpQZjBGakpvdHZDak9FcnB2VS1kcFVXd3ZBOFlwNlZ3UlE0VElNb2Frb3JtRGoxdGdlZXVLU3M0M2JGSjZGSlBJT0xkNWlFNS04emZ5VTEtU0FRaFdNNUVtS1VkdGpWNXBtZUpmWURTcTFGMtIBeEFVX3lxTE1zbl9oalpQZjBGakpvdHZDak9FcnB2VS1kcFVXd3ZBOFlwNlZ3UlE0VElNb2Frb3JtRGoxdGdlZXVLU3M0M2JGSjZGSlBJT0xkNWlFNS04emZ5VTEtU0FRaFdNNUVtS1VkdGpWNXBtZUpmWURTcTFGMg?oc=5",
+        "source": "뉴시스",
+        "category": "이적",
+        "translated": false,
+        "age_label": "1시간 전",
+        "published_iso": "2026-11-29T10:25:20+09:00"
+      },
+      {
+        "title": "MLB 토론토, '불펜 역대 최대' 5년 1억1500만 달러에 모레혼 영입",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9yVl94ZFBYTVZKcDJOamw5WEhjcDFjRlJuM0pTaEFQUFVJUGNSSXhEZURMR2ZoMlBQWGZ3UjVDMGZzdWxZaUVNSmRGaE5lZHZwa21DRHQzX09wRV9ydURBStIBeEFVX3lxTE5pSGhkeW9EVF9kSWRMcXdPam5LcXFPMzdkdGt0V2E4YklFVUVOTkVCSE51TEx0QTcydm5PelBvZDhIV2ViMmt6eWxlYWdPQjc5OEJqVXpJZzNWaWhvYVIxcDhqR005aTNRNjFaTnIwYTlPR3pNRlpuVw?oc=5",
+        "source": "뉴시스",
+        "category": "이적",
+        "translated": false,
+        "age_label": "2시간 전",
+        "published_iso": "2026-11-29T09:08:43+09:00"
+      }
+    ],
+    "NPB": [
+      {
+        "title": "[공식발표] '아쿼 악몽 끝내나?' 日 독립 리그 MVP 품었다...SSG, '최고 구속 153kim' 우완 다이키 영입 \"마운드 든든히 지키겠다\"",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9ZVEwycENZNEJndU1CQXRpZ0ZieDFYSHRNMFdldHRjTG40bFdFQjlwa1VmV05jQThNUHNlTnhPanotZThPd1B2c3BHbzFCZjk1Nmx4YVdKMkJUNU10Um0teWdNVHZQdw?oc=5",
+        "source": "마이데일리",
+        "category": "이적",
+        "translated": false,
+        "age_label": "3분 전",
+        "published_iso": "2026-11-29T11:32:00+09:00"
+      },
+      {
+        "title": "SSG, 신아시아 테두리에 '일본 독립 리그 MVP' 이와시타 다이키...15만 달러 계약",
+        "original_title": "SSG、新アジア枠に「日本独立リーグMVP」岩下大輝…15万ドル契約",
+        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9hMWxFWWE4Y1RMajk1SG9zXzczX0pVRjJ4NlR0d19IWkptY2pFNTJ2QnZ6eG9mV21LbVlCWGxmMWc3dG5FZW13eTBxYTNVbWsxSVlpX204SGdTMXZ3SmVLNWt2c2s1Njc0Z1YyQ1ZORXBNZnh5LTktT0phUEtHRmc?oc=5",
+        "source": "조선일보",
+        "category": "이적",
+        "translated": true,
+        "age_label": "1시간 전",
+        "published_iso": "2026-11-29T10:01:00+09:00"
+      },
+      {
+        "title": "잉어 전력 밖의 타무라 슌스케가 오이식스 들어간다. 「스승의 근원으로 다시 시작」미담으로는 끝나지 않는, NPB 복귀에",
+        "original_title": "カープ戦力外の田村俊介がオイシックス入り。「師匠の元で出直し」美談では終われない、NPB復帰へ",
+        "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9XcDBVS3NDOHJRM1pPbEgtMy1QZFplN1duS2VJTXMxSlVhMDFudUV0N1NIck9ZOUxpc0RjU3ozcVJ5SEVadm0zd0ZRNmY3X05DMHl6WDVYT0JoM0lxUlZ3?oc=5",
+        "source": "千葉テレビ放送",
+        "category": "이적",
+        "translated": true,
+        "age_label": "16시간 전",
+        "published_iso": "2026-11-28T19:00:40+09:00"
+      },
+      {
+        "title": "[공식발표]'이제 타자 한명만 남았다' NPB 출신 153km 아시아쿼터 영입 완료",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPMXRyd2Vpb3NHc0pIQ2Z6cUIwd05WUGF6YW9PVEp2TFJEbFN6VU1PR3BlZ3FrY3BkRHJmM0VIRjJxVEdRbW4zeHFkR2h3bzk5eVN0aWN5R05NSTMzMmU2akVjYVMwckxWVFdnODNQLXRieTB5cFNSY1poeTZTM2hfbTJBWQ?oc=5",
+        "source": "조선일보",
+        "category": "이적",
+        "translated": false,
+        "age_label": "25분 전",
+        "published_iso": "2026-11-29T11:10:00+09:00"
+      },
+      {
+        "title": "【프로야구 은퇴·퇴단 특집 2026】은퇴, 퇴단, 자유계약, 전력외 통고, 트레이드, FA, 이번 시즌의 현역 은퇴·퇴단 선수 일람 | 야구 정리 - 주간 베이스볼 ONLINE",
+        "original_title": "【プロ野球 引退・退団特集2026】引退、退団、自由契約、戦力外通告、トレード、FA、今季の現役引退・退団選手一覧 | 野球まとめ - 週刊ベースボールONLINE",
+        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1FZTRGSkxaZzBDWVlhX3dqLXVQRkV6bGQ5TGxJUVhhUGthaXFlMFpVdTVSSGZMajBnV1lBeVV2bXNRVHlxVWtIMHFETnNhdGIwMDZ1TjRpUzExWXFvYVNWVWZ1RTk0LXlUNkVUc1FJd0U5Sk1mWnA4bzVn0gF_QVVfeXFMTW0xV1E5bndFbGxpRFNBWVZ0V2dCR3FIbFM4RkM5UUhaMTlRNGVhTklsdUsxckNfSDYtVi1wSzBRcFhSOER4MGV3TWlWNm5UNkFfVnd4Sk5PckxzNE5ncUwtQ2tCNEZIZzJpZFlieU1ySVhFS0laTHVDeFNDdVlVdw?oc=5",
+        "source": "週刊ベースボールONLINE",
+        "category": "이적",
+        "translated": true,
+        "age_label": "5시간 전",
+        "published_iso": "2026-11-29T05:52:19+09:00"
+      },
+      {
+        "title": "[야쿠르트] NPB 주니어 토너먼트에서 4 번째 우승을 목표로하는 스와 로즈 주니어의 도회 히로부미 감독이 포부 \"일본 제일을 목표로\"팬 감사 데이",
+        "original_title": "【ヤクルト】ＮＰＢジュニアトーナメントで４度目の優勝目指すスワローズジュニアの度会博文監督が抱負「日本一を目指して」　ファン感謝デー",
+        "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOSks0bnJHdnlKdl9mRHpYYmVQWlJwU2luRlJEQXJDX284SlpmZ3NCbFJjcmRzWDFHSTlPQVRicnR3QzZWUm1VNkZjcWJOdWJneEVWbWxNRTRoNVlrZ2o1bkVPbkxvTjVpNzJ2OXRkZjNGT2dkSFpvX2JNbVo2NTlpTUJ2Uk3SAYoBQVVfeXFMT0s2dzZQUDBhbHAxSHhIZFpNaWJuYVBiZnZUdWtOcDcxZHJ2R2pJM2hPMHVYcGZkVnpQX1pHVnROQXBLbHhRb1VXV3RqUGVKeDR1azN0UVJUQmhhMm5INkdWdTRjWWJTdkc0NkRmclpEOUJORlNTV3gtdmVDOTJIRFYtVUhicVpkRmp3?oc=5",
+        "source": "ｄメニューニュース",
+        "category": "오피셜",
+        "translated": true,
+        "age_label": "20시간 전",
+        "published_iso": "2026-11-28T14:50:00+09:00"
+      },
+      {
+        "title": "‘16세의 유망 선수’에 계약금 ‘7억엔 초과’…",
+        "original_title": "「16歳の有望選手」に契約金“7億円超”…「織田翔希」メジャー挑戦で浮き彫りとなったNPBとの“ケタ違いの経済格差” 「年俸3億」の平良海馬は「5年127億」で合意（デイリー新潮）",
+        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFB2MGxwUFBZT2hYeklTS3hTemhCTzd4d016cXpvWUJWdFhIM29MLUlwQ010MG5hQkVwTE5CcmpxMmVRUUN5UHhCYUFyNVAxZ0VNU3J1cmU0M3o5MkhOZ2pUUnowV29NVDNSYlhZdl9pOGp6Y0xFc25hTmNyQ3ExT0E?oc=5",
+        "source": "Yahoo!ニュース",
+        "category": "이적",
+        "translated": true,
+        "age_label": "2시간 전",
+        "published_iso": "2026-11-29T09:03:21+09:00"
+      },
+      {
+        "title": "2026년 프로야구 FA 이적·포스팅 주목 선수 일람 | 야구 정리 - 주간 베이스볼 ONLINE",
+        "original_title": "2026年 プロ野球 FA移籍・ポスティング注目選手一覧 | 野球まとめ - 週刊ベースボールONLINE",
+        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBHb0pmYWYxdlQ5U1E5US0yU0UxSG1BcGRjN1hybVNDRTFFSlJudXZ1Zk1oV1dtQVdYX01KdnJ3d3d4VkdXbTRZdFZsOVdWanNCSmZCSldRN190akFxZ25JUEdCUHhHMnZTUlh6eURrbjZOYUtDVXo4Q0x30gF_QVVfeXFMUFpMejkwdjRDaXphbXhGbmFENTVydFM5M3NIRV9XeVJhVkt6QXdwZUVZRHdsV2c3bFFsbzM0azhQZjdQbHVzeFlDZ1ltLXhWNGNlY2s2a2M0NlV5VThmbnVtM3FGenpPMDlDSTc4emxoenQ2eGhtSW9xVHlyYl9yOA?oc=5",
+        "source": "週刊ベースボールONLINE",
+        "category": "이적",
+        "translated": true,
+        "age_label": "2시간 전",
+        "published_iso": "2026-11-29T08:54:29+09:00"
+      }
+    ]
   },
   "scores": {
     "MLB": [],
     "KBO": [],
     "NPB": []
+  },
+  "portals": {
+    "dashboard": "https://voncarr1735-spec.github.io/parksbaseballbot/",
+    "statiz": "https://statiz.sporki.com/",
+    "naver": "https://m.sports.naver.com/kbaseball/index",
+    "kbo": "https://www.koreabaseball.com/",
+    "mlb": "https://www.mlb.com/news",
+    "npb": "https://npb.jp/"
   }
 }
