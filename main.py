@@ -32,7 +32,7 @@ DEFAULT_DATA_OUTPUT = Path("docs/data.json")
 # Portal URLs for Telegram 6-button layout and Web Dashboard quick links.
 PORTAL_LINKS: dict[str, str] = {
     "dashboard": DEFAULT_DASHBOARD_URL,
-    "statiz": "https://statiz.sporki.com/",
+    "statiz": "https://statiz.co.kr/",
     "naver": "https://m.sports.naver.com/kbaseball/index",
     "kbo": "https://www.koreabaseball.com/",
     "mlb": "https://www.mlb.com/news",
