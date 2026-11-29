@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import calendar
 import html
 import os
 import re
@@ -18,13 +19,12 @@ from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 KST = timezone(timedelta(hours=9))
 WEEKDAYS_KO = ("월", "화", "수", "목", "금", "토", "일")
-TELEGRAM_MAX_LENGTH = 4000
+TELEGRAM_VISIBLE_MAX = 3600
 REQUEST_TIMEOUT = 20
-USER_AGENT = "BaseballNewsBot/2.0 (+https://github.com)"
+MAX_ARTICLE_AGE_HOURS = 36
+USER_AGENT = "BaseballNewsBot/3.0 (+https://github.com)"
 
 # RSS feed definitions per league.
-# MLB and NPB prioritize original-language feeds (English / Japanese) so major
-# local stories are always captured and translated into Korean.
 LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
     "KBO": {
         "flag": "🇰🇷",
@@ -74,6 +74,77 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
     },
 }
 
+# Low-importance / clickbait / promotional noise patterns to exclude.
+NOISE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(pat, re.IGNORECASE)
+    for pat in (
+        # Korean fluff / photo / betting / promo
+        r"\[포토\]|\[사진\]|\[영상\]|\[화보\]|포토뉴스|움짤",
+        r"치어리더|시구|시타|인스타|SNS\s*화제|미모|몸매|여신",
+        r"프로토|스포츠토토|배당률|승부예측|토토|베팅",
+        r"굿즈|할인|프로모션|이벤트\s*진행|경품|사은품|티켓\s*예매|퀴즈|운세",
+        # English betting / fantasy / merch / trivia
+        r"\b(odds|parlay|betting|sportsbook|draftkings|fanduel|best bets|picks against)\b",
+        r"\b(fantasy baseball|waiver wire|start/sit|mock draft promo)\b",
+        r"\b(bobblehead|giveaway|merch|jersey sale|promo code|tickets? on sale|trivia|quiz)\b",
+        # Japanese fluff / promo / gravure
+        r"グラビア|チアガール|始球式|グッズ|キャンペーン|チケット販売|クイズ|写真特集|美少女|タレント",
+    )
+)
+
+# Category & importance rules: (category_label, score_bonus, regex_pattern)
+CATEGORY_RULES: tuple[tuple[str, int, re.Pattern[str]], ...] = (
+    (
+        "이적",
+        4,
+        re.compile(
+            r"FA|프리에이전트|트레이드|영입|계약|재계약|포스팅|방출|옵트아웃|연봉|잔류|이적|"
+            r"\b(trade|traded|sign|signed|signing|free agent|posting|contract|extension|deal|opt[- ]out|release|released|acquire)\b|"
+            r"移籍|契約|トレード|ポスティング|年俸|獲得|戦力外|残留|更改",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "로스터",
+        3,
+        re.compile(
+            r"부상|수술|토미존|재활|부상자명단|복귀|콜업|말소|엔트리|징계|출장정지|방출대기|"
+            r"\b(injur\w*|surgery|tommy john|IL|injured list|rehab|recall\w*|DFA|designated|suspend\w*|roster)\b|"
+            r"負傷|故障|手術|復帰|登録|抹消|出場停止|リハビリ",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "오피셜",
+        3,
+        re.compile(
+            r"감독|선임|경질|사퇴|코치|단장|드래프트|공식\s*발표|확정|WBC|대표팀|프리미어12|스프링캠프|"
+            r"\b(manager|hire[ds]?|fired|resign\w*|coach|GM|draft|official|WBC|spring training|Hall of Fame|HOF)\b|"
+            r"監督|就任|退任|解任|コーチ|ドラフト|公式発表|侍ジャパン|キャンプ",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "경기",
+        3,
+        re.compile(
+            r"홈런|만루포|끝내기|결승타|역전승|완봉|완투|노히트|퍼펙트|연승|연패|우승|시리즈|MVP|사이영|골든글러브|개막전|데뷔|"
+            r"\b(homer\w*|home run|grand slam|walk-off|shutout|no-hitter|perfect game|win streak|clinch|MVP|Cy Young|World Series|Opening Day|debut|record)\b|"
+            r"本塁打|ホームラン|サヨナラ|逆転|完封|完投|ノーヒット|連勝|連敗|優勝|日本シリーズ|開幕|MVP|新記録",
+            re.IGNORECASE,
+        ),
+    ),
+)
+
+# Bonus keywords for major stars and Korean players in overseas leagues.
+STAR_BONUS_PATTERN = re.compile(
+    r"이정후|김하성|김혜성|배지환|고우석|류현진|김광현|양현종|김도영|안우진|문동주|원태인|"
+    r"오타니|야마모토|사사키|다르빗슈|저지|소토|베츠|프리먼|트라웃|"
+    r"\b(Jung Hoo Lee|Ha-Seong Kim|Hyeseong Kim|Ohtani|Yamamoto|Sasaki|Judge|Soto|Betts|Freeman|Trout|Skubal|Skenes)\b|"
+    r"大谷|山本|佐々木|村上|岡本|ダルビッシュ|今永|鈴木誠也",
+    re.IGNORECASE,
+)
+
 
 def load_local_env(env_path: Path = Path(".env")) -> None:
     """Load key=value pairs from a local .env file if present."""
@@ -109,6 +180,68 @@ def contains_korean(text: str) -> bool:
     return bool(re.search(r"[가-힣]", text))
 
 
+def is_noise_headline(title: str) -> bool:
+    """Return True if the headline looks like low-importance fluff or promo."""
+    if len(title.strip()) < 8:
+        return True
+    return any(pattern.search(title) for pattern in NOISE_PATTERNS)
+
+
+def classify_and_score(title: str, source: str, feed_rank: int) -> tuple[str, int]:
+    """Assign a category badge and importance score to an article."""
+    best_category = "주요"
+    score = 0
+
+    for label, bonus, pattern in CATEGORY_RULES:
+        if pattern.search(title):
+            if best_category == "주요":
+                best_category = label
+            score += bonus
+
+    if STAR_BONUS_PATTERN.search(title):
+        score += 2
+
+    if source in ("MLB.com", "연합뉴스", "뉴시스", "뉴스1", "KBS", "MBC", "SBS", "ESPN"):
+        score += 1
+
+    # Slight boost for top-ranked feed items (editorially prominent)
+    if feed_rank < 5:
+        score += 2
+    elif feed_rank < 10:
+        score += 1
+
+    return best_category, score
+
+
+def parse_published_dt(item: Any) -> datetime | None:
+    """Parse feedparser entry timestamp into a UTC datetime."""
+    parsed_time = item.get("published_parsed") or item.get("updated_parsed")
+    if not parsed_time:
+        return None
+    try:
+        ts = calendar.timegm(parsed_time)
+        return datetime.fromtimestamp(ts, tz=timezone.utc)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def format_relative_time(published_dt: datetime | None, now_utc: datetime) -> str:
+    """Format elapsed time since publication in compact Korean."""
+    if not published_dt:
+        return ""
+    delta_sec = int((now_utc - published_dt).total_seconds())
+    if delta_sec < 0:
+        return "방금 전"
+    if delta_sec < 3600:
+        mins = max(1, delta_sec // 60)
+        return f"{mins}분 전"
+    hours = delta_sec // 3600
+    if hours < 24:
+        return f"{hours}시간 전"
+    days = hours // 24
+    return f"{days}일 전"
+
+
 def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
     """Translate non-Korean text into Korean with multi-provider fallback."""
     if source_lang == "ko" or contains_korean(text):
@@ -134,7 +267,7 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
                 seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0]
             ).strip()
             if translated:
-                time.sleep(0.25)
+                time.sleep(0.2)
                 return translated, True
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] gtx translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
@@ -145,7 +278,7 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
         mm_source = lang_map.get(source_lang, source_lang)
         translated = MyMemoryTranslator(source=mm_source, target="ko-KR").translate(text)
         if translated and translated.strip():
-            time.sleep(0.25)
+            time.sleep(0.2)
             return translated.strip(), True
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] MyMemory translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
@@ -154,7 +287,7 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
     try:
         translated = GoogleTranslator(source=source_lang, target="ko").translate(text)
         if translated and translated.strip():
-            time.sleep(0.3)
+            time.sleep(0.25)
             return translated.strip(), True
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] GoogleTranslator failed ({source_lang}->ko): {exc}", file=sys.stderr)
@@ -162,46 +295,71 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
     return text, False
 
 
-def fetch_feed_entries(feed_cfg: dict[str, str], limit: int = 10) -> list[dict[str, Any]]:
-    """Fetch and parse RSS entries from a single feed."""
+def fetch_feed_entries(
+    feed_cfg: dict[str, str], now_utc: datetime, limit: int = 20
+) -> list[dict[str, Any]]:
+    """Fetch, filter, and score RSS entries from a single feed."""
     headers = {"User-Agent": USER_AGENT}
     resp = requests.get(feed_cfg["url"], headers=headers, timeout=REQUEST_TIMEOUT)
     resp.raise_for_status()
     parsed = feedparser.parse(resp.content)
 
     entries: list[dict[str, Any]] = []
-    for item in parsed.entries[:limit]:
+    for rank, item in enumerate(parsed.entries[:limit]):
         raw_title = (item.get("title") or "").strip()
         link = (item.get("link") or "").strip()
+        if not raw_title or not link:
+            continue
+
         source = ""
         if isinstance(item.get("source"), dict):
             source = (item["source"].get("title") or "").strip()
         clean_title, extracted_source = split_title_and_source(
             raw_title, source or feed_cfg["default_source"]
         )
-        if clean_title and link:
-            entries.append(
-                {
-                    "title": clean_title,
-                    "link": link,
-                    "source": source or extracted_source,
-                    "lang": feed_cfg["lang"],
-                    "translated": False,
-                }
-            )
+        final_source = source or extracted_source
+
+        if is_noise_headline(clean_title):
+            continue
+
+        pub_dt = parse_published_dt(item)
+        if pub_dt is not None:
+            age_hours = (now_utc - pub_dt).total_seconds() / 3600
+            if age_hours > MAX_ARTICLE_AGE_HOURS:
+                continue
+
+        category, score = classify_and_score(clean_title, final_source, rank)
+        entries.append(
+            {
+                "title": clean_title,
+                "link": link,
+                "source": final_source,
+                "lang": feed_cfg["lang"],
+                "category": category,
+                "score": score,
+                "published_dt": pub_dt,
+                "age_label": format_relative_time(pub_dt, now_utc),
+                "feed_rank": rank,
+            }
+        )
     return entries
 
 
-def collect_league_news(league: str, max_items: int = 5) -> list[dict[str, Any]]:
-    """Collect deduplicated news entries for a given league."""
+def collect_league_news(
+    league: str,
+    now_utc: datetime,
+    max_items: int = 8,
+    min_score: int = 2,
+) -> list[dict[str, Any]]:
+    """Collect deduplicated, importance-filtered news entries for a league."""
     feeds = LEAGUE_FEEDS[league]["feeds"]
     seen_titles: set[str] = set()
     seen_links: set[str] = set()
-    collected: list[dict[str, Any]] = []
+    candidates: list[dict[str, Any]] = []
 
-    for feed_cfg in feeds:
+    for feed_idx, feed_cfg in enumerate(feeds):
         try:
-            entries = fetch_feed_entries(feed_cfg, limit=max_items * 2)
+            entries = fetch_feed_entries(feed_cfg, now_utc=now_utc, limit=20)
         except Exception as exc:  # noqa: BLE001
             print(
                 f"[WARN] Failed to fetch {league} feed ({feed_cfg['url']}): {exc}",
@@ -216,55 +374,87 @@ def collect_league_news(league: str, max_items: int = 5) -> list[dict[str, Any]]
             seen_links.add(entry["link"])
             if norm:
                 seen_titles.add(norm)
-            collected.append(entry)
-            if len(collected) >= max_items:
-                return collected
+            # Slight preference for primary feed (original MLB/NPB sources)
+            entry["primary_bonus"] = 1 if feed_idx == 0 else 0
+            candidates.append(entry)
 
-    return collected
+    # Sort by importance score first, then recency
+    candidates.sort(
+        key=lambda x: (
+            x["score"] + x["primary_bonus"],
+            x["published_dt"].timestamp() if x["published_dt"] else 0.0,
+            -x["feed_rank"],
+        ),
+        reverse=True,
+    )
+
+    # Keep only substantive items meeting min_score (may be fewer than max_items)
+    important = [item for item in candidates if item["score"] >= min_score]
+    if not important and candidates:
+        # Quiet day fallback: still show top 3 if anything was found
+        return candidates[: min(3, max_items)]
+
+    return important[:max_items]
 
 
-def build_dashboard_digest(
+def render_league_card(league: str, items: list[dict[str, Any]]) -> str:
+    """Render a single league section as a sleek Telegram blockquote card."""
+    cfg = LEAGUE_FEEDS[league]
+    header = f"{cfg['flag']} <b>{cfg['title']}</b>  <code>{len(items)}건</code>"
+
+    if not items:
+        return f"{header}\n<blockquote>선별된 주요 뉴스가 없습니다.</blockquote>"
+
+    body_lines: list[str] = []
+    for idx, item in enumerate(items, start=1):
+        display_title, was_translated = translate_to_korean(
+            item["title"], item["lang"]
+        )
+        safe_title = html.escape(display_title)
+        safe_link = html.escape(item["link"], quote=True)
+        safe_source = html.escape(item["source"])
+        safe_cat = html.escape(item["category"])
+
+        meta_parts = [safe_source]
+        if was_translated:
+            meta_parts.append("번역")
+        if item["age_label"]:
+            meta_parts.append(item["age_label"])
+        meta_str = " · ".join(meta_parts)
+
+        body_lines.append(
+            f'<b>{idx:02d}</b> <b>[{safe_cat}]</b> <a href="{safe_link}">{safe_title}</a>\n'
+            f"└ <i>{meta_str}</i>"
+        )
+
+    card_body = "\n".join(body_lines)
+    return f"{header}\n<blockquote>{card_body}</blockquote>"
+
+
+def build_dashboard_sections(
     news_by_league: dict[str, list[dict[str, Any]]],
     now_kst: datetime,
-    max_per_league: int = 5,
-) -> str:
-    """Translate foreign headlines and build a structured Telegram HTML dashboard."""
+) -> list[str]:
+    """Build structured HTML sections (header + league cards + footer)."""
     weekday = WEEKDAYS_KO[now_kst.weekday()]
-    date_str = now_kst.strftime(f"%Y-%m-%d ({weekday}) %H:%M KST")
+    date_str = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
+    total_count = sum(len(items) for items in news_by_league.values())
+    counts_bar = (
+        f"KBO {len(news_by_league['KBO'])} · "
+        f"MLB {len(news_by_league['MLB'])} · "
+        f"NPB {len(news_by_league['NPB'])}"
+    )
 
-    counts = {
-        league: min(len(items), max_per_league)
-        for league, items in news_by_league.items()
-    }
-    divider = "━━━━━━━━━━━━━━━━━━"
-
-    lines = [
-        "⚾ <b>야구 일일 뉴스 대시보드</b>",
-        f"📅 {date_str}",
-        f"📊 <code>KBO {counts['KBO']}건 │ MLB {counts['MLB']}건 │ NPB {counts['NPB']}건</code>",
+    header = (
+        "⚾ <b>BASEBALL DAILY BRIEFING</b>\n"
+        f"<code>{date_str} │ 총 {total_count}건 ({counts_bar})</code>"
+    )
+    cards = [
+        render_league_card(league, news_by_league[league])
+        for league in ("KBO", "MLB", "NPB")
     ]
-
-    for league in ("KBO", "MLB", "NPB"):
-        cfg = LEAGUE_FEEDS[league]
-        items = news_by_league[league][:max_per_league]
-        lines.extend(["", divider, f"{cfg['flag']} <b>{cfg['title']}</b>"])
-
-        if not items:
-            lines.append("• 최근 24시간 내 수집된 주요 뉴스가 없습니다.")
-            continue
-
-        for idx, item in enumerate(items, start=1):
-            display_title, was_translated = translate_to_korean(
-                item["title"], item["lang"]
-            )
-            safe_title = html.escape(display_title)
-            safe_link = html.escape(item["link"], quote=True)
-            safe_source = html.escape(item["source"])
-            tag = f"{safe_source} · 번역" if was_translated else safe_source
-            lines.append(f'{idx}. <a href="{safe_link}">{safe_title}</a> <i>({tag})</i>')
-
-    lines.extend(["", divider, "💡 <i>매일 오전 7시(KST) 자동 업데이트</i>"])
-    return "\n".join(lines).strip()
+    footer = "<i>※ 중요도 필터 적용 (리그당 최대 8건 · 매일 07:00 KST)</i>"
+    return [header, *cards, footer]
 
 
 def summarize_with_gemini(
@@ -273,12 +463,12 @@ def summarize_with_gemini(
     api_key: str,
     model: str = "gemini-4-hydrogen",
 ) -> str:
-    """Use Gemini API (google-genai) to translate, curate, and summarize into a dashboard."""
+    """Use Gemini API (google-genai) to curate, translate, and summarize into cards."""
     from google import genai
 
     client = genai.Client(api_key=api_key)
     weekday = WEEKDAYS_KO[now_kst.weekday()]
-    date_str = now_kst.strftime(f"%Y-%m-%d ({weekday}) %H:%M KST")
+    date_str = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
 
     payload_lines: list[str] = []
     for league in ("KBO", "MLB", "NPB"):
@@ -289,30 +479,31 @@ def summarize_with_gemini(
             continue
         for idx, item in enumerate(items, start=1):
             payload_lines.append(
-                f"{idx}. [{item['lang']}] 제목: {item['title']} | 출처: {item['source']} | 링크: {item['link']}"
+                f"{idx}. [{item['lang']}] [{item['category']}] 제목: {item['title']} "
+                f"| 출처: {item['source']} | 시간: {item['age_label'] or '최근'} | 링크: {item['link']}"
             )
         payload_lines.append("")
 
     system_instruction = (
         "당신은 한국 야구팬을 위한 전문 스포츠 뉴스 에디터입니다. "
-        "주어진 KBO, MLB, NPB 최신 기사 목록을 분석해 중복을 제거하고, "
-        "각 리그별 가장 중요한 핵심 뉴스 4~5건을 선별해 텔레그램 HTML 대시보드 형식으로 작성하세요.\n"
+        "주어진 KBO, MLB, NPB 최신 기사 목록에서 중요도가 낮거나 중복되는 기사는 과감히 제외하고, "
+        "각 리그별 핵심 뉴스만 최대 8건까지 선별해 텔레그램 HTML 카드 대시보드로 작성하세요.\n"
         "규칙:\n"
-        "1. 허용되는 HTML 태그만 사용: <b>, <i>, <code>, <a href=\"...\"> (마크다운 **, ## 사용 금지)\n"
-        "2. 영어(en)와 일본어(ja) 기사는 반드시 자연스러운 한국어로 번역·요약하고 출처 뒤에 '· 번역' 표기\n"
-        "3. 섹션 구분선으로 `━━━━━━━━━━━━━━━━━━` 사용\n"
-        "4. 각 항목은 번호(1. 2. 3...) + 핵심 요약 + 원문 링크(<a href=\"URL\">제목</a>) 형태로 간결하게 작성\n"
-        "5. 기사에 없는 사실을 지어내지 말 것\n"
-        "6. 전체 길이는 3600자 이내로 유지"
+        "1. 허용되는 HTML 태그만 사용: <b>, <i>, <code>, <blockquote>, <a href=\"...\"> (마크다운 **, ## 금지)\n"
+        "2. 각 리그 목록 전체는 반드시 <blockquote>...</blockquote> 태그로 감싸 카드 형태로 표현\n"
+        "3. 영어(en)와 일본어(ja) 기사는 자연스러운 한국어 스포츠 기사체로 번역·요약하고 '· 번역' 표기\n"
+        "4. 각 항목 형식: `<b>01</b> <b>[이적]</b> <a href=\"URL\">핵심 요약 제목</a>\\n└ <i>출처 · 번역 · 시간</i>`\n"
+        "5. 중요하지 않은 기사가 많으면 억지로 8건을 채우지 말고 4~6건만 간결하게 선별\n"
+        "6. 기사에 없는 사실을 지어내지 말 것"
     )
 
     prompt = (
         f"현재 시각: {date_str}\n"
-        "아래 기사 목록으로 오늘의 텔레그램 야구 뉴스 대시보드를 작성해 주세요.\n"
+        "아래 기사 목록으로 오늘의 텔레그램 야구 뉴스 카드 대시보드를 작성해 주세요.\n"
         "상단 헤더:\n"
-        "⚾ <b>야구 일일 뉴스 대시보드</b>\n"
-        f"📅 {date_str}\n"
-        "섹션 헤더는 `🇰🇷 <b>KBO 리그</b>`, `🇺🇸 <b>MLB 메이저리그</b>`, `🇯🇵 <b>NPB 일본프로야구</b>`로 구분해 주세요.\n\n"
+        "⚾ <b>BASEBALL DAILY BRIEFING</b>\n"
+        f"<code>{date_str}</code>\n"
+        "각 리그 헤더는 `🇰🇷 <b>KBO 리그</b>`, `🇺🇸 <b>MLB 메이저리그</b>`, `🇯🇵 <b>NPB 일본프로야구</b>`로 구분해 주세요.\n\n"
         + "\n".join(payload_lines)
     )
 
@@ -328,6 +519,34 @@ def summarize_with_gemini(
     return text
 
 
+def visible_length(html_text: str) -> int:
+    """Calculate approximate Telegram rendered text length (excluding HTML tags)."""
+    without_tags = re.sub(r"<[^>]+>", "", html_text)
+    return len(html.unescape(without_tags))
+
+
+def pack_sections(sections: list[str], max_visible: int = TELEGRAM_VISIBLE_MAX) -> list[str]:
+    """Pack complete HTML sections into Telegram messages without splitting cards."""
+    messages: list[str] = []
+    current: list[str] = []
+    current_len = 0
+
+    for section in sections:
+        sec_len = visible_length(section) + 2
+        if current and current_len + sec_len > max_visible:
+            messages.append("\n\n".join(current))
+            current = [section]
+            current_len = sec_len
+        else:
+            current.append(section)
+            current_len += sec_len
+
+    if current:
+        messages.append("\n\n".join(current))
+
+    return messages
+
+
 def build_portal_keyboard() -> dict[str, Any]:
     """Create inline keyboard buttons for quick access to league portals."""
     return {
@@ -341,45 +560,19 @@ def build_portal_keyboard() -> dict[str, Any]:
     }
 
 
-def split_message(text: str, max_length: int = TELEGRAM_MAX_LENGTH) -> list[str]:
-    """Split a long Telegram message cleanly on line boundaries."""
-    if len(text) <= max_length:
-        return [text]
-
-    chunks: list[str] = []
-    current_lines: list[str] = []
-    current_len = 0
-
-    for line in text.splitlines():
-        line_len = len(line) + 1
-        if current_lines and current_len + line_len > max_length:
-            chunks.append("\n".join(current_lines))
-            current_lines = [line]
-            current_len = line_len
-        else:
-            current_lines.append(line)
-            current_len += line_len
-
-    if current_lines:
-        chunks.append("\n".join(current_lines))
-
-    return chunks
-
-
-def send_telegram_message(bot_token: str, chat_id: str, text: str) -> None:
-    """Send a dashboard message to Telegram using Bot API (HTML parse mode)."""
+def send_telegram_messages(bot_token: str, chat_id: str, messages: list[str]) -> None:
+    """Send one or more dashboard card messages to Telegram (HTML parse mode)."""
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-    chunks = split_message(text)
     keyboard = build_portal_keyboard()
 
-    for idx, chunk in enumerate(chunks):
+    for idx, text in enumerate(messages):
         payload: dict[str, Any] = {
             "chat_id": chat_id,
-            "text": chunk,
+            "text": text,
             "parse_mode": "HTML",
             "disable_web_page_preview": True,
         }
-        if idx == len(chunks) - 1:
+        if idx == len(messages) - 1:
             payload["reply_markup"] = keyboard
 
         resp = requests.post(url, json=payload, timeout=REQUEST_TIMEOUT)
@@ -391,7 +584,7 @@ def send_telegram_message(bot_token: str, chat_id: str, text: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Collect daily KBO, MLB, and NPB news and send a Telegram dashboard."
+        description="Collect daily KBO, MLB, and NPB news and send a Telegram card dashboard."
     )
     parser.add_argument(
         "--dry-run",
@@ -401,8 +594,8 @@ def main() -> int:
     parser.add_argument(
         "--max-per-league",
         type=int,
-        default=5,
-        help="Maximum headlines per league in standard mode (default: 5).",
+        default=8,
+        help="Maximum important headlines per league (default: 8).",
     )
     args = parser.parse_args()
 
@@ -420,47 +613,47 @@ def main() -> int:
         )
         return 1
 
-    now_kst = datetime.now(KST)
+    now_utc = datetime.now(timezone.utc)
+    now_kst = now_utc.astimezone(KST)
     use_ai = bool(gemini_api_key)
 
     news_by_league: dict[str, list[dict[str, Any]]] = {}
     for league in ("KBO", "MLB", "NPB"):
         news_by_league[league] = collect_league_news(
             league,
-            max_items=12 if use_ai else args.max_per_league,
+            now_utc=now_utc,
+            max_items=14 if use_ai else args.max_per_league,
         )
 
+    messages: list[str]
     if use_ai:
         try:
-            message = summarize_with_gemini(
+            ai_message = summarize_with_gemini(
                 news_by_league,
                 now_kst=now_kst,
                 api_key=gemini_api_key,
                 model=gemini_model,
             )
+            messages = [ai_message]
         except Exception as exc:  # noqa: BLE001
             print(
-                f"[WARN] Gemini summary failed, falling back to translated dashboard: {exc}",
+                f"[WARN] Gemini summary failed, falling back to card dashboard: {exc}",
                 file=sys.stderr,
             )
-            message = build_dashboard_digest(
-                news_by_league,
-                now_kst=now_kst,
-                max_per_league=args.max_per_league,
-            )
+            trimmed = {k: v[: args.max_per_league] for k, v in news_by_league.items()}
+            messages = pack_sections(build_dashboard_sections(trimmed, now_kst=now_kst))
     else:
-        message = build_dashboard_digest(
-            news_by_league,
-            now_kst=now_kst,
-            max_per_league=args.max_per_league,
-        )
+        messages = pack_sections(build_dashboard_sections(news_by_league, now_kst=now_kst))
 
     if args.dry_run:
-        print(message)
+        for i, msg in enumerate(messages, start=1):
+            print(f"--- MESSAGE {i} (visible={visible_length(msg)} chars) ---")
+            print(msg)
         return 0
 
-    send_telegram_message(bot_token, chat_id, message)
-    print(f"[OK] Sent daily baseball dashboard for {now_kst.strftime('%Y-%m-%d')} to Telegram.")
+    send_telegram_messages(bot_token, chat_id, messages)
+    counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
+    print(f"[OK] Sent baseball card dashboard ({counts}) for {now_kst.strftime('%Y-%m-%d')}.")
     return 0
 
 
