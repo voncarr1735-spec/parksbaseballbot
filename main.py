@@ -604,15 +604,17 @@ def fetch_official_youtube_videos(
     handle: str,
     lang: str,
     now_utc: datetime,
+    channel_id: str | None = None,
     team_id: str | None = None,
-    limit: int = 3,
+    limit: int = 1,
+    max_age_days: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Fetch recent videos from YouTube's official public Atom RSS feed."""
-    channel_id = resolve_youtube_channel_id(handle)
-    if not channel_id:
+    """Fetch latest videos from YouTube's official public Atom RSS feed."""
+    resolved_id = channel_id or resolve_youtube_channel_id(handle)
+    if not resolved_id:
         return []
 
-    rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+    rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={resolved_id}"
     try:
         resp = requests.get(rss_url, headers={"User-Agent": USER_AGENT}, timeout=12)
         resp.raise_for_status()
@@ -622,7 +624,7 @@ def fetch_official_youtube_videos(
         return []
 
     videos: list[dict[str, Any]] = []
-    for item in parsed.entries[: limit * 2]:
+    for item in parsed.entries[: limit * 3]:
         title = (item.get("title") or "").strip()
         link = (item.get("link") or "").strip()
         video_id = (item.get("yt_videoid") or "").strip()
@@ -630,9 +632,9 @@ def fetch_official_youtube_videos(
             continue
 
         pub_dt = parse_published_dt(item)
-        if pub_dt is not None:
+        if max_age_days is not None and pub_dt is not None:
             age_days = (now_utc - pub_dt).total_seconds() / 86400
-            if age_days > MAX_VIDEO_AGE_DAYS:
+            if age_days > max_age_days:
                 continue
 
         display_title, was_translated = translate_to_korean(title, lang)
@@ -663,38 +665,88 @@ def collect_league_youtube(
     favorite_ids: set[str],
     now_utc: datetime,
 ) -> list[dict[str, Any]]:
-    """Collect official YouTube videos for favorite teams (or league official channel)."""
-    fav_teams = [t for t in league_teams if t["id"] in favorite_ids and t.get("youtube_handle")][:4]
+    """Collect latest official YouTube videos per league.
+
+    - KBO: Always fetches the most recent video from ALL 10 KBO clubs.
+    - NPB: Fetches the most recent video from clubs with verified official channel IDs.
+    - MLB: Fetches latest videos from favorite MLB clubs (if any) plus @mlb official.
+    """
     lang = LEAGUE_FEEDS[league]["lang"]
     videos: list[dict[str, Any]] = []
 
-    if fav_teams:
-        per_team = 3 if len(fav_teams) <= 2 else 2
-        for team in fav_teams:
+    if league == "KBO":
+        # Collect #1 latest video from every single one of the 10 KBO clubs.
+        for team in league_teams:
             videos.extend(
                 fetch_official_youtube_videos(
-                    channel_name=f"{team['name']} 공식",
-                    handle=team["youtube_handle"],
-                    lang=lang,
+                    channel_name=team["name"],
+                    handle=team.get("youtube_handle", ""),
+                    channel_id=team.get("youtube_channel_id"),
+                    lang="ko",
                     now_utc=now_utc,
                     team_id=team["id"],
-                    limit=per_team,
+                    limit=1,
+                    max_age_days=None,
                 )
             )
-    else:
-        default_ch = LEAGUE_OFFICIAL_YOUTUBE[league]
+        videos.sort(
+            key=lambda v: (1 if v["team_id"] in favorite_ids else 0, v["published_ts"]),
+            reverse=True,
+        )
+        return videos[:10]
+
+    if league == "NPB":
+        target_teams = [t for t in league_teams if t.get("youtube_channel_id")]
+        for team in target_teams:
+            videos.extend(
+                fetch_official_youtube_videos(
+                    channel_name=team["name"],
+                    handle=team.get("youtube_handle", ""),
+                    channel_id=team.get("youtube_channel_id"),
+                    lang="ja",
+                    now_utc=now_utc,
+                    team_id=team["id"],
+                    limit=1,
+                    max_age_days=None,
+                )
+            )
+        videos.sort(
+            key=lambda v: (1 if v["team_id"] in favorite_ids else 0, v["published_ts"]),
+            reverse=True,
+        )
+        return videos[:10]
+
+    # MLB: favorite clubs + official @mlb channel
+    fav_teams = [t for t in league_teams if t["id"] in favorite_ids and t.get("youtube_handle")][:4]
+    for team in fav_teams:
         videos.extend(
             fetch_official_youtube_videos(
-                channel_name=default_ch["name"],
-                handle=default_ch["handle"],
-                lang=default_ch["lang"],
+                channel_name=team["name"],
+                handle=team["youtube_handle"],
+                channel_id=team.get("youtube_channel_id"),
+                lang=lang,
                 now_utc=now_utc,
-                limit=4,
+                team_id=team["id"],
+                limit=2,
+                max_age_days=14,
             )
         )
-
-    videos.sort(key=lambda v: v["published_ts"], reverse=True)
-    return videos[:6]
+    default_ch = LEAGUE_OFFICIAL_YOUTUBE["MLB"]
+    videos.extend(
+        fetch_official_youtube_videos(
+            channel_name=default_ch["name"],
+            handle=default_ch["handle"],
+            lang=default_ch["lang"],
+            now_utc=now_utc,
+            limit=5,
+            max_age_days=7,
+        )
+    )
+    videos.sort(
+        key=lambda v: (1 if v["team_id"] in favorite_ids else 0, v["published_ts"]),
+        reverse=True,
+    )
+    return videos[:8]
 
 
 def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
@@ -811,17 +863,20 @@ def render_league_card(league: str, items: list[dict[str, Any]]) -> str:
 
 
 def render_youtube_card(videos_by_league: dict[str, list[dict[str, Any]]]) -> str | None:
-    """Render a compact expandable Telegram card for latest official YouTube videos."""
+    """Render an expandable Telegram card for KBO 10-club & MLB/NPB latest official videos."""
     combined: list[tuple[str, dict[str, Any]]] = []
-    for league in ("KBO", "MLB", "NPB"):
-        for v in videos_by_league.get(league, [])[:2]:
-            combined.append((league, v))
+    for v in videos_by_league.get("KBO", [])[:10]:
+        combined.append(("KBO", v))
+    for v in videos_by_league.get("MLB", [])[:2]:
+        combined.append(("MLB", v))
+    for v in videos_by_league.get("NPB", [])[:2]:
+        combined.append(("NPB", v))
     if not combined:
         return None
 
     lines: list[str] = []
-    for idx, (league, v) in enumerate(combined[:6], start=1):
-        safe_title = html.escape(shorten_for_telegram(v["title"], max_chars=52))
+    for idx, (league, v) in enumerate(combined, start=1):
+        safe_title = html.escape(shorten_for_telegram(v["title"], max_chars=48))
         safe_link = html.escape(v["link"], quote=True)
         safe_ch = html.escape(v["channel"])
         age = f" · {html.escape(v['age_label'])}" if v.get("age_label") else ""
@@ -831,7 +886,7 @@ def render_youtube_card(videos_by_league: dict[str, list[dict[str, Any]]]) -> st
         )
 
     return (
-        f"🎥 <b>구단·리그 공식 유튜브</b>  <code>{len(lines)}건</code>\n"
+        f"🎥 <b>구단 공식 유튜브 최신 영상</b>  <code>{len(lines)}건</code>\n"
         f"<blockquote expandable>{chr(10).join(lines)}</blockquote>"
     )
 

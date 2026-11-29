@@ -118,6 +118,28 @@
       cursor: pointer;
     }
 
+    .icon-btn.connected {
+      border-color: rgba(52, 211, 153, 0.55);
+      color: var(--ok);
+    }
+
+    .modal-status {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.45;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .modal-status.show { display: block; }
+    .modal-status.ok { border-color: rgba(52, 211, 153, 0.5); color: var(--ok); }
+    .modal-status.err { border-color: rgba(251, 113, 133, 0.5); color: var(--err); }
+    .modal-status.info { border-color: rgba(59, 130, 246, 0.5); color: #93c5fd; }
+
     .icon-btn:hover {
       background: var(--surface-hover);
       color: var(--text);
@@ -757,18 +779,19 @@
     <div class="modal">
       <h3 id="pat-modal-title">⚙️ 원터치 즉시 수집 &amp; 텔레그램 동기화 설정</h3>
       <p>
-        GitHub에 들어가지 않고 바로 <strong>⚡ 지금 수집</strong> 및 <strong>응원구단 텔레그램 반영</strong>을 쓰려면,
-        GitHub <strong>Fine-grained 토큰(PAT)</strong>을 본인 기기 브라우저에 딱 1번만 저장해 주세요.<br />
+        GitHub에 들어가지 않고 바로 <strong>⚡ 지금 수집</strong>을 실행하려면,
+        GitHub <strong>Fine-grained 토큰(PAT)</strong>을 본인 기기 브라우저에 1번만 저장해 주세요.<br />
         • <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 발급 페이지 열기 ↗</a><br />
         • Repository access: <strong>Only select repositories → parksbaseballbot</strong><br />
         • Repository permissions: <strong>Actions → Read and write</strong><br />
-        <em>※ 토큰은 이 기기(localStorage)에만 저장되며 외부로 유출되지 않습니다.</em>
+        <em>※ 크롬/사파리와 텔레그램 내장 브라우저는 저장소가 따로 분리되므로 자주 여는 브라우저에서 저장해 주세요.</em>
       </p>
-      <input type="password" id="pat-input" placeholder="github_pat_..." autocomplete="off" />
+      <div class="modal-status" id="pat-status"></div>
+      <input type="password" id="pat-input" placeholder="github_pat_... 또는 ghp_..." autocomplete="off" />
       <div class="modal-actions">
         <button class="btn-danger" id="clear-pat-btn" type="button">삭제</button>
         <button class="btn-secondary" id="close-pat-btn" type="button">닫기</button>
-        <button class="btn-primary" id="save-pat-btn" type="button">저장</button>
+        <button class="btn-primary" id="save-pat-btn" type="button">저장 &amp; 연결 확인</button>
       </div>
     </div>
   </div>
@@ -1138,8 +1161,28 @@
       document.getElementById("fav-modal").classList.remove("open");
     }
 
-    function openPatModal() {
+    function updateTokenBadge() {
+      const btn = document.getElementById("settings-btn");
+      const hasToken = Boolean((localStorage.getItem(PAT_STORAGE_KEY) || "").trim());
+      btn.classList.toggle("connected", hasToken);
+      btn.textContent = hasToken ? "⚙️✓" : "⚙️";
+      btn.title = hasToken ? "GitHub 토큰 연결됨" : "GitHub 토큰 설정 필요";
+    }
+
+    function showPatStatus(message, type = "info") {
+      const box = document.getElementById("pat-status");
+      if (!message) {
+        box.className = "modal-status";
+        box.textContent = "";
+        return;
+      }
+      box.textContent = message;
+      box.className = `modal-status show ${type}`;
+    }
+
+    function openPatModal(statusMsg = "", statusType = "info") {
       document.getElementById("pat-input").value = localStorage.getItem(PAT_STORAGE_KEY) || "";
+      showPatStatus(statusMsg, statusType);
       document.getElementById("pat-modal").classList.add("open");
     }
 
@@ -1161,51 +1204,95 @@
       } catch (_) {}
     }
 
-    async function loadData() {
-      try {
-        const resp = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const nextData = await resp.json();
-        const prevIso = state.data?.updated_iso || "";
-        state.data = nextData;
+    async function loadData(preferRaw = false) {
+      const urls = preferRaw
+        ? [
+            `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/docs/data.json?t=${Date.now()}`,
+            `./data.json?t=${Date.now()}`,
+          ]
+        : [
+            `./data.json?t=${Date.now()}`,
+            `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/docs/data.json?t=${Date.now()}`,
+          ];
 
-        const localFavs = loadLocalFavorites();
-        if (localFavs !== null) {
-          state.favorites = localFavs;
-        } else if (Array.isArray(nextData.favorite_teams)) {
-          state.favorites = nextData.favorite_teams;
-        }
+      for (const url of urls) {
+        try {
+          const resp = await fetch(url, { cache: "no-store" });
+          if (!resp.ok) continue;
+          const nextData = await resp.json();
+          const prevIso = state.data?.updated_iso || "";
+          state.data = nextData;
 
-        renderAll();
-        return prevIso && nextData.updated_iso && nextData.updated_iso !== prevIso;
-      } catch (_) {
-        document.getElementById("updated-meta").textContent = "데이터를 아직 불러오지 못했습니다.";
-        return false;
+          const localFavs = loadLocalFavorites();
+          if (localFavs !== null) {
+            state.favorites = localFavs;
+          } else if (Array.isArray(nextData.favorite_teams)) {
+            state.favorites = nextData.favorite_teams;
+          }
+
+          renderAll();
+          return Boolean(prevIso && nextData.updated_iso && nextData.updated_iso !== prevIso);
+        } catch (_) {}
       }
+
+      document.getElementById("updated-meta").textContent = "데이터를 아직 불러오지 못했습니다.";
+      return false;
+    }
+
+    async function verifyGitHubToken(token) {
+      const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}`;
+      const resp = await fetch(url, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${token}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+      });
+      if (resp.ok) {
+        return { ok: true };
+      }
+      let detail = "";
+      try {
+        const j = await resp.json();
+        detail = j.message || "";
+      } catch (_) {}
+      if (resp.status === 401) {
+        return { ok: false, msg: `❌ 401 인증 실패: 토큰 문자열이 잘못되었거나 만료되었습니다. (${detail})` };
+      }
+      if (resp.status === 403) {
+        return { ok: false, msg: `❌ 403 권한 부족: 토큰에 Repository permissions → Actions: Read and write 권한이 필요합니다. (${detail})` };
+      }
+      if (resp.status === 404) {
+        return { ok: false, msg: `❌ 404 접근 불가: 토큰의 Repository access에서 parksbaseballbot 저장소를 선택했는지 확인해 주세요.` };
+      }
+      return { ok: false, msg: `❌ 연결 확인 실패 (${resp.status}): ${detail}` };
     }
 
     async function triggerWorkflowCollect(syncFavorites = false) {
-      const token = (localStorage.getItem(PAT_STORAGE_KEY) || "").trim();
+      const token = (localStorage.getItem(PAT_STORAGE_KEY) || "").replace(/\s+/g, "");
       if (!token) {
-        openPatModal();
+        openPatModal("먼저 GitHub 토큰을 저장해 주세요. (브라우저마다 1회 저장 필요)", "info");
         return;
       }
 
       const btn = document.getElementById("collect-btn");
       btn.disabled = true;
-      btn.textContent = "수집중...";
+      btn.textContent = "요청중...";
       showToast(
         syncFavorites
-          ? "⏳ 응원 구단 설정을 반영해 최신 뉴스·공식 유튜브를 수집 중입니다... (30~60초)"
-          : "⏳ 최신 야구 뉴스·공식 유튜브를 수집 중입니다... (30~60초)",
+          ? "⏳ 응원 구단 설정을 반영해 GitHub Actions 수집을 요청 중입니다..."
+          : "⏳ GitHub Actions에 최신 뉴스·10개 구단 유튜브 수집을 요청 중입니다...",
         "info"
       );
 
-      const inputs = {};
+      const dispatchBody = { ref: "main" };
       if (syncFavorites) {
-        inputs.favorite_teams =
-          state.favorites.length > 0 ? state.favorites.join(",") : "__CLEAR__";
+        dispatchBody.inputs = {
+          favorite_teams: state.favorites.length > 0 ? state.favorites.join(",") : "__CLEAR__",
+        };
       }
+
+      const dispatchedAt = Date.now();
 
       try {
         const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`;
@@ -1217,18 +1304,36 @@
             "X-GitHub-Api-Version": "2022-11-28",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ ref: "main", inputs }),
+          body: JSON.stringify(dispatchBody),
         });
 
         if (resp.status === 204) {
-          showToast("✅ 수집이 시작되었습니다! 텔레그램으로 곧 도착하며 이 화면도 자동 갱신됩니다.", "ok");
-          startPollingForUpdate();
-        } else if (resp.status === 401 || resp.status === 403) {
-          showToast("❌ 토큰 권한 오류입니다. ⚙️ 버튼에서 토큰(Actions: Read and write)을 확인해 주세요.", "err");
-          openPatModal();
+          showToast("✅ 수집이 시작되었습니다! (약 25~40초 후 텔레그램 발송 & 자동 새로고침)", "ok");
+          startPollingForUpdate(token, dispatchedAt);
         } else {
-          const errText = await resp.text();
-          showToast(`❌ 요청 실패 (${resp.status}): ${errText.slice(0, 80)}`, "err");
+          let detail = "";
+          try {
+            const j = await resp.json();
+            detail = j.message || "";
+          } catch (_) {
+            detail = await resp.text();
+          }
+
+          if (resp.status === 401) {
+            const msg = `❌ 401 인증 실패: 토큰이 잘못되었거나 만료되었습니다. 새 토큰을 발급해 저장해 주세요.`;
+            showToast(msg, "err");
+            openPatModal(msg, "err");
+          } else if (resp.status === 403) {
+            const msg = `❌ 403 권한 부족: GitHub 토큰 설정에서 Repository permissions → Actions를 'Read and write'로 설정해야 합니다. (${detail})`;
+            showToast(msg, "err");
+            openPatModal(msg, "err");
+          } else if (resp.status === 404) {
+            const msg = `❌ 404 저장소 접근 불가: 토큰의 Repository access에 parksbaseballbot이 포함되어 있는지 확인해 주세요.`;
+            showToast(msg, "err");
+            openPatModal(msg, "err");
+          } else {
+            showToast(`❌ 요청 실패 (${resp.status}): ${String(detail).slice(0, 100)}`, "err");
+          }
         }
       } catch (err) {
         showToast(`❌ 네트워크 오류: ${err.message}`, "err");
@@ -1238,22 +1343,57 @@
       }
     }
 
-    function startPollingForUpdate() {
+    function startPollingForUpdate(token, dispatchedAt) {
       if (state.pollingTimer) clearInterval(state.pollingTimer);
       let attempts = 0;
+
       state.pollingTimer = setInterval(async () => {
         attempts += 1;
-        const updated = await loadData();
+        try {
+          const runsUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}/runs?per_page=1&t=${Date.now()}`;
+          const resp = await fetch(runsUrl, {
+            headers: {
+              Accept: "application/vnd.github+json",
+              Authorization: `Bearer ${token}`,
+              "X-GitHub-Api-Version": "2022-11-28",
+            },
+          });
+          if (resp.ok) {
+            const json = await resp.json();
+            const run = json.workflow_runs?.[0];
+            if (run && new Date(run.created_at).getTime() >= dispatchedAt - 15000) {
+              if (run.status === "queued") {
+                showToast("⏳ GitHub 서버 대기 중... 곧 수집을 시작합니다.", "info");
+              } else if (run.status === "in_progress") {
+                showToast("🏃 뉴스·10개 구단 공식 유튜브 수집 및 텔레그램 전송 중...", "info");
+              } else if (run.status === "completed") {
+                clearInterval(state.pollingTimer);
+                state.pollingTimer = null;
+                if (run.conclusion === "success") {
+                  showToast("🎉 수집 완료! 최신 데이터를 불러오는 중...", "ok");
+                  await loadData(true);
+                  showToast("🎉 최신 뉴스 & 10개 구단 공식 유튜브가 반영되었습니다!", "ok");
+                  setTimeout(hideToast, 6000);
+                } else {
+                  showToast(`❌ 워크플로 실행 실패 (${run.conclusion}). GitHub Actions 로그를 확인해 주세요.`, "err");
+                }
+                return;
+              }
+            }
+          }
+        } catch (_) {}
+
+        const updated = await loadData(true);
         if (updated) {
           clearInterval(state.pollingTimer);
           state.pollingTimer = null;
           showToast("🎉 최신 뉴스 & 공식 유튜브 대시보드가 업데이트되었습니다!", "ok");
           setTimeout(hideToast, 5000);
-        } else if (attempts >= 18) {
+        } else if (attempts >= 24) {
           clearInterval(state.pollingTimer);
           state.pollingTimer = null;
         }
-      }, 6000);
+      }, 4500);
     }
 
     // Main tab listeners
@@ -1304,31 +1444,51 @@
 
     // Collect & PAT modal listeners
     document.getElementById("collect-btn").addEventListener("click", () => triggerWorkflowCollect(false));
-    document.getElementById("settings-btn").addEventListener("click", openPatModal);
+    document.getElementById("settings-btn").addEventListener("click", () => openPatModal());
     document.getElementById("close-pat-btn").addEventListener("click", closePatModal);
     document.getElementById("pat-modal").addEventListener("click", (e) => {
       if (e.target.id === "pat-modal") closePatModal();
     });
-    document.getElementById("save-pat-btn").addEventListener("click", () => {
-      const val = document.getElementById("pat-input").value.trim();
+    document.getElementById("save-pat-btn").addEventListener("click", async () => {
+      const val = document.getElementById("pat-input").value.replace(/\s+/g, "");
       if (!val) {
-        showToast("토큰을 입력해 주세요.", "err");
+        showPatStatus("토큰 문자열을 붙여넣어 주세요.", "err");
         return;
       }
-      localStorage.setItem(PAT_STORAGE_KEY, val);
-      closePatModal();
-      showToast("✅ 토큰이 저장되었습니다. 이제 ⚡ 지금 수집 및 응원구단 동기화가 가능합니다!", "ok");
+      const saveBtn = document.getElementById("save-pat-btn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "확인중...";
+      showPatStatus("⏳ GitHub 토큰 연결을 확인하는 중...", "info");
+
+      try {
+        const result = await verifyGitHubToken(val);
+        if (result.ok) {
+          localStorage.setItem(PAT_STORAGE_KEY, val);
+          updateTokenBadge();
+          closePatModal();
+          showToast("✅ 토큰 연결 확인 및 저장 완료! 이제 ⚡ 지금 수집을 눌러보세요.", "ok");
+        } else {
+          showPatStatus(result.msg, "err");
+        }
+      } catch (err) {
+        showPatStatus(`❌ 연결 확인 중 오류: ${err.message}`, "err");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "저장 & 연결 확인";
+      }
     });
     document.getElementById("clear-pat-btn").addEventListener("click", () => {
       localStorage.removeItem(PAT_STORAGE_KEY);
       document.getElementById("pat-input").value = "";
+      updateTokenBadge();
       closePatModal();
       showToast("저장된 토큰을 삭제했습니다.", "info");
     });
 
     (async () => {
+      updateTokenBadge();
       await loadTeamsCatalog();
-      await loadData();
+      await loadData(false);
     })();
   </script>
 </body>

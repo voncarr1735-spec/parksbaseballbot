@@ -1,15 +1,15 @@
 {
   "KBO": [
-    { "id": "kbo-kia", "name": "KIA 타이거즈", "short": "KIA", "keywords": ["KIA", "기아", "타이거즈"], "youtube_handle": "@kiatigerstv" },
-    { "id": "kbo-lg", "name": "LG 트윈스", "short": "LG", "keywords": ["LG", "트윈스"], "youtube_handle": "@LGTwinsTV" },
-    { "id": "kbo-samsung", "name": "삼성 라이온즈", "short": "삼성", "keywords": ["삼성", "라이온즈"], "youtube_handle": "@lionstv1982" },
-    { "id": "kbo-doosan", "name": "두산 베어스", "short": "두산", "keywords": ["두산", "베어스"], "youtube_handle": "@BEARSTV" },
-    { "id": "kbo-kt", "name": "KT 위즈", "short": "KT", "keywords": ["KT", "kt", "위즈"], "youtube_handle": "@ktwiztv" },
-    { "id": "kbo-ssg", "name": "SSG 랜더스", "short": "SSG", "keywords": ["SSG", "랜더스"], "youtube_handle": "@SSGLANDERS" },
-    { "id": "kbo-lotte", "name": "롯데 자이언츠", "short": "롯데", "keywords": ["롯데", "자이언츠"], "youtube_handle": "@giantstv" },
-    { "id": "kbo-hanwha", "name": "한화 이글스", "short": "한화", "keywords": ["한화", "이글스"], "youtube_handle": "@HanwhaEagles_official" },
-    { "id": "kbo-nc", "name": "NC 다이노스", "short": "NC", "keywords": ["NC", "다이노스"], "youtube_handle": "@ncdinos" },
-    { "id": "kbo-kiwoom", "name": "키움 히어로즈", "short": "키움", "keywords": ["키움", "히어로즈"], "youtube_handle": "@heroesbaseballclub" }
+    { "id": "kbo-kia", "name": "KIA 타이거즈", "short": "KIA", "keywords": ["KIA", "기아", "타이거즈"], "youtube_handle": "@kiatigerstv", "youtube_channel_id": "UCKp8knO8a6tSI1oaLjfd9XA" },
+    { "id": "kbo-lg", "name": "LG 트윈스", "short": "LG", "keywords": ["LG", "트윈스"], "youtube_handle": "@LGTwinsTV", "youtube_channel_id": "UCL6QZZxb-HR4hCh_eFAnQWA" },
+    { "id": "kbo-samsung", "name": "삼성 라이온즈", "short": "삼성", "keywords": ["삼성", "라이온즈"], "youtube_handle": "@lionstv1982", "youtube_channel_id": "UCMWAku3a3h65QpLm63Jf2pw" },
+    { "id": "kbo-doosan", "name": "두산 베어스", "short": "두산", "keywords": ["두산", "베어스"], "youtube_handle": "@bearstv1982", "youtube_channel_id": "UCsebzRfMhwYfjeBIxNX1brg" },
+    { "id": "kbo-kt", "name": "KT 위즈", "short": "KT", "keywords": ["KT", "kt", "위즈"], "youtube_handle": "@ktwiztv", "youtube_channel_id": "UCvScyjGkBUx2CJDMNAi9Twg" },
+    { "id": "kbo-ssg", "name": "SSG 랜더스", "short": "SSG", "keywords": ["SSG", "랜더스"], "youtube_handle": "@SSGLANDERS", "youtube_channel_id": "UCt8iRtgjVqm5rJHNl1TUojg" },
+    { "id": "kbo-lotte", "name": "롯데 자이언츠", "short": "롯데", "keywords": ["롯데", "자이언츠"], "youtube_handle": "@giantstv", "youtube_channel_id": "UCAZQZdSY5_YrziMPqXi-Zfw" },
+    { "id": "kbo-hanwha", "name": "한화 이글스", "short": "한화", "keywords": ["한화", "이글스"], "youtube_handle": "@HanwhaEagles_official", "youtube_channel_id": "UCdq4Ji3772xudYRUatdzRrg" },
+    { "id": "kbo-nc", "name": "NC 다이노스", "short": "NC", "keywords": ["NC", "다이노스"], "youtube_handle": "@ncdinos", "youtube_channel_id": "UC8_FRgynMX8wlGsU6Jh3zKg" },
+    { "id": "kbo-kiwoom", "name": "키움 히어로즈", "short": "키움", "keywords": ["키움", "히어로즈"], "youtube_handle": "@heroesbaseballclub", "youtube_channel_id": "UC_MA8-XEaVmvyayPzG66IKg" }
   ],
   "MLB": [
     { "id": "mlb-lad", "name": "LA 다저스", "short": "다저스", "keywords": ["다저스", "Dodgers", "LAD", "오타니", "김혜성"], "youtube_handle": "@Dodgers" },
@@ -28,9 +28,9 @@
     { "id": "mlb-ath", "name": "애슬레틱스", "short": "애슬레틱스", "keywords": ["애슬레틱스", "오클랜드", "Athletics", "ATH"], "youtube_handle": "@Athletics" },
     { "id": "mlb-bal", "name": "볼티모어 오리올스", "short": "볼티모어", "keywords": ["볼티모어", "오리올스", "Orioles", "BAL"], "youtube_handle": "@Orioles" },
     { "id": "mlb-tor", "name": "토론토 블루제이스", "short": "토론토", "keywords": ["토론토", "블루제이스", "Blue Jays", "TOR"], "youtube_handle": "@BlueJays" },
-    { "id": "mlb-tb", "name": "탬파베이 레이스", "short": "탬파베이", "keywords": ["탬파베이", "레이스", "Rays", "TBR", "김하성"], "youtube_handle": "@RaysBaseball" },
+    { "id": "mlb-tb", "name": "탬파베이 레이스", "short": "탬파베이", "keywords": ["탬파베이", "레이스", "Rays", "TBR"], "youtube_handle": "@RaysBaseball" },
     { "id": "mlb-cle", "name": "클리블랜드 가디언스", "short": "클리블랜드", "keywords": ["클리블랜드", "가디언스", "Guardians", "CLE"], "youtube_handle": "@CleGuardians" },
-    { "id": "mlb-det", "name": "디트로이트 타이거스", "short": "디트로이트", "keywords": ["디트로이트", "타이거스", "Tigers", "DET"], "youtube_handle": "@Tigers" },
+    { "id": "mlb-det", "name": "디트로이트 타이거스", "short": "디트로이트", "keywords": ["디트로이트", "타이거스", "Tigers", "DET", "김하성"], "youtube_handle": "@Tigers" },
     { "id": "mlb-kc", "name": "캔자스시티 로열스", "short": "캔자스시티", "keywords": ["캔자스시티", "로열스", "Royals", "KCR"], "youtube_handle": "@Royals" },
     { "id": "mlb-min", "name": "미네소타 트윈스", "short": "미네소타", "keywords": ["미네소타", "트윈스", "Twins", "MIN"], "youtube_handle": "@Twins" },
     { "id": "mlb-cws", "name": "시카고 화이트삭스", "short": "화이트삭스", "keywords": ["화이트삭스", "White Sox", "CWS"], "youtube_handle": "@WhiteSox" },
@@ -44,16 +44,16 @@
     { "id": "mlb-wsh", "name": "워싱턴 내셔널스", "short": "워싱턴", "keywords": ["워싱턴", "내셔널스", "Nationals", "WSH"], "youtube_handle": "@Nationals" }
   ],
   "NPB": [
-    { "id": "npb-giants", "name": "요미우리 자이언츠", "short": "요미우리", "keywords": ["요미우리", "巨人", "ジャイアンツ", "Giants"], "youtube_handle": "@YOMIURI_GIANTS" },
-    { "id": "npb-tigers", "name": "한신 타이거스", "short": "한신", "keywords": ["한신", "阪神", "タイガース"], "youtube_handle": "@hanshintigers_official" },
+    { "id": "npb-giants", "name": "요미우리 자이언츠", "short": "요미우리", "keywords": ["요미우리", "巨人", "ジャイアンツ", "Giants"], "youtube_handle": "@YOMIURI_GIANTS", "youtube_channel_id": "UCXxg0igSYUp0tqdd6luPEnQ" },
+    { "id": "npb-tigers", "name": "한신 타이거스", "short": "한신", "keywords": ["한신", "阪神", "タイガース"], "youtube_handle": "@hanshintigers_official", "youtube_channel_id": "UCqm35j3ustKFyXQVnX5tlXw" },
     { "id": "npb-carp", "name": "히로시마 도요 카프", "short": "히로시마", "keywords": ["히로시마", "広島", "カープ"], "youtube_handle": "@carp_official" },
     { "id": "npb-baystars", "name": "요코하마 DeNA 베이스타즈", "short": "DeNA", "keywords": ["요코하마", "DeNA", "横浜", "ベイスターズ"], "youtube_handle": "@baystars_official" },
-    { "id": "npb-swallows", "name": "도쿄 야쿠르트 스왈로스", "short": "야쿠르트", "keywords": ["야쿠르트", "ヤクルト", "スワローズ"], "youtube_handle": "@Yakult-swallowsCoJp" },
-    { "id": "npb-dragons", "name": "주니치 드래건스", "short": "주니치", "keywords": ["주니치", "中日", "ドラゴンズ"], "youtube_handle": "@CHUNICHI_DRAGONS" },
-    { "id": "npb-hawks", "name": "후쿠오카 소프트뱅크 호크스", "short": "소프트뱅크", "keywords": ["소프트뱅크", "ソフトバンク", "ホークス"], "youtube_handle": "@hawks_official" },
-    { "id": "npb-fighters", "name": "홋카이도 닛폰햄 파이터스", "short": "닛폰햄", "keywords": ["닛폰햄", "日本ハム", "ファイターズ"], "youtube_handle": "@fighters_official" },
-    { "id": "npb-marines", "name": "지바 롯데 마린스", "short": "지바롯데", "keywords": ["지바롯데", "지바 롯데", "ロッテ", "マリーンズ"], "youtube_handle": "@marines_official" },
-    { "id": "npb-eagles", "name": "도호쿠 라쿠텐 골든이글스", "short": "라쿠텐", "keywords": ["라쿠텐", "楽天", "イーグルス"], "youtube_handle": "@rakuten_eagles" },
+    { "id": "npb-swallows", "name": "도쿄 야쿠르트 스왈로스", "short": "야쿠르트", "keywords": ["야쿠르트", "ヤクルト", "スワローズ"], "youtube_handle": "@Yakult-swallowsCoJp", "youtube_channel_id": "UCt7cNctKXoKece38M9gJV7A" },
+    { "id": "npb-dragons", "name": "주니치 드래건스", "short": "주니치", "keywords": ["주니치", "中日", "ドラゴンズ"], "youtube_handle": "@CHUNICHI_DRAGONS", "youtube_channel_id": "UC57LcTUKgjDg_K_VJXnmCTg" },
+    { "id": "npb-hawks", "name": "후쿠오카 소프트뱅크 호크스", "short": "소프트뱅크", "keywords": ["소프트뱅크", "ソフトバンク", "ホークス"], "youtube_handle": "@hawks_official", "youtube_channel_id": "UC3TPL8wRW4wA6jkzbXa4ZwQ" },
+    { "id": "npb-fighters", "name": "홋카이도 닛폰햄 파이터스", "short": "닛폰햄", "keywords": ["닛폰햄", "日本ハム", "ファイターズ"], "youtube_handle": "@fighters_official", "youtube_channel_id": "UC5qJxDD9Fm8KbIdCOWfFhBQ" },
+    { "id": "npb-marines", "name": "지바 롯데 마린스", "short": "지바롯데", "keywords": ["지바롯데", "지바 롯데", "ロッテ", "マリーンズ"], "youtube_handle": "@marines_official", "youtube_channel_id": "UCWP0vK5P8cs-m3-hnCeVcjg" },
+    { "id": "npb-eagles", "name": "도호쿠 라쿠텐 골든이글스", "short": "라쿠텐", "keywords": ["라쿠텐", "楽天", "イーグルス"], "youtube_handle": "@rakuten_eagles", "youtube_channel_id": "UCb1Hv7OT3TcJvEYs5R9KP9Q" },
     { "id": "npb-buffaloes", "name": "오릭스 버펄로스", "short": "오릭스", "keywords": ["오릭스", "オリックス", "バファローズ"], "youtube_handle": "@buffaloes_official" },
     { "id": "npb-lions", "name": "사이타마 세이부 라이온즈", "short": "세이부", "keywords": ["세이부", "西武", "ライオンズ"], "youtube_handle": "@seibulions_official" }
   ]
