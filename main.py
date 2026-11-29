@@ -1,4 +1,4 @@
-"""Daily KBO, MLB, and NPB news collector, Telegram card bot, and Web Dashboard data builder."""
+"""Daily KBO, MLB, and NPB news collector, official YouTube RSS fetcher, Telegram card bot, and Web Dashboard builder."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote_plus
 
 import feedparser
 import requests
@@ -24,12 +25,21 @@ WEEKDAYS_KO = ("월", "화", "수", "목", "금", "토", "일")
 TELEGRAM_VISIBLE_MAX = 3600
 REQUEST_TIMEOUT = 20
 MAX_ARTICLE_AGE_HOURS = 36
-USER_AGENT = "BaseballNewsBot/4.0 (+https://github.com)"
+MAX_VIDEO_AGE_DAYS = 7
+USER_AGENT = "BaseballNewsBot/5.0 (+https://github.com)"
 
 DEFAULT_DASHBOARD_URL = "https://voncarr1735-spec.github.io/parksbaseballbot/"
+TEAMS_CATALOG_PATH = Path("docs/teams.json")
+FAVORITES_PATH = Path("docs/favorites.json")
 DEFAULT_DATA_OUTPUT = Path("docs/data.json")
 
-# Portal URLs for Telegram 6-button layout and Web Dashboard quick links.
+# Official league fallback YouTube handles (used when no favorite team is set for a league).
+LEAGUE_OFFICIAL_YOUTUBE: dict[str, dict[str, str]] = {
+    "KBO": {"name": "KBO 공식", "handle": "@KBO_official", "lang": "ko"},
+    "MLB": {"name": "MLB 공식", "handle": "@mlb", "lang": "en"},
+    "NPB": {"name": "퍼시픽리그 TV", "handle": "@PacificLeagueTV", "lang": "ja"},
+}
+
 PORTAL_LINKS: dict[str, str] = {
     "dashboard": DEFAULT_DASHBOARD_URL,
     "statiz": "https://statiz.co.kr/",
@@ -39,11 +49,11 @@ PORTAL_LINKS: dict[str, str] = {
     "npb": "https://npb.jp/",
 }
 
-# RSS feed definitions per league (no web scraping; official/Google RSS only).
 LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
     "KBO": {
         "flag": "🇰🇷",
         "title": "KBO 리그",
+        "lang": "ko",
         "feeds": [
             {
                 "url": "https://news.google.com/rss/search?q=KBO+%ED%94%84%EB%A1%9C%EC%95%BC%EA%B5%AC+when:1d&hl=ko&gl=KR&ceid=KR:ko",
@@ -55,6 +65,7 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
     "MLB": {
         "flag": "🇺🇸",
         "title": "MLB 메이저리그",
+        "lang": "en",
         "feeds": [
             {
                 "url": "https://www.mlb.com/feeds/news/rss.xml",
@@ -71,6 +82,7 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
     "NPB": {
         "flag": "🇯🇵",
         "title": "NPB 일본프로야구",
+        "lang": "ja",
         "feeds": [
             {
                 "url": "https://news.google.com/rss/search?q=NPB+%E3%83%97%E3%83%AD%E9%87%8E%E7%90%83+when:1d&hl=ja&gl=JP&ceid=JP:ja",
@@ -86,7 +98,6 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
     },
 }
 
-# Low-importance / clickbait / promotional noise patterns to exclude.
 NOISE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     re.compile(pat, re.IGNORECASE)
     for pat in (
@@ -101,7 +112,6 @@ NOISE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     )
 )
 
-# Category & importance rules: (category_label, score_bonus, regex_pattern)
 CATEGORY_RULES: tuple[tuple[str, int, re.Pattern[str]], ...] = (
     (
         "이적",
@@ -176,6 +186,81 @@ def load_local_env(env_path: Path = Path(".env")) -> None:
         key = key.strip()
         value = value.strip().strip('"').strip("'")
         os.environ.setdefault(key, value)
+
+
+def load_teams_catalog(path: Path = TEAMS_CATALOG_PATH) -> dict[str, list[dict[str, Any]]]:
+    """Load the 52-team catalog (KBO 10, MLB 30, NPB 12)."""
+    if not path.exists():
+        return {"KBO": [], "MLB": [], "NPB": []}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def index_teams(catalog: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, Any]]:
+    """Create a lookup map from team ID -> team object with league field."""
+    by_id: dict[str, dict[str, Any]] = {}
+    for league, teams in catalog.items():
+        for team in teams:
+            entry = dict(team)
+            entry["league"] = league
+            by_id[team["id"]] = entry
+    return by_id
+
+
+def load_and_sync_favorites(
+    team_index: dict[str, dict[str, Any]],
+    override_raw: str | None = None,
+    path: Path = FAVORITES_PATH,
+) -> list[str]:
+    """Resolve favorite team IDs from dispatch override, env var, or docs/favorites.json."""
+    if override_raw is not None:
+        cleaned_raw = override_raw.strip()
+        if cleaned_raw == "__CLEAR__":
+            favs: list[str] = []
+        else:
+            favs = [
+                tid.strip()
+                for tid in cleaned_raw.split(",")
+                if tid.strip() in team_index
+            ]
+        # Persist synced favorite teams for future scheduled 07:00 KST runs.
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps({"favorite_teams": favs}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        return favs
+
+    if path.exists():
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8")).get("favorite_teams", [])
+            valid = [tid for tid in saved if tid in team_index]
+            if valid:
+                return valid
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] Failed to read {path}: {exc}", file=sys.stderr)
+
+    env_favs = os.getenv("FAVORITE_TEAMS", "").strip()
+    if env_favs:
+        return [tid.strip() for tid in env_favs.split(",") if tid.strip() in team_index]
+
+    return []
+
+
+def match_teams_in_text(text: str, league_teams: list[dict[str, Any]]) -> list[str]:
+    """Return IDs of teams whose keywords appear in the given headline."""
+    matched: list[str] = []
+    lowered = text.lower()
+    for team in league_teams:
+        for kw in team.get("keywords", []):
+            if kw.isascii():
+                if re.search(rf"\b{re.escape(kw.lower())}\b", lowered):
+                    matched.append(team["id"])
+                    break
+            else:
+                if kw in text:
+                    matched.append(team["id"])
+                    break
+    return matched
 
 
 def split_title_and_source(raw_title: str, fallback_source: str) -> tuple[str, str]:
@@ -264,7 +349,6 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
     if source_lang == "ko" or contains_korean(text):
         return text, False
 
-    # 1) Google Translate gtx endpoint
     try:
         resp = requests.get(
             "https://translate.googleapis.com/translate_a/single",
@@ -284,27 +368,25 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
                 seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0]
             ).strip()
             if translated:
-                time.sleep(0.2)
+                time.sleep(0.18)
                 return translated, True
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] gtx translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
 
-    # 2) MyMemory fallback
     try:
         lang_map = {"en": "en-US", "ja": "ja-JP"}
         mm_source = lang_map.get(source_lang, source_lang)
         translated = MyMemoryTranslator(source=mm_source, target="ko-KR").translate(text)
         if translated and translated.strip():
-            time.sleep(0.2)
+            time.sleep(0.18)
             return translated.strip(), True
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] MyMemory translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
 
-    # 3) deep-translator GoogleTranslator fallback
     try:
         translated = GoogleTranslator(source=source_lang, target="ko").translate(text)
         if translated and translated.strip():
-            time.sleep(0.25)
+            time.sleep(0.22)
             return translated.strip(), True
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] GoogleTranslator failed ({source_lang}->ko): {exc}", file=sys.stderr)
@@ -313,9 +395,13 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
 
 
 def fetch_feed_entries(
-    feed_cfg: dict[str, str], now_utc: datetime, limit: int = 20
+    feed_cfg: dict[str, str],
+    now_utc: datetime,
+    league_teams: list[dict[str, Any]],
+    limit: int = 20,
+    forced_team_id: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Fetch, filter, and score RSS entries from a single feed."""
+    """Fetch, filter, score, and tag RSS entries from a single feed."""
     headers = {"User-Agent": USER_AGENT}
     resp = requests.get(feed_cfg["url"], headers=headers, timeout=REQUEST_TIMEOUT)
     resp.raise_for_status()
@@ -346,6 +432,10 @@ def fetch_feed_entries(
                 continue
 
         category, score = classify_and_score(clean_title, final_source, rank)
+        team_ids = match_teams_in_text(clean_title, league_teams)
+        if forced_team_id and forced_team_id not in team_ids:
+            team_ids.append(forced_team_id)
+
         entries.append(
             {
                 "title": clean_title,
@@ -356,6 +446,8 @@ def fetch_feed_entries(
                 "lang": feed_cfg["lang"],
                 "category": category,
                 "score": score,
+                "team_ids": team_ids,
+                "is_favorite": False,
                 "published_dt": pub_dt,
                 "age_label": format_relative_time(pub_dt, now_utc),
                 "feed_rank": rank,
@@ -364,21 +456,39 @@ def fetch_feed_entries(
     return entries
 
 
+def build_team_rss_feed(team: dict[str, Any], league: str) -> dict[str, str]:
+    """Build a Google News RSS query URL specifically for a favorite team."""
+    query = quote_plus(f"{team['name']} 야구 when:2d")
+    if league == "MLB":
+        query = quote_plus(f"{team['name']} MLB when:2d")
+    elif league == "NPB":
+        query = quote_plus(f"{team['name']} NPB when:2d")
+    return {
+        "url": f"https://news.google.com/rss/search?q={query}&hl=ko&gl=KR&ceid=KR:ko",
+        "lang": "ko",
+        "default_source": "국내언론",
+    }
+
+
 def collect_league_news(
     league: str,
     now_utc: datetime,
+    league_teams: list[dict[str, Any]],
+    favorite_ids: set[str],
     max_items: int = 8,
     min_score: int = 2,
 ) -> list[dict[str, Any]]:
-    """Collect deduplicated, importance-filtered news entries for a league."""
-    feeds = LEAGUE_FEEDS[league]["feeds"]
+    """Collect deduplicated, importance-filtered news entries with favorite-team boost."""
+    feeds = list(LEAGUE_FEEDS[league]["feeds"])
     seen_titles: set[str] = set()
     seen_links: set[str] = set()
     candidates: list[dict[str, Any]] = []
 
     for feed_idx, feed_cfg in enumerate(feeds):
         try:
-            entries = fetch_feed_entries(feed_cfg, now_utc=now_utc, limit=20)
+            entries = fetch_feed_entries(
+                feed_cfg, now_utc=now_utc, league_teams=league_teams, limit=20
+            )
         except Exception as exc:  # noqa: BLE001
             print(
                 f"[WARN] Failed to fetch {league} feed ({feed_cfg['url']}): {exc}",
@@ -396,8 +506,40 @@ def collect_league_news(
             entry["primary_bonus"] = 1 if feed_idx == 0 else 0
             candidates.append(entry)
 
+    # Fetch extra targeted news for favorite teams in this league (up to 4 teams)
+    fav_teams_in_league = [t for t in league_teams if t["id"] in favorite_ids][:4]
+    for team in fav_teams_in_league:
+        team_feed = build_team_rss_feed(team, league)
+        try:
+            team_entries = fetch_feed_entries(
+                team_feed,
+                now_utc=now_utc,
+                league_teams=league_teams,
+                limit=6,
+                forced_team_id=team["id"],
+            )
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] Team feed failed ({team['id']}): {exc}", file=sys.stderr)
+            continue
+
+        for entry in team_entries:
+            norm = normalize_title(entry["title"])
+            if entry["link"] in seen_links or (norm and norm in seen_titles):
+                continue
+            seen_links.add(entry["link"])
+            if norm:
+                seen_titles.add(norm)
+            entry["primary_bonus"] = 0
+            candidates.append(entry)
+
+    # Mark favorite-team matches and boost their priority
+    for entry in candidates:
+        if any(tid in favorite_ids for tid in entry["team_ids"]):
+            entry["is_favorite"] = True
+
     candidates.sort(
         key=lambda x: (
+            1 if x["is_favorite"] else 0,
             x["score"] + x["primary_bonus"],
             x["published_dt"].timestamp() if x["published_dt"] else 0.0,
             -x["feed_rank"],
@@ -405,16 +547,154 @@ def collect_league_news(
         reverse=True,
     )
 
-    important = [item for item in candidates if item["score"] >= min_score]
+    important = [
+        item for item in candidates if item["is_favorite"] or item["score"] >= min_score
+    ]
     selected = important[:max_items] if important else candidates[: min(3, max_items)]
 
-    # Translate foreign headlines once so Telegram and Web Dashboard share results.
     for item in selected:
         display_title, was_translated = translate_to_korean(item["title"], item["lang"])
         item["display_title"] = display_title
         item["translated"] = was_translated
+        # Re-match teams on translated Korean title as well for accurate filtering
+        extra_teams = match_teams_in_text(display_title, league_teams)
+        for tid in extra_teams:
+            if tid not in item["team_ids"]:
+                item["team_ids"].append(tid)
+        if any(tid in favorite_ids for tid in item["team_ids"]):
+            item["is_favorite"] = True
 
     return selected
+
+
+def resolve_youtube_channel_id(handle: str) -> str | None:
+    """Resolve a public official YouTube @handle to its UC... channel ID."""
+    clean_handle = handle if handle.startswith("@") else f"@{handle}"
+    url = f"https://www.youtube.com/{clean_handle}"
+    try:
+        resp = requests.get(
+            url,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+                ),
+                "Accept-Language": "en-US,en;q=0.9",
+            },
+            timeout=12,
+        )
+        if not resp.ok:
+            return None
+        text = resp.text
+        for pattern in (
+            r'https://www\.youtube\.com/channel/(UC[0-9A-Za-z_-]{20,})',
+            r'"externalId":"(UC[0-9A-Za-z_-]{20,})"',
+            r'"channelId":"(UC[0-9A-Za-z_-]{20,})"',
+        ):
+            match = re.search(pattern, text)
+            if match:
+                return match.group(1)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] Failed to resolve YouTube handle {clean_handle}: {exc}", file=sys.stderr)
+    return None
+
+
+def fetch_official_youtube_videos(
+    channel_name: str,
+    handle: str,
+    lang: str,
+    now_utc: datetime,
+    team_id: str | None = None,
+    limit: int = 3,
+) -> list[dict[str, Any]]:
+    """Fetch recent videos from YouTube's official public Atom RSS feed."""
+    channel_id = resolve_youtube_channel_id(handle)
+    if not channel_id:
+        return []
+
+    rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+    try:
+        resp = requests.get(rss_url, headers={"User-Agent": USER_AGENT}, timeout=12)
+        resp.raise_for_status()
+        parsed = feedparser.parse(resp.content)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] YouTube RSS fetch failed ({handle}): {exc}", file=sys.stderr)
+        return []
+
+    videos: list[dict[str, Any]] = []
+    for item in parsed.entries[: limit * 2]:
+        title = (item.get("title") or "").strip()
+        link = (item.get("link") or "").strip()
+        video_id = (item.get("yt_videoid") or "").strip()
+        if not title or not link:
+            continue
+
+        pub_dt = parse_published_dt(item)
+        if pub_dt is not None:
+            age_days = (now_utc - pub_dt).total_seconds() / 86400
+            if age_days > MAX_VIDEO_AGE_DAYS:
+                continue
+
+        display_title, was_translated = translate_to_korean(title, lang)
+        thumb = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" if video_id else ""
+        videos.append(
+            {
+                "title": display_title,
+                "original_title": title if was_translated else "",
+                "link": link,
+                "channel": channel_name,
+                "handle": handle,
+                "team_id": team_id or "",
+                "thumbnail": thumb,
+                "translated": was_translated,
+                "age_label": format_relative_time(pub_dt, now_utc),
+                "published_ts": pub_dt.timestamp() if pub_dt else 0.0,
+            }
+        )
+        if len(videos) >= limit:
+            break
+
+    return videos
+
+
+def collect_league_youtube(
+    league: str,
+    league_teams: list[dict[str, Any]],
+    favorite_ids: set[str],
+    now_utc: datetime,
+) -> list[dict[str, Any]]:
+    """Collect official YouTube videos for favorite teams (or league official channel)."""
+    fav_teams = [t for t in league_teams if t["id"] in favorite_ids and t.get("youtube_handle")][:4]
+    lang = LEAGUE_FEEDS[league]["lang"]
+    videos: list[dict[str, Any]] = []
+
+    if fav_teams:
+        per_team = 3 if len(fav_teams) <= 2 else 2
+        for team in fav_teams:
+            videos.extend(
+                fetch_official_youtube_videos(
+                    channel_name=f"{team['name']} 공식",
+                    handle=team["youtube_handle"],
+                    lang=lang,
+                    now_utc=now_utc,
+                    team_id=team["id"],
+                    limit=per_team,
+                )
+            )
+    else:
+        default_ch = LEAGUE_OFFICIAL_YOUTUBE[league]
+        videos.extend(
+            fetch_official_youtube_videos(
+                channel_name=default_ch["name"],
+                handle=default_ch["handle"],
+                lang=default_ch["lang"],
+                now_utc=now_utc,
+                limit=4,
+            )
+        )
+
+    videos.sort(key=lambda v: v["published_ts"], reverse=True)
+    return videos[:6]
 
 
 def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
@@ -474,28 +754,24 @@ def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
                 home = g.get("teams", {}).get("home", {})
                 away_name = away.get("team", {}).get("name", "AWAY")
                 home_name = home.get("team", {}).get("name", "HOME")
-                away_score = away.get("score")
-                home_score = home.get("score")
                 raw_status = g.get("status", {}).get("detailedState", "")
-                status_ko = status_map.get(raw_status, raw_status or "예정")
-                gtype = game_type_labels.get(g.get("gameType", ""), "")
 
                 games.append(
                     {
                         "date": date_str,
-                        "game_type": gtype,
+                        "game_type": game_type_labels.get(g.get("gameType", ""), ""),
                         "away_team": away_name.split()[-1],
                         "home_team": home_name.split()[-1],
-                        "away_score": away_score,
-                        "home_score": home_score,
-                        "status": status_ko,
+                        "away_score": away.get("score"),
+                        "home_score": home.get("score"),
+                        "status": status_map.get(raw_status, raw_status or "예정"),
                     }
                 )
 
     return games[:12]
 
 
-def shorten_for_telegram(title: str, max_chars: int = 62) -> str:
+def shorten_for_telegram(title: str, max_chars: int = 60) -> str:
     """Keep Telegram headlines crisp and scannable on mobile screens."""
     cleaned = re.sub(r"\s+", " ", title).strip()
     if len(cleaned) <= max_chars:
@@ -504,7 +780,7 @@ def shorten_for_telegram(title: str, max_chars: int = 62) -> str:
 
 
 def render_league_card(league: str, items: list[dict[str, Any]]) -> str:
-    """Render a league as an expandable Telegram blockquote card with separate link tag."""
+    """Render a league as an expandable Telegram blockquote card with favorite markers."""
     cfg = LEAGUE_FEEDS[league]
     header = f"{cfg['flag']} <b>{cfg['title']}</b>  <code>{len(items)}건</code>"
 
@@ -517,6 +793,7 @@ def render_league_card(league: str, items: list[dict[str, Any]]) -> str:
         safe_link = html.escape(item["link"], quote=True)
         safe_source = html.escape(item["source"])
         safe_cat = html.escape(item["category"])
+        star = "⭐ " if item.get("is_favorite") else ""
 
         meta_parts = [safe_source]
         if item["translated"]:
@@ -526,19 +803,46 @@ def render_league_card(league: str, items: list[dict[str, Any]]) -> str:
         meta_str = " · ".join(meta_parts)
 
         body_lines.append(
-            f'<b>{idx:02d}</b> <b>[{safe_cat}]</b> {safe_title} <a href="{safe_link}">[기사↗]</a>\n'
+            f'{star}<b>{idx:02d}</b> <b>[{safe_cat}]</b> {safe_title} <a href="{safe_link}">[기사↗]</a>\n'
             f"└ <i>{meta_str}</i>"
         )
 
-    card_body = "\n".join(body_lines)
-    return f"{header}\n<blockquote expandable>{card_body}</blockquote>"
+    return f"{header}\n<blockquote expandable>{chr(10).join(body_lines)}</blockquote>"
+
+
+def render_youtube_card(videos_by_league: dict[str, list[dict[str, Any]]]) -> str | None:
+    """Render a compact expandable Telegram card for latest official YouTube videos."""
+    combined: list[tuple[str, dict[str, Any]]] = []
+    for league in ("KBO", "MLB", "NPB"):
+        for v in videos_by_league.get(league, [])[:2]:
+            combined.append((league, v))
+    if not combined:
+        return None
+
+    lines: list[str] = []
+    for idx, (league, v) in enumerate(combined[:6], start=1):
+        safe_title = html.escape(shorten_for_telegram(v["title"], max_chars=52))
+        safe_link = html.escape(v["link"], quote=True)
+        safe_ch = html.escape(v["channel"])
+        age = f" · {html.escape(v['age_label'])}" if v.get("age_label") else ""
+        lines.append(
+            f'<b>{idx:02d}</b> [{league}] {safe_title} <a href="{safe_link}">[영상↗]</a>\n'
+            f"└ <i>{safe_ch}{age}</i>"
+        )
+
+    return (
+        f"🎥 <b>구단·리그 공식 유튜브</b>  <code>{len(lines)}건</code>\n"
+        f"<blockquote expandable>{chr(10).join(lines)}</blockquote>"
+    )
 
 
 def build_dashboard_sections(
     news_by_league: dict[str, list[dict[str, Any]]],
+    videos_by_league: dict[str, list[dict[str, Any]]],
+    favorite_names: list[str],
     now_kst: datetime,
 ) -> list[str]:
-    """Build structured HTML sections (header + expandable league cards + footer)."""
+    """Build structured HTML sections (header + league cards + YouTube card + footer)."""
     weekday = WEEKDAYS_KO[now_kst.weekday()]
     date_str = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
     total_count = sum(len(items) for items in news_by_league.values())
@@ -548,82 +852,35 @@ def build_dashboard_sections(
         f"NPB {len(news_by_league['NPB'])}"
     )
 
-    header = (
-        "⚾ <b>BASEBALL DAILY BRIEFING</b>\n"
-        f"<code>{date_str} │ 총 {total_count}건 ({counts_bar})</code>"
-    )
-    cards = [
-        render_league_card(league, news_by_league[league])
-        for league in ("KBO", "MLB", "NPB")
+    header_lines = [
+        "⚾ <b>BASEBALL DAILY BRIEFING</b>",
+        f"<code>{date_str} │ 총 {total_count}건 ({counts_bar})</code>",
     ]
-    footer = "<i>※ 각 리그 카드를 탭하면 전체 기사가 펼쳐집니다 (매일 07:00 KST)</i>"
-    return [header, *cards, footer]
+    if favorite_names:
+        safe_favs = html.escape(", ".join(favorite_names[:6]))
+        header_lines.append(f"⭐ <b>응원 구단</b>: {safe_favs}")
 
-
-def summarize_with_gemini(
-    news_by_league: dict[str, list[dict[str, Any]]],
-    now_kst: datetime,
-    api_key: str,
-    model: str = "gemini-4-hydrogen",
-) -> str:
-    """Use Gemini API (google-genai) to curate and summarize into expandable cards."""
-    from google import genai
-
-    client = genai.Client(api_key=api_key)
-    weekday = WEEKDAYS_KO[now_kst.weekday()]
-    date_str = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
-
-    payload_lines: list[str] = []
+    sections = ["\n".join(header_lines)]
     for league in ("KBO", "MLB", "NPB"):
-        payload_lines.append(f"=== {league} ===")
-        items = news_by_league[league]
-        if not items:
-            payload_lines.append("(수집된 기사 없음)")
-            continue
-        for idx, item in enumerate(items, start=1):
-            payload_lines.append(
-                f"{idx}. [{item['lang']}] [{item['category']}] 제목: {item['title']} "
-                f"| 출처: {item['source']} | 시간: {item['age_label'] or '최근'} | 링크: {item['link']}"
-            )
-        payload_lines.append("")
+        sections.append(render_league_card(league, news_by_league[league]))
 
-    system_instruction = (
-        "당신은 한국 야구팬을 위한 전문 스포츠 뉴스 에디터입니다. "
-        "주어진 KBO, MLB, NPB 최신 기사 목록에서 중요도가 낮거나 중복되는 기사는 제외하고, "
-        "각 리그별 핵심 뉴스만 최대 8건까지 선별해 텔레그램 HTML 카드 대시보드로 작성하세요.\n"
-        "규칙:\n"
-        "1. 허용되는 HTML 태그만 사용: <b>, <i>, <code>, <blockquote expandable>, <a href=\"...\">\n"
-        "2. 각 리그 목록 전체는 반드시 <blockquote expandable>...</blockquote >로 감싸기\n"
-        "3. 제목은 일반 텍스트로 깔끔하게 30자 이내로 요약하고, 끝에만 <a href=\"URL\">[기사↗]</a> 링크 추가\n"
-        "4. 각 항목 형식: `<b>01</b> <b>[이적]</b> 핵심 요약 문장 <a href=\"URL\">[기사↗]</a>\\n└ <i>출처 · 번역 · 시간</i>`\n"
-        "5. 기사에 없는 사실을 지어내지 말 것"
-    )
+    yt_card = render_youtube_card(videos_by_league)
+    if yt_card:
+        sections.append(yt_card)
 
-    prompt = (
-        f"현재 시각: {date_str}\n"
-        "아래 기사 목록으로 오늘의 텔레그램 야구 뉴스 대시보드를 작성해 주세요.\n\n"
-        + "\n".join(payload_lines)
-    )
-
-    interaction = client.interactions.create(
-        model=model,
-        system_instruction=system_instruction,
-        input=prompt,
-        store=False,
-    )
-    text = (interaction.output_text or "").strip()
-    if not text:
-        raise RuntimeError("Gemini returned an empty response.")
-    return text
+    sections.append("<i>※ 각 카드를 탭하면 전체 목록이 펼쳐집니다 (매일 07:00 KST)</i>")
+    return sections
 
 
 def export_web_dashboard_data(
     news_by_league: dict[str, list[dict[str, Any]]],
+    videos_by_league: dict[str, list[dict[str, Any]]],
     mlb_scores: list[dict[str, Any]],
+    favorite_ids: list[str],
     now_kst: datetime,
     output_path: Path = DEFAULT_DATA_OUTPUT,
 ) -> None:
-    """Export collected news and official scores as JSON for GitHub Pages dashboard."""
+    """Export collected news, official YouTube videos, and scores for GitHub Pages."""
     weekday = WEEKDAYS_KO[now_kst.weekday()]
     updated_label = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
 
@@ -636,6 +893,8 @@ def export_web_dashboard_data(
                 "link": item["link"],
                 "source": item["source"],
                 "category": item["category"],
+                "team_ids": item["team_ids"],
+                "is_favorite": item["is_favorite"],
                 "translated": item["translated"],
                 "age_label": item["age_label"],
                 "published_iso": (
@@ -647,11 +906,28 @@ def export_web_dashboard_data(
             for item in news_by_league[league]
         ]
 
+    youtube_payload: dict[str, list[dict[str, Any]]] = {}
+    for league in ("KBO", "MLB", "NPB"):
+        youtube_payload[league] = [
+            {
+                "title": v["title"],
+                "link": v["link"],
+                "channel": v["channel"],
+                "team_id": v["team_id"],
+                "thumbnail": v["thumbnail"],
+                "translated": v["translated"],
+                "age_label": v["age_label"],
+            }
+            for v in videos_by_league.get(league, [])
+        ]
+
     payload = {
         "updated_kst": updated_label,
         "updated_iso": now_kst.isoformat(),
+        "favorite_teams": favorite_ids,
         "counts": {lg: len(leagues_payload[lg]) for lg in ("KBO", "MLB", "NPB")},
         "leagues": leagues_payload,
+        "youtube": youtube_payload,
         "scores": {
             "MLB": mlb_scores,
             "KBO": [],
@@ -739,7 +1015,7 @@ def send_telegram_messages(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Collect daily KBO, MLB, and NPB news for Telegram & Web Dashboard."
+        description="Collect daily KBO, MLB, and NPB news & official YouTube videos."
     )
     parser.add_argument(
         "--dry-run",
@@ -752,14 +1028,18 @@ def main() -> int:
         default=8,
         help="Maximum important headlines per league (default: 8).",
     )
+    parser.add_argument(
+        "--favorite-teams",
+        type=str,
+        default=None,
+        help="Comma-separated favorite team IDs (persisted to docs/favorites.json).",
+    )
     args = parser.parse_args()
 
     load_local_env()
 
     bot_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
-    gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    gemini_model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
     dashboard_url = os.getenv("DASHBOARD_URL", DEFAULT_DASHBOARD_URL).strip()
 
     if not args.dry_run and (not bot_token or not chat_id):
@@ -769,38 +1049,56 @@ def main() -> int:
         )
         return 1
 
+    catalog = load_teams_catalog()
+    team_index = index_teams(catalog)
+
+    override_raw = args.favorite_teams
+    if override_raw is None:
+        env_override = os.getenv("DISPATCH_FAVORITE_TEAMS", "").strip()
+        if env_override:
+            override_raw = env_override
+
+    favorite_ids = load_and_sync_favorites(team_index, override_raw=override_raw)
+    favorite_set = set(favorite_ids)
+    favorite_names = [team_index[tid]["short"] for tid in favorite_ids if tid in team_index]
+
     now_utc = datetime.now(timezone.utc)
     now_kst = now_utc.astimezone(KST)
-    use_ai = bool(gemini_api_key)
 
     news_by_league: dict[str, list[dict[str, Any]]] = {}
+    videos_by_league: dict[str, list[dict[str, Any]]] = {}
     for league in ("KBO", "MLB", "NPB"):
+        league_teams = catalog.get(league, [])
         news_by_league[league] = collect_league_news(
             league,
             now_utc=now_utc,
+            league_teams=league_teams,
+            favorite_ids=favorite_set,
             max_items=args.max_per_league,
+        )
+        videos_by_league[league] = collect_league_youtube(
+            league,
+            league_teams=league_teams,
+            favorite_ids=favorite_set,
+            now_utc=now_utc,
         )
 
     mlb_scores = fetch_mlb_official_scores(now_utc)
-    export_web_dashboard_data(news_by_league, mlb_scores, now_kst)
+    export_web_dashboard_data(
+        news_by_league,
+        videos_by_league,
+        mlb_scores,
+        favorite_ids=favorite_ids,
+        now_kst=now_kst,
+    )
 
-    if use_ai:
-        try:
-            ai_message = summarize_with_gemini(
-                news_by_league,
-                now_kst=now_kst,
-                api_key=gemini_api_key,
-                model=gemini_model,
-            )
-            messages = [ai_message]
-        except Exception as exc:  # noqa: BLE001
-            print(
-                f"[WARN] Gemini summary failed, falling back to card dashboard: {exc}",
-                file=sys.stderr,
-            )
-            messages = pack_sections(build_dashboard_sections(news_by_league, now_kst))
-    else:
-        messages = pack_sections(build_dashboard_sections(news_by_league, now_kst))
+    sections = build_dashboard_sections(
+        news_by_league,
+        videos_by_league,
+        favorite_names=favorite_names,
+        now_kst=now_kst,
+    )
+    messages = pack_sections(sections)
 
     if args.dry_run:
         for i, msg in enumerate(messages, start=1):
@@ -810,8 +1108,9 @@ def main() -> int:
 
     send_telegram_messages(bot_token, chat_id, messages, dashboard_url=dashboard_url)
     counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
+    yt_counts = ", ".join(f"{lg}={len(v)}" for lg, v in videos_by_league.items())
     print(
-        f"[OK] Sent baseball card dashboard ({counts}, mlb_scores={len(mlb_scores)}) "
+        f"[OK] Sent briefing ({counts}; yt: {yt_counts}; favs={len(favorite_ids)}) "
         f"for {now_kst.strftime('%Y-%m-%d')}."
     )
     return 0
