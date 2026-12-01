@@ -22,25 +22,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python (with pip cache)
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Collect news, official YouTube RSS, and send Telegram briefing
+      - name: Collect news & official YouTube (parallel) and build docs/data.json
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DISPATCH_FAVORITE_TEAMS: ${{ github.event.inputs.favorite_teams }}
-        run: python main.py
+        run: python main.py --collect-only
 
-      - name: Update web dashboard data and synced favorites
+      - name: Publish dashboard data immediately before Telegram notification
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data.json docs/favorites.json
           git diff --cached --quiet || (git commit -m "chore: update baseball dashboard data" && git push)
+
+      - name: Send Telegram briefing cards
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python main.py --notify-only

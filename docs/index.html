@@ -1282,20 +1282,41 @@
       } catch (_) {}
     }
 
-    async function loadData(preferRaw = false) {
-      const urls = preferRaw
+    async function loadData(preferRealtime = true) {
+      const apiHeaders = {
+        Accept: "application/vnd.github.raw+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      };
+
+      const sources = preferRealtime
         ? [
-            `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/docs/data.json?t=${Date.now()}`,
-            `./data.json?t=${Date.now()}`,
+            {
+              url: `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/docs/data.json?ref=main&t=${Date.now()}`,
+              options: { headers: apiHeaders, cache: "no-store" },
+            },
+            {
+              url: `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/docs/data.json?t=${Date.now()}`,
+              options: { cache: "no-store" },
+            },
+            {
+              url: `./data.json?t=${Date.now()}`,
+              options: { cache: "no-store" },
+            },
           ]
         : [
-            `./data.json?t=${Date.now()}`,
-            `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/docs/data.json?t=${Date.now()}`,
+            {
+              url: `./data.json?t=${Date.now()}`,
+              options: { cache: "no-store" },
+            },
+            {
+              url: `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/docs/data.json?ref=main&t=${Date.now()}`,
+              options: { headers: apiHeaders, cache: "no-store" },
+            },
           ];
 
-      for (const url of urls) {
+      for (const src of sources) {
         try {
-          const resp = await fetch(url, { cache: "no-store" });
+          const resp = await fetch(src.url, src.options);
           if (!resp.ok) continue;
           const nextData = await resp.json();
           const prevIso = state.data?.updated_iso || "";
@@ -1461,17 +1482,21 @@
           }
         } catch (_) {}
 
-        const updated = await loadData(true);
-        if (updated) {
-          clearInterval(state.pollingTimer);
-          state.pollingTimer = null;
-          showToast("🎉 최신 뉴스 & 공식 유튜브 대시보드가 업데이트되었습니다!", "ok");
-          setTimeout(hideToast, 5000);
-        } else if (attempts >= 24) {
+        if (attempts % 3 === 0) {
+          const updated = await loadData(true);
+          if (updated) {
+            clearInterval(state.pollingTimer);
+            state.pollingTimer = null;
+            showToast("🎉 최신 뉴스 & 공식 유튜브 대시보드가 즉시 반영되었습니다!", "ok");
+            setTimeout(hideToast, 5000);
+            return;
+          }
+        }
+        if (attempts >= 40) {
           clearInterval(state.pollingTimer);
           state.pollingTimer = null;
         }
-      }, 4500);
+      }, 2500);
     }
 
     // Main tab listeners
@@ -1566,7 +1591,7 @@
     (async () => {
       updateTokenBadge();
       await loadTeamsCatalog();
-      await loadData(false);
+      await loadData(true);
     })();
   </script>
 </body>

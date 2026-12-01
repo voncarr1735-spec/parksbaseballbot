@@ -1,9 +1,10 @@
-"""Daily KBO, MLB, and NPB news collector, AI curator, official YouTube RSS fetcher, and Telegram/Web Dashboard builder."""
+"""Daily KBO, MLB, and NPB news collector, AI curator, parallel YouTube RSS fetcher, and Telegram/Web Dashboard builder."""
 
 from __future__ import annotations
 
 import argparse
 import calendar
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import html
 import json
 import os
@@ -23,9 +24,13 @@ KST = timezone(timedelta(hours=9))
 US_ET = timezone(timedelta(hours=-5))
 WEEKDAYS_KO = ("월", "화", "수", "목", "금", "토", "일")
 TELEGRAM_VISIBLE_MAX = 3600
-REQUEST_TIMEOUT = 20
+RSS_TIMEOUT = 9
+YOUTUBE_TIMEOUT = 8
+TRANSLATE_TIMEOUT = 7
+TELEGRAM_TIMEOUT = 15
 MAX_ARTICLE_AGE_HOURS = 36
-USER_AGENT = "BaseballNewsBot/6.0 (+https://github.com)"
+MAX_WORKERS = 16
+USER_AGENT = "BaseballNewsBot/7.0 (+https://github.com)"
 
 DEFAULT_DASHBOARD_URL = "https://voncarr1735-spec.github.io/parksbaseballbot/"
 TEAMS_CATALOG_PATH = Path("docs/teams.json")
@@ -33,9 +38,14 @@ FAVORITES_PATH = Path("docs/favorites.json")
 DEFAULT_DATA_OUTPUT = Path("docs/data.json")
 
 LEAGUE_OFFICIAL_YOUTUBE: dict[str, dict[str, str]] = {
-    "KBO": {"name": "KBO 공식", "handle": "@KBO_official", "lang": "ko"},
-    "MLB": {"name": "MLB 공식", "handle": "@mlb", "lang": "en"},
-    "NPB": {"name": "퍼시픽리그 TV", "handle": "@PacificLeagueTV", "lang": "ja"},
+    "KBO": {"name": "KBO 공식", "handle": "@KBO_official", "channel_id": "", "lang": "ko"},
+    "MLB": {
+        "name": "MLB 공식",
+        "handle": "@mlb",
+        "channel_id": "UCoLrcjPV5PbUrUyXq5mjc_A",
+        "lang": "en",
+    },
+    "NPB": {"name": "퍼시픽리그 TV", "handle": "@PacificLeagueTV", "channel_id": "", "lang": "ja"},
 }
 
 PORTAL_LINKS: dict[str, str] = {
@@ -115,7 +125,6 @@ NOISE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     )
 )
 
-# KBO-centric patterns that should NOT appear under the NPB section (e.g., KBO Asian quota signings).
 NPB_EXCLUDE_KBO_PATTERN = re.compile(
     r"아시아\s*쿼터|아쿼|신아시아|アジア枠|韓国プロ野球|KBO|"
     r"SSG|랜더스|KIA|타이거즈|LG\s*트윈스|삼성\s*라이온즈|두산\s*베어스|"
@@ -342,8 +351,11 @@ def is_wrong_league_article(league: str, title: str) -> bool:
     """Filter out misclassified cross-league stories (e.g., KBO Asian quota under NPB)."""
     if league == "NPB":
         if NPB_EXCLUDE_KBO_PATTERN.search(title):
-            # Only keep if it's genuinely about an NPB club rather than a KBO club signing
-            if re.search(r"아시아\s*쿼터|아쿼|アジア枠|KBO|SSG|KIA|LG\s*트윈스|삼성|두산|롯데\s*자이언츠|한화|키움", title, re.IGNORECASE):
+            if re.search(
+                r"아시아\s*쿼터|아쿼|アジア枠|KBO|SSG|KIA|LG\s*트윈스|삼성|두산|롯데\s*자이언츠|한화|키움",
+                title,
+                re.IGNORECASE,
+            ):
                 return True
             if not NPB_CLUB_SIGNAL_PATTERN.search(title):
                 return True
@@ -405,7 +417,7 @@ def format_relative_time(published_dt: datetime | None, now_utc: datetime) -> st
 
 
 def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
-    """Translate non-Korean text into Korean with multi-provider fallback."""
+    """Translate a single non-Korean string into Korean with fallback."""
     if source_lang == "ko" or contains_korean(text):
         return text, False
 
@@ -420,7 +432,7 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
                 "q": text,
             },
             headers={"User-Agent": USER_AGENT},
-            timeout=10,
+            timeout=TRANSLATE_TIMEOUT,
         )
         if resp.ok:
             data = resp.json()
@@ -428,7 +440,6 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
                 seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0]
             ).strip()
             if translated:
-                time.sleep(0.18)
                 return translated, True
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] gtx translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
@@ -438,7 +449,6 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
         mm_source = lang_map.get(source_lang, source_lang)
         translated = MyMemoryTranslator(source=mm_source, target="ko-KR").translate(text)
         if translated and translated.strip():
-            time.sleep(0.18)
             return translated.strip(), True
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] MyMemory translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
@@ -446,12 +456,67 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
     try:
         translated = GoogleTranslator(source=source_lang, target="ko").translate(text)
         if translated and translated.strip():
-            time.sleep(0.22)
             return translated.strip(), True
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] GoogleTranslator failed ({source_lang}->ko): {exc}", file=sys.stderr)
 
     return text, False
+
+
+def translate_batch_to_korean(texts: list[str], source_lang: str) -> list[tuple[str, bool]]:
+    """Batch-translate a list of headlines in a single HTTP request (huge speedup)."""
+    if not texts or source_lang == "ko":
+        return [(t, False) for t in texts]
+
+    results: list[tuple[str, bool]] = [(t, False) for t in texts]
+    pending_indices = [i for i, t in enumerate(texts) if t and not contains_korean(t)]
+    if not pending_indices:
+        return results
+
+    # Fast path: single newline-delimited batch call to Google gtx endpoint
+    cleaned_inputs = [re.sub(r"[\r\n]+", " ", texts[i]).strip() for i in pending_indices]
+    joined = "\n".join(cleaned_inputs)
+    if len(joined) <= 3800:
+        try:
+            resp = requests.get(
+                "https://translate.googleapis.com/translate_a/single",
+                params={
+                    "client": "gtx",
+                    "sl": source_lang,
+                    "tl": "ko",
+                    "dt": "t",
+                    "q": joined,
+                },
+                headers={"User-Agent": USER_AGENT},
+                timeout=TRANSLATE_TIMEOUT,
+            )
+            if resp.ok:
+                data = resp.json()
+                combined = "".join(
+                    seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0]
+                )
+                lines = [ln.strip() for ln in combined.splitlines() if ln.strip()]
+                if len(lines) == len(pending_indices):
+                    for idx, translated in zip(pending_indices, lines):
+                        results[idx] = (translated, True)
+                    return results
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] Batch gtx translation failed ({source_lang}->ko): {exc}", file=sys.stderr)
+
+    # Parallel fallback for individual items if line count mismatch or gtx failed
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        future_map = {
+            pool.submit(translate_to_korean, texts[i], source_lang): i
+            for i in pending_indices
+        }
+        for fut in as_completed(future_map):
+            i = future_map[fut]
+            try:
+                results[i] = fut.result()
+            except Exception:  # noqa: BLE001
+                pass
+
+    return results
 
 
 def fetch_feed_entries(
@@ -461,10 +526,11 @@ def fetch_feed_entries(
     league_teams: list[dict[str, Any]],
     limit: int = 20,
     forced_team_id: str | None = None,
+    primary_bonus: int = 0,
 ) -> list[dict[str, Any]]:
     """Fetch, filter, score, and tag RSS entries from a single feed."""
     headers = {"User-Agent": USER_AGENT}
-    resp = requests.get(feed_cfg["url"], headers=headers, timeout=REQUEST_TIMEOUT)
+    resp = requests.get(feed_cfg["url"], headers=headers, timeout=RSS_TIMEOUT)
     resp.raise_for_status()
     parsed = feedparser.parse(resp.content)
 
@@ -507,6 +573,7 @@ def fetch_feed_entries(
                 "lang": feed_cfg["lang"],
                 "category": category,
                 "score": score,
+                "primary_bonus": primary_bonus,
                 "team_ids": team_ids,
                 "is_favorite": False,
                 "published_dt": pub_dt,
@@ -531,88 +598,80 @@ def build_team_rss_feed(team: dict[str, Any], league: str) -> dict[str, str]:
     }
 
 
-def collect_league_candidates(
-    league: str,
-    now_utc: datetime,
-    league_teams: list[dict[str, Any]],
+def collect_all_candidates_parallel(
+    catalog: dict[str, list[dict[str, Any]]],
     favorite_ids: set[str],
+    now_utc: datetime,
     pool_limit: int = 16,
     min_score: int = 2,
-) -> list[dict[str, Any]]:
-    """Collect deduplicated candidate articles for a league."""
-    feeds = list(LEAGUE_FEEDS[league]["feeds"])
-    seen_titles: set[str] = set()
-    seen_links: set[str] = set()
-    candidates: list[dict[str, Any]] = []
+) -> dict[str, list[dict[str, Any]]]:
+    """Fetch ALL league RSS feeds and favorite-team feeds concurrently."""
+    raw_by_league: dict[str, list[dict[str, Any]]] = {"KBO": [], "MLB": [], "NPB": []}
+    tasks: list[tuple[str, dict[str, str], list[dict[str, Any]], int, str | None, int]] = []
 
-    for feed_idx, feed_cfg in enumerate(feeds):
-        try:
-            entries = fetch_feed_entries(
-                league, feed_cfg, now_utc=now_utc, league_teams=league_teams, limit=20
-            )
-        except Exception as exc:  # noqa: BLE001
-            print(
-                f"[WARN] Failed to fetch {league} feed ({feed_cfg['url']}): {exc}",
-                file=sys.stderr,
-            )
-            continue
+    for league in ("KBO", "MLB", "NPB"):
+        league_teams = catalog.get(league, [])
+        for feed_idx, feed_cfg in enumerate(LEAGUE_FEEDS[league]["feeds"]):
+            tasks.append((league, feed_cfg, league_teams, 20, None, 1 if feed_idx == 0 else 0))
 
-        for entry in entries:
-            norm = normalize_title(entry["title"])
-            if entry["link"] in seen_links or (norm and norm in seen_titles):
-                continue
-            seen_links.add(entry["link"])
-            if norm:
-                seen_titles.add(norm)
-            entry["primary_bonus"] = 1 if feed_idx == 0 else 0
-            candidates.append(entry)
+        fav_teams = [t for t in league_teams if t["id"] in favorite_ids][:4]
+        for team in fav_teams:
+            tasks.append((league, build_team_rss_feed(team, league), league_teams, 6, team["id"], 0))
 
-    # Targeted RSS for favorite teams (up to 4 per league)
-    fav_teams_in_league = [t for t in league_teams if t["id"] in favorite_ids][:4]
-    for team in fav_teams_in_league:
-        team_feed = build_team_rss_feed(team, league)
-        try:
-            team_entries = fetch_feed_entries(
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        future_map = {
+            pool.submit(
+                fetch_feed_entries,
                 league,
-                team_feed,
-                now_utc=now_utc,
-                league_teams=league_teams,
-                limit=6,
-                forced_team_id=team["id"],
-            )
-        except Exception as exc:  # noqa: BLE001
-            print(f"[WARN] Team feed failed ({team['id']}): {exc}", file=sys.stderr)
-            continue
+                feed_cfg,
+                now_utc,
+                league_teams,
+                limit,
+                forced_tid,
+                p_bonus,
+            ): (league, feed_cfg["url"])
+            for (league, feed_cfg, league_teams, limit, forced_tid, p_bonus) in tasks
+        }
+        for fut in as_completed(future_map):
+            league, url = future_map[fut]
+            try:
+                raw_by_league[league].extend(fut.result())
+            except Exception as exc:  # noqa: BLE001
+                print(f"[WARN] Failed to fetch {league} feed ({url}): {exc}", file=sys.stderr)
 
-        for entry in team_entries:
+    result: dict[str, list[dict[str, Any]]] = {}
+    for league in ("KBO", "MLB", "NPB"):
+        seen_titles: set[str] = set()
+        seen_links: set[str] = set()
+        candidates: list[dict[str, Any]] = []
+
+        for entry in raw_by_league[league]:
             norm = normalize_title(entry["title"])
             if entry["link"] in seen_links or (norm and norm in seen_titles):
                 continue
             seen_links.add(entry["link"])
             if norm:
                 seen_titles.add(norm)
-            entry["primary_bonus"] = 0
+            if any(tid in favorite_ids for tid in entry["team_ids"]):
+                entry["is_favorite"] = True
             candidates.append(entry)
 
-    for entry in candidates:
-        if any(tid in favorite_ids for tid in entry["team_ids"]):
-            entry["is_favorite"] = True
+        candidates.sort(
+            key=lambda x: (
+                1 if x["is_favorite"] else 0,
+                x["score"] + x["primary_bonus"],
+                x["published_dt"].timestamp() if x["published_dt"] else 0.0,
+                -x["feed_rank"],
+            ),
+            reverse=True,
+        )
+        important = [
+            item for item in candidates if item["is_favorite"] or item["score"] >= min_score
+        ]
+        pool_items = important if important else candidates[: min(5, pool_limit)]
+        result[league] = pool_items[:pool_limit]
 
-    candidates.sort(
-        key=lambda x: (
-            1 if x["is_favorite"] else 0,
-            x["score"] + x["primary_bonus"],
-            x["published_dt"].timestamp() if x["published_dt"] else 0.0,
-            -x["feed_rank"],
-        ),
-        reverse=True,
-    )
-
-    important = [
-        item for item in candidates if item["is_favorite"] or item["score"] >= min_score
-    ]
-    pool = important if important else candidates[: min(5, pool_limit)]
-    return pool[:pool_limit]
+    return result
 
 
 def finalize_without_ai(
@@ -621,16 +680,27 @@ def finalize_without_ai(
     favorite_ids: set[str],
     max_per_league: int = 8,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Translate foreign headlines and apply fuzzy story deduplication (non-AI mode)."""
+    """Batch-translate foreign headlines and apply fuzzy story deduplication (non-AI mode)."""
     finalized: dict[str, list[dict[str, Any]]] = {}
 
     for league in ("KBO", "MLB", "NPB"):
         league_teams = catalog.get(league, [])
+        pool = candidates_by_league[league]
+
+        # Batch-translate by language
+        for lang in ("en", "ja"):
+            idxs = [i for i, item in enumerate(pool) if item["lang"] == lang]
+            if idxs:
+                translated = translate_batch_to_korean([pool[i]["title"] for i in idxs], lang)
+                for i, (tr_text, was_tr) in zip(idxs, translated):
+                    pool[i]["display_title"] = tr_text
+                    pool[i]["translated"] = was_tr
+
         selected: list[dict[str, Any]] = []
         selected_token_sets: list[set[str]] = []
 
-        for item in candidates_by_league[league]:
-            display_title, was_translated = translate_to_korean(item["title"], item["lang"])
+        for item in pool:
+            display_title = item["display_title"]
             if is_wrong_league_article(league, display_title):
                 continue
 
@@ -638,8 +708,6 @@ def finalize_without_ai(
             if any(is_similar_story(tokens, prev) for prev in selected_token_sets):
                 continue
 
-            item["display_title"] = display_title
-            item["translated"] = was_translated
             extra_teams = match_teams_in_text(display_title, league_teams)
             for tid in extra_teams:
                 if tid not in item["team_ids"]:
@@ -698,9 +766,9 @@ def curate_with_gemini(
         "당신은 한국 야구 전문 스포츠 데스크 에디터입니다. "
         "주어진 KBO, MLB, NPB 후보 기사 목록을 검수해 반드시 순수 JSON만 출력하세요.\n"
         "핵심 규칙:\n"
-        "1. 중복 기사 통합: 같은 사건(예: 동일 선수 이적·동일 경기·동일 행사)을 다룬 여러 기사 중 가장 정보가 충실한 1건만 선택.\n"
+        "1. 중복 기사 통합: 같은 사건을 다룬 여러 기사 중 가장 정보가 충실한 1건만 선택.\n"
         "2. 리그 오분류 제거: KBO 구단의 일본 출신 아시아쿼터 영입 기사는 NPB에서 제외할 것.\n"
-        "3. 자연스러운 한국 스포츠 기사체 제목: 영어/일본어 기사는 직역투(예: '잉어 전력 밖') 대신 자연스러운 한국 야구 기자 문체로 45자 이내로 다듬고, 한국어 기사도 어그로·불필요한 언론사 꼬리표를 정리.\n"
+        "3. 자연스러운 한국 스포츠 기사체 제목: 영어/일본어 기사는 직역투 대신 자연스러운 한국 야구 기자 문체로 45자 이내로 다듬고, 한국어 기사도 어그로·불필요한 언론사 꼬리표를 정리.\n"
         "4. [응원구단] 표시 기사는 중복이 아닌 한 최우선 선별.\n"
         "5. 각 리그당 최대 " + str(max_per_league) + "건까지 선별하되, 중요 기사가 적으면 억지로 채우지 말 것.\n"
         "6. briefing에는 오늘 KBO·MLB·NPB 전체를 아우르는 핵심 이슈 3줄 요약을 작성.\n"
@@ -792,7 +860,7 @@ def resolve_youtube_channel_id(handle: str) -> str | None:
                 ),
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            timeout=12,
+            timeout=YOUTUBE_TIMEOUT,
         )
         if not resp.ok:
             return None
@@ -810,7 +878,7 @@ def resolve_youtube_channel_id(handle: str) -> str | None:
     return None
 
 
-def fetch_official_youtube_videos(
+def fetch_raw_youtube_videos(
     channel_name: str,
     handle: str,
     lang: str,
@@ -820,14 +888,14 @@ def fetch_official_youtube_videos(
     limit: int = 1,
     max_age_days: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Fetch latest videos from YouTube's official public Atom RSS feed."""
+    """Fetch latest videos from YouTube's official public Atom RSS feed (without translating yet)."""
     resolved_id = channel_id or resolve_youtube_channel_id(handle)
     if not resolved_id:
         return []
 
     rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={resolved_id}"
     try:
-        resp = requests.get(rss_url, headers={"User-Agent": USER_AGENT}, timeout=12)
+        resp = requests.get(rss_url, headers={"User-Agent": USER_AGENT}, timeout=YOUTUBE_TIMEOUT)
         resp.raise_for_status()
         parsed = feedparser.parse(resp.content)
     except Exception as exc:  # noqa: BLE001
@@ -848,18 +916,18 @@ def fetch_official_youtube_videos(
             if age_days > max_age_days:
                 continue
 
-        display_title, was_translated = translate_to_korean(title, lang)
         thumb = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" if video_id else ""
         videos.append(
             {
-                "title": display_title,
-                "original_title": title if was_translated else "",
+                "title": title,
+                "original_title": "",
                 "link": link,
                 "channel": channel_name,
                 "handle": handle,
+                "lang": lang,
                 "team_id": team_id or "",
                 "thumbnail": thumb,
-                "translated": was_translated,
+                "translated": False,
                 "age_label": format_relative_time(pub_dt, now_utc),
                 "published_ts": pub_dt.timestamp() if pub_dt else 0.0,
             }
@@ -870,92 +938,90 @@ def fetch_official_youtube_videos(
     return videos
 
 
-def collect_league_youtube(
-    league: str,
-    league_teams: list[dict[str, Any]],
+def collect_all_youtube_parallel(
+    catalog: dict[str, list[dict[str, Any]]],
     favorite_ids: set[str],
     now_utc: datetime,
-) -> list[dict[str, Any]]:
-    """Collect latest official YouTube videos separated by league.
+) -> dict[str, list[dict[str, Any]]]:
+    """Fetch ALL KBO (10), NPB (12), and MLB YouTube RSS feeds concurrently + batch-translate."""
+    raw_by_league: dict[str, list[dict[str, Any]]] = {"KBO": [], "MLB": [], "NPB": []}
+    jobs: list[tuple[str, str, str, str, str | None, str | None, int, int | None]] = []
 
-    - KBO: Latest video from ALL 10 KBO clubs.
-    - NPB: Latest video from ALL 12 NPB clubs.
-    - MLB: Latest videos from favorite MLB clubs (if any) + @mlb official.
-    """
-    lang = LEAGUE_FEEDS[league]["lang"]
-    videos: list[dict[str, Any]] = []
+    for team in catalog.get("KBO", []):
+        jobs.append(
+            ("KBO", team["name"], team.get("youtube_handle", ""), "ko", team.get("youtube_channel_id"), team["id"], 1, None)
+        )
 
-    if league == "KBO":
-        for team in league_teams:
-            videos.extend(
-                fetch_official_youtube_videos(
-                    channel_name=team["name"],
-                    handle=team.get("youtube_handle", ""),
-                    channel_id=team.get("youtube_channel_id"),
-                    lang="ko",
-                    now_utc=now_utc,
-                    team_id=team["id"],
-                    limit=1,
-                    max_age_days=None,
-                )
-            )
-        videos.sort(
+    for team in catalog.get("NPB", []):
+        jobs.append(
+            ("NPB", team["name"], team.get("youtube_handle", ""), "ja", team.get("youtube_channel_id"), team["id"], 1, None)
+        )
+
+    fav_mlb = [
+        t for t in catalog.get("MLB", []) if t["id"] in favorite_ids and t.get("youtube_handle")
+    ][:4]
+    for team in fav_mlb:
+        jobs.append(
+            ("MLB", team["name"], team["youtube_handle"], "en", team.get("youtube_channel_id"), team["id"], 2, 14)
+        )
+    mlb_ch = LEAGUE_OFFICIAL_YOUTUBE["MLB"]
+    jobs.append(
+        ("MLB", mlb_ch["name"], mlb_ch["handle"], "en", mlb_ch.get("channel_id") or None, None, 5, 7)
+    )
+
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        future_map = {
+            pool.submit(
+                fetch_raw_youtube_videos,
+                ch_name,
+                handle,
+                lang,
+                now_utc,
+                ch_id,
+                tid,
+                limit,
+                max_age,
+            ): league
+            for (league, ch_name, handle, lang, ch_id, tid, limit, max_age) in jobs
+        }
+        for fut in as_completed(future_map):
+            league = future_map[fut]
+            try:
+                raw_by_league[league].extend(fut.result())
+            except Exception as exc:  # noqa: BLE001
+                print(f"[WARN] YouTube worker failed ({league}): {exc}", file=sys.stderr)
+
+    limits = {"KBO": 10, "NPB": 12, "MLB": 8}
+    final_by_league: dict[str, list[dict[str, Any]]] = {}
+    for league in ("KBO", "MLB", "NPB"):
+        items = raw_by_league[league]
+        items.sort(
             key=lambda v: (1 if v["team_id"] in favorite_ids else 0, v["published_ts"]),
             reverse=True,
         )
-        return videos[:10]
+        final_by_league[league] = items[: limits[league]]
 
-    if league == "NPB":
-        for team in league_teams:
-            videos.extend(
-                fetch_official_youtube_videos(
-                    channel_name=team["name"],
-                    handle=team.get("youtube_handle", ""),
-                    channel_id=team.get("youtube_channel_id"),
-                    lang="ja",
-                    now_utc=now_utc,
-                    team_id=team["id"],
-                    limit=1,
-                    max_age_days=None,
-                )
-            )
-        videos.sort(
-            key=lambda v: (1 if v["team_id"] in favorite_ids else 0, v["published_ts"]),
-            reverse=True,
-        )
-        return videos[:12]
+    # Batch-translate NPB (ja) and MLB (en) video titles concurrently (2 requests total!)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        ja_vids = final_by_league["NPB"]
+        en_vids = final_by_league["MLB"]
+        ja_fut = pool.submit(translate_batch_to_korean, [v["title"] for v in ja_vids], "ja") if ja_vids else None
+        en_fut = pool.submit(translate_batch_to_korean, [v["title"] for v in en_vids], "en") if en_vids else None
 
-    # MLB: favorite clubs + official @mlb channel
-    fav_teams = [t for t in league_teams if t["id"] in favorite_ids and t.get("youtube_handle")][:4]
-    for team in fav_teams:
-        videos.extend(
-            fetch_official_youtube_videos(
-                channel_name=team["name"],
-                handle=team["youtube_handle"],
-                channel_id=team.get("youtube_channel_id"),
-                lang=lang,
-                now_utc=now_utc,
-                team_id=team["id"],
-                limit=2,
-                max_age_days=14,
-            )
-        )
-    default_ch = LEAGUE_OFFICIAL_YOUTUBE["MLB"]
-    videos.extend(
-        fetch_official_youtube_videos(
-            channel_name=default_ch["name"],
-            handle=default_ch["handle"],
-            lang=default_ch["lang"],
-            now_utc=now_utc,
-            limit=5,
-            max_age_days=7,
-        )
-    )
-    videos.sort(
-        key=lambda v: (1 if v["team_id"] in favorite_ids else 0, v["published_ts"]),
-        reverse=True,
-    )
-    return videos[:8]
+        if ja_fut:
+            for v, (tr_title, was_tr) in zip(ja_vids, ja_fut.result()):
+                if was_tr:
+                    v["original_title"] = v["title"]
+                    v["title"] = tr_title
+                    v["translated"] = True
+        if en_fut:
+            for v, (tr_title, was_tr) in zip(en_vids, en_fut.result()):
+                if was_tr:
+                    v["original_title"] = v["title"]
+                    v["title"] = tr_title
+                    v["translated"] = True
+
+    return final_by_league
 
 
 def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
@@ -995,7 +1061,7 @@ def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
                 "https://statsapi.mlb.com/api/v1/schedule",
                 params={"sportId": 1, "date": date_str},
                 headers={"User-Agent": USER_AGENT},
-                timeout=12,
+                timeout=8,
             )
             if not resp.ok:
                 continue
@@ -1050,16 +1116,17 @@ def render_league_card(league: str, items: list[dict[str, Any]]) -> str:
 
     body_lines: list[str] = []
     for idx, item in enumerate(items, start=1):
-        safe_title = html.escape(shorten_for_telegram(item["display_title"]))
+        title_val = item.get("display_title") or item.get("title", "")
+        safe_title = html.escape(shorten_for_telegram(title_val))
         safe_link = html.escape(item["link"], quote=True)
         safe_source = html.escape(item["source"])
         safe_cat = html.escape(item["category"])
         star = "⭐ " if item.get("is_favorite") else ""
 
         meta_parts = [safe_source]
-        if item["translated"]:
+        if item.get("translated"):
             meta_parts.append("번역")
-        if item["age_label"]:
+        if item.get("age_label"):
             meta_parts.append(item["age_label"])
         meta_str = " · ".join(meta_parts)
 
@@ -1096,21 +1163,24 @@ def render_league_youtube_card(
     )
 
 
-def build_dashboard_sections(
-    news_by_league: dict[str, list[dict[str, Any]]],
-    videos_by_league: dict[str, list[dict[str, Any]]],
-    ai_briefing: list[str],
-    favorite_names: list[str],
-    now_kst: datetime,
+def build_dashboard_sections_from_payload(
+    payload: dict[str, Any],
+    team_index: dict[str, dict[str, Any]],
 ) -> list[str]:
-    """Build structured HTML sections (header + AI briefing + league news + separated league YouTube)."""
-    weekday = WEEKDAYS_KO[now_kst.weekday()]
-    date_str = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
-    total_count = sum(len(items) for items in news_by_league.values())
+    """Build Telegram HTML sections directly from a docs/data.json payload."""
+    news_by_league = payload.get("leagues", {})
+    videos_by_league = payload.get("youtube", {})
+    ai_briefing = payload.get("ai_briefing", [])
+    favorite_ids = payload.get("favorite_teams", [])
+    favorite_names = [team_index[tid]["short"] for tid in favorite_ids if tid in team_index]
+
+    date_str = payload.get("updated_kst", "")
+    counts = payload.get("counts", {})
+    total_count = sum(counts.get(lg, 0) for lg in ("KBO", "MLB", "NPB"))
     counts_bar = (
-        f"KBO {len(news_by_league['KBO'])} · "
-        f"MLB {len(news_by_league['MLB'])} · "
-        f"NPB {len(news_by_league['NPB'])}"
+        f"KBO {counts.get('KBO', 0)} · "
+        f"MLB {counts.get('MLB', 0)} · "
+        f"NPB {counts.get('NPB', 0)}"
     )
 
     header_lines = [
@@ -1128,9 +1198,8 @@ def build_dashboard_sections(
         sections.append(f"🧠 <b>오늘 야구계 3줄 브리핑</b>\n<blockquote>{brief_lines}</blockquote>")
 
     for league in ("KBO", "MLB", "NPB"):
-        sections.append(render_league_card(league, news_by_league[league]))
+        sections.append(render_league_card(league, news_by_league.get(league, [])))
 
-    # Separated YouTube cards by league sector (KBO / NPB / MLB)
     yt_limits = {"KBO": 10, "NPB": 12, "MLB": 5}
     for league in ("KBO", "NPB", "MLB"):
         yt_card = render_league_youtube_card(
@@ -1151,7 +1220,7 @@ def export_web_dashboard_data(
     favorite_ids: list[str],
     now_kst: datetime,
     output_path: Path = DEFAULT_DATA_OUTPUT,
-) -> None:
+) -> dict[str, Any]:
     """Export collected news, AI briefing, official YouTube videos, and scores for GitHub Pages."""
     weekday = WEEKDAYS_KO[now_kst.weekday()]
     updated_label = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
@@ -1215,6 +1284,7 @@ def export_web_dashboard_data(
         json.dumps(payload, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    return payload
 
 
 def visible_length(html_text: str) -> int:
@@ -1280,7 +1350,7 @@ def send_telegram_messages(
         if idx == len(messages) - 1:
             payload["reply_markup"] = keyboard
 
-        resp = requests.post(url, json=payload, timeout=REQUEST_TIMEOUT)
+        resp = requests.post(url, json=payload, timeout=TELEGRAM_TIMEOUT)
         if not resp.ok:
             raise RuntimeError(
                 f"Telegram API error ({resp.status_code}): {resp.text}"
@@ -1288,6 +1358,7 @@ def send_telegram_messages(
 
 
 def main() -> int:
+    t0 = time.monotonic()
     parser = argparse.ArgumentParser(
         description="Collect daily KBO, MLB, and NPB news & official YouTube videos."
     )
@@ -1295,6 +1366,16 @@ def main() -> int:
         "--dry-run",
         action="store_true",
         help="Collect news and update docs/data.json without sending to Telegram.",
+    )
+    parser.add_argument(
+        "--collect-only",
+        action="store_true",
+        help="Collect news/YouTube and write docs/data.json without sending Telegram yet.",
+    )
+    parser.add_argument(
+        "--notify-only",
+        action="store_true",
+        help="Send Telegram briefing using the already-generated docs/data.json.",
     )
     parser.add_argument(
         "--max-per-league",
@@ -1318,15 +1399,29 @@ def main() -> int:
     gemini_model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
     dashboard_url = os.getenv("DASHBOARD_URL", DEFAULT_DASHBOARD_URL).strip()
 
-    if not args.dry_run and (not bot_token or not chat_id):
+    catalog = load_teams_catalog()
+    team_index = index_teams(catalog)
+
+    if args.notify_only:
+        if not bot_token or not chat_id:
+            print("[ERROR] TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are required.", file=sys.stderr)
+            return 1
+        if not DEFAULT_DATA_OUTPUT.exists():
+            print(f"[ERROR] {DEFAULT_DATA_OUTPUT} not found.", file=sys.stderr)
+            return 1
+        payload = json.loads(DEFAULT_DATA_OUTPUT.read_text(encoding="utf-8"))
+        sections = build_dashboard_sections_from_payload(payload, team_index)
+        messages = pack_sections(sections)
+        send_telegram_messages(bot_token, chat_id, messages, dashboard_url=dashboard_url)
+        print(f"[OK] Sent Telegram briefing from {DEFAULT_DATA_OUTPUT} ({time.monotonic() - t0:.1f}s).")
+        return 0
+
+    if not args.dry_run and not args.collect_only and (not bot_token or not chat_id):
         print(
             "[ERROR] TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID environment variables are required.",
             file=sys.stderr,
         )
         return 1
-
-    catalog = load_teams_catalog()
-    team_index = index_teams(catalog)
 
     override_raw = args.favorite_teams
     if override_raw is None:
@@ -1336,29 +1431,27 @@ def main() -> int:
 
     favorite_ids = load_and_sync_favorites(team_index, override_raw=override_raw)
     favorite_set = set(favorite_ids)
-    favorite_names = [team_index[tid]["short"] for tid in favorite_ids if tid in team_index]
 
     now_utc = datetime.now(timezone.utc)
     now_kst = now_utc.astimezone(KST)
 
-    candidates_by_league: dict[str, list[dict[str, Any]]] = {}
-    videos_by_league: dict[str, list[dict[str, Any]]] = {}
-    for league in ("KBO", "MLB", "NPB"):
-        league_teams = catalog.get(league, [])
-        candidates_by_league[league] = collect_league_candidates(
-            league,
-            now_utc=now_utc,
-            league_teams=league_teams,
-            favorite_ids=favorite_set,
-            pool_limit=16,
+    # Fetch news RSS, YouTube RSS (23+ channels), and MLB official scores ALL IN PARALLEL!
+    t_fetch = time.monotonic()
+    with ThreadPoolExecutor(max_workers=3) as stage_pool:
+        news_fut = stage_pool.submit(
+            collect_all_candidates_parallel, catalog, favorite_set, now_utc, 16, 2
         )
-        videos_by_league[league] = collect_league_youtube(
-            league,
-            league_teams=league_teams,
-            favorite_ids=favorite_set,
-            now_utc=now_utc,
+        yt_fut = stage_pool.submit(
+            collect_all_youtube_parallel, catalog, favorite_set, now_utc
         )
+        mlb_fut = stage_pool.submit(fetch_mlb_official_scores, now_utc)
 
+        candidates_by_league = news_fut.result()
+        videos_by_league = yt_fut.result()
+        mlb_scores = mlb_fut.result()
+    fetch_sec = time.monotonic() - t_fetch
+
+    t_ai = time.monotonic()
     ai_briefing: list[str] = []
     if gemini_api_key:
         try:
@@ -1389,9 +1482,9 @@ def main() -> int:
             favorite_ids=favorite_set,
             max_per_league=args.max_per_league,
         )
+    ai_sec = time.monotonic() - t_ai
 
-    mlb_scores = fetch_mlb_official_scores(now_utc)
-    export_web_dashboard_data(
+    payload = export_web_dashboard_data(
         news_by_league,
         videos_by_league,
         mlb_scores,
@@ -1400,13 +1493,17 @@ def main() -> int:
         now_kst=now_kst,
     )
 
-    sections = build_dashboard_sections(
-        news_by_league,
-        videos_by_league,
-        ai_briefing=ai_briefing,
-        favorite_names=favorite_names,
-        now_kst=now_kst,
+    counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
+    yt_counts = ", ".join(f"{lg}={len(v)}" for lg, v in videos_by_league.items())
+    print(
+        f"[TIMING] fetch={fetch_sec:.1f}s, curate={ai_sec:.1f}s, total={time.monotonic() - t0:.1f}s "
+        f"({counts}; yt: {yt_counts}; ai={bool(ai_briefing)})"
     )
+
+    if args.collect_only:
+        return 0
+
+    sections = build_dashboard_sections_from_payload(payload, team_index)
     messages = pack_sections(sections)
 
     if args.dry_run:
@@ -1416,12 +1513,7 @@ def main() -> int:
         return 0
 
     send_telegram_messages(bot_token, chat_id, messages, dashboard_url=dashboard_url)
-    counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
-    yt_counts = ", ".join(f"{lg}={len(v)}" for lg, v in videos_by_league.items())
-    print(
-        f"[OK] Sent briefing ({counts}; yt: {yt_counts}; ai={bool(ai_briefing)}; favs={len(favorite_ids)}) "
-        f"for {now_kst.strftime('%Y-%m-%d')}."
-    )
+    print(f"[OK] Sent Telegram briefing ({time.monotonic() - t0:.1f}s).")
     return 0
 
 
