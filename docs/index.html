@@ -441,6 +441,183 @@
       margin-bottom: 20px;
     }
 
+    /* Stove Sub-tabs & Official-Color KBO Club Emblems */
+    .stove-subtabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .stove-subtab {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stove-subtab.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    .team-emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .team-chip-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      vertical-align: middle;
+    }
+
+    /* Foreign & Asian Quota Club Cards */
+    .club-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .club-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .club-card.is-fav {
+      border-color: rgba(251, 191, 36, 0.48);
+      box-shadow: inset 3px 0 0 var(--gold);
+    }
+
+    .club-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 13px;
+      background: rgba(15, 23, 42, 0.55);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .club-head-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .club-progress {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .club-progress.done {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--ok);
+    }
+
+    .slot-list {
+      display: flex;
+      flex-direction: column;
+      divide-y: 1px solid var(--border);
+    }
+
+    .slot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border-top: 1px solid rgba(148, 163, 184, 0.09);
+      font-size: 0.8rem;
+    }
+
+    .slot-row:first-child {
+      border-top: 0;
+    }
+
+    .slot-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .slot-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .slot-tag {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .slot-tag.aq {
+      background: rgba(129, 140, 248, 0.22);
+      color: #a5b4fc;
+    }
+
+    .slot-player {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .slot-player.muted {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .slot-note {
+      font-size: 0.71rem;
+      color: #64748b;
+    }
+
+    .slot-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .slot-amount {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fbbf24;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-신규 { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .status-재계약 { background: rgba(52, 211, 153, 0.18); color: #34d399; }
+    .status-보류·협상 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .status-미확정 { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+
     /* Scoreboard / Camp Strip */
     .strip {
       display: flex;
@@ -985,7 +1162,7 @@
         🇯🇵 NPB <span class="tab-count" id="count-NPB">0</span>
       </button>
       <button class="tab-btn fa-tab" id="fa-tab-btn" data-league="FA2027" type="button">
-        🔥 27 FA <span class="tab-count" id="count-FA2027">22</span>
+        🔥 스토브 <span class="tab-count" id="count-FA2027">22</span>
       </button>
     </nav>
 
@@ -1013,9 +1190,14 @@
     </div>
 
     <div id="fa-view" class="hidden" aria-live="polite">
+      <div class="stove-subtabs" id="stove-subtabs">
+        <button class="stove-subtab active" data-stove="FA" type="button">📋 2027 FA 총괄표</button>
+        <button class="stove-subtab" data-stove="FOREIGN" type="button">🌍 외국인·아쿼 (10구단)</button>
+      </div>
       <section class="fa-kpis" id="fa-kpis"></section>
-      <section class="filters" id="fa-filter-bar" aria-label="FA 필터"></section>
+      <section class="filters" id="fa-filter-bar" aria-label="스토브리그 필터"></section>
       <section class="fa-table" id="fa-table"></section>
+      <section class="club-cards hidden" id="foreign-cards"></section>
       <section class="fa-footnote" id="fa-footnote"></section>
     </div>
 
@@ -1110,17 +1292,51 @@
       },
     };
 
+    const KBO_EMBLEMS = {
+      "kbo-kia":     { label: "KIA",  bg: "#EA0029", ring: "#06141F", fg: "#FFFFFF", fs: 10 },
+      "kbo-lg":      { label: "LG",   bg: "#C30452", ring: "#111827", fg: "#FFFFFF", fs: 11 },
+      "kbo-samsung": { label: "삼성", bg: "#074CA1", ring: "#93C5FD", fg: "#FFFFFF", fs: 10 },
+      "kbo-doosan":  { label: "두산", bg: "#131230", ring: "#ED1C24", fg: "#FFFFFF", fs: 10 },
+      "kbo-kt":      { label: "KT",   bg: "#111111", ring: "#EB1C24", fg: "#FFFFFF", fs: 11 },
+      "kbo-ssg":     { label: "SSG",  bg: "#CE0E2D", ring: "#FFB81C", fg: "#FFFFFF", fs: 10 },
+      "kbo-lotte":   { label: "롯데", bg: "#041E42", ring: "#D00F31", fg: "#FFFFFF", fs: 10 },
+      "kbo-hanwha":  { label: "한화", bg: "#FC4E00", ring: "#111827", fg: "#FFFFFF", fs: 10 },
+      "kbo-nc":      { label: "NC",   bg: "#315288", ring: "#C7A064", fg: "#FFFFFF", fs: 11 },
+      "kbo-kiwoom":  { label: "키움", bg: "#570514", ring: "#E2E8F0", fg: "#FFFFFF", fs: 10 },
+    };
+    const KBO_SHORT_TO_ID = {
+      KIA: "kbo-kia", LG: "kbo-lg", 삼성: "kbo-samsung", 두산: "kbo-doosan", KT: "kbo-kt",
+      SSG: "kbo-ssg", 롯데: "kbo-lotte", 한화: "kbo-hanwha", NC: "kbo-nc", 키움: "kbo-kiwoom",
+    };
+
+    function renderTeamEmblem(teamIdOrShort, size = 24) {
+      const id = KBO_EMBLEMS[teamIdOrShort] ? teamIdOrShort : KBO_SHORT_TO_ID[teamIdOrShort];
+      const e = KBO_EMBLEMS[id];
+      if (!e) return "";
+      return `
+        <span class="team-emblem" style="width:${size}px;height:${size}px;" aria-hidden="true">
+          <svg width="${size}" height="${size}" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="14.5" fill="${e.bg}" stroke="${e.ring}" stroke-width="2.2"/>
+            <text x="16" y="19.5" text-anchor="middle" fill="${e.fg}" font-size="${e.fs}" font-weight="800" font-family="-apple-system,BlinkMacSystemFont,Pretendard,sans-serif">${e.label}</text>
+          </svg>
+        </span>
+      `;
+    }
+
     let state = {
       data: null,
       faData: null,
+      foreignData: null,
       teamsCatalog: { KBO: [], MLB: [], NPB: [] },
       teamById: {},
       favorites: [],
       draftFavorites: new Set(),
       modalLeague: "KBO",
       league: "KBO",
+      stoveSubTab: "FA",
       category: "전체",
       faFilter: "전체",
+      foreignFilter: "전체 10구단",
       query: "",
       onlyFavorites: false,
       tokenCanReadContents: true,
@@ -1479,6 +1695,160 @@
       return state.data?.fa2027 || state.faData || null;
     }
 
+    function getActiveForeignData() {
+      return state.data?.foreign2027 || state.foreignData || null;
+    }
+
+    function renderStoveView() {
+      document.querySelectorAll(".stove-subtab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.stove === state.stoveSubTab);
+      });
+      const isForeign = state.stoveSubTab === "FOREIGN";
+      document.getElementById("fa-table").classList.toggle("hidden", isForeign);
+      document.getElementById("foreign-cards").classList.toggle("hidden", !isForeign);
+      if (isForeign) {
+        renderForeignView();
+      } else {
+        renderFaView();
+      }
+    }
+
+    function renderForeignView() {
+      const fData = getActiveForeignData();
+      const kpisEl = document.getElementById("fa-kpis");
+      const filterBar = document.getElementById("fa-filter-bar");
+      const cardsEl = document.getElementById("foreign-cards");
+      const footEl = document.getElementById("fa-footnote");
+
+      if (!fData || !Array.isArray(fData.clubs)) {
+        kpisEl.innerHTML = "";
+        filterBar.innerHTML = "";
+        cardsEl.innerHTML = `<div class="empty-state">2027 외국인·아시아쿼터 데이터를 불러오는 중입니다...</div>`;
+        footEl.innerHTML = "";
+        return;
+      }
+
+      const clubs = fData.clubs;
+      const allSlots = clubs.flatMap((c) => c.slots || []);
+      const confirmed = allSlots.filter((s) => s.status === "신규" || s.status === "재계약").length;
+      const retained = allSlots.filter((s) => s.status === "보류·협상").length;
+      const openSlots = allSlots.filter((s) => s.status === "미확정").length;
+
+      kpisEl.innerHTML = `
+        <div class="fa-kpi"><div class="fa-kpi-label">전체 슬롯</div><div class="fa-kpi-val">${allSlots.length}자리</div></div>
+        <div class="fa-kpi"><div class="fa-kpi-label">계약 확정</div><div class="fa-kpi-val ok">${confirmed}명</div></div>
+        <div class="fa-kpi"><div class="fa-kpi-label">보류·협상</div><div class="fa-kpi-val accent">${retained}명</div></div>
+        <div class="fa-kpi"><div class="fa-kpi-label">미확정</div><div class="fa-kpi-val">${openSlots}자리</div></div>
+      `;
+
+      const filters = ["전체 10구단", "완료 구단", "진행중 구단", "신규 영입", "아시아쿼터"];
+      filterBar.innerHTML = filters
+        .map(
+          (f) => `
+          <button
+            class="filter-chip ${state.foreignFilter === f ? "active" : ""}"
+            data-fg-filter="${f}"
+            type="button"
+          >${f}</button>
+        `
+        )
+        .join("");
+
+      filterBar.querySelectorAll("[data-fg-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.foreignFilter = btn.dataset.fgFilter;
+          renderForeignView();
+        });
+      });
+
+      const q = state.query.trim().toLowerCase();
+      let displayClubs = clubs.map((c) => {
+        const slots = c.slots || [];
+        const doneCount = slots.filter((s) => s.status === "신규" || s.status === "재계약").length;
+        const isFav = state.favorites.includes(c.team_id);
+        let visibleSlots = slots;
+        if (state.foreignFilter === "신규 영입") {
+          visibleSlots = slots.filter((s) => s.status === "신규");
+        } else if (state.foreignFilter === "아시아쿼터") {
+          visibleSlots = slots.filter((s) => s.slot === "아시아쿼터");
+        }
+        if (q) {
+          const teamMatches = `${c.team} ${c.short}`.toLowerCase().includes(q);
+          if (!teamMatches) {
+            visibleSlots = visibleSlots.filter((s) =>
+              `${s.slot} ${s.role} ${s.name} ${s.status} ${s.amount} ${s.note}`
+                .toLowerCase()
+                .includes(q)
+            );
+          }
+        }
+        return { ...c, doneCount, totalSlots: slots.length, isFav, visibleSlots };
+      });
+
+      if (state.foreignFilter === "완료 구단") {
+        displayClubs = displayClubs.filter((c) => c.doneCount === c.totalSlots);
+      } else if (state.foreignFilter === "진행중 구단") {
+        displayClubs = displayClubs.filter((c) => c.doneCount < c.totalSlots);
+      }
+      displayClubs = displayClubs.filter((c) => c.visibleSlots.length > 0);
+
+      displayClubs.sort((a, b) => {
+        if (a.isFav !== b.isFav) return a.isFav ? -1 : 1;
+        return b.doneCount - a.doneCount;
+      });
+
+      if (displayClubs.length === 0) {
+        cardsEl.innerHTML = `<div class="empty-state">조건에 해당하는 구단·선수가 없습니다.</div>`;
+      } else {
+        cardsEl.innerHTML = displayClubs
+          .map((c) => {
+            const isComplete = c.doneCount === c.totalSlots;
+            const star = c.isFav ? "⭐ " : "";
+            const slotsHtml = c.visibleSlots
+              .map((s) => {
+                const isAq = s.slot === "아시아쿼터";
+                const muted = s.status === "미확정" || s.name === "협상 중" || s.name === "물색 중";
+                return `
+                  <div class="slot-row">
+                    <div class="slot-left">
+                      <div class="slot-main">
+                        <span class="slot-tag ${isAq ? "aq" : ""}">${isAq ? "아쿼" : escapeHtml(s.role)}</span>
+                        <span class="slot-player ${muted ? "muted" : ""}">${escapeHtml(s.name)}</span>
+                      </div>
+                      ${s.note ? `<div class="slot-note">${escapeHtml(s.note)}</div>` : ""}
+                    </div>
+                    <div class="slot-right">
+                      <span class="status-pill status-${escapeHtml(s.status)}">${escapeHtml(s.status)}</span>
+                      ${s.amount && s.amount !== "-" ? `<span class="slot-amount">${escapeHtml(s.amount)}</span>` : ""}
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+
+            return `
+              <article class="club-card ${c.isFav ? "is-fav" : ""}">
+                <div class="club-head">
+                  <div class="club-head-left">
+                    ${renderTeamEmblem(c.team_id, 28)}
+                    <span>${star}${escapeHtml(c.team)}</span>
+                  </div>
+                  <span class="club-progress ${isComplete ? "done" : ""}">${c.doneCount}/${c.totalSlots} 확정</span>
+                </div>
+                <div class="slot-list">${slotsHtml}</div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      footEl.innerHTML = `
+        <strong>🌍 2027 KBO 외국인·아시아쿼터 총괄표 (${escapeHtml(fData.updated_kst || "")})</strong> · 공식 발표 시 자동 업데이트<br />
+        • 구단당 외국인 3명(투수·타자, 동일 포지션 최대 2명) + <strong>아시아쿼터 1명</strong> 보유 가능<br />
+        • 구단 배지는 각 10개 구단 공식 팀 컬러 기반 자체 제작 엠블럼입니다.
+      `;
+    }
+
     function renderFaView() {
       const fa = getActiveFaData();
       const kpisEl = document.getElementById("fa-kpis");
@@ -1566,12 +1936,16 @@
               state.favorites.includes(p.origin_team_id) ||
               (p.new_team_id && state.favorites.includes(p.new_team_id));
             const star = isFav ? "⭐ " : "";
+            const originChip = `<span class="team-chip-inline">${renderTeamEmblem(p.origin_team_id || p.origin_team, 20)}<strong>${escapeHtml(p.origin_team)}</strong></span>`;
+            const newChip = p.new_team
+              ? `<span class="team-chip-inline">${renderTeamEmblem(p.new_team_id || p.new_team, 20)}<strong>${escapeHtml(p.new_team)}</strong></span>`
+              : "";
             const moveHtml =
               p.status === "이적"
-                ? `${escapeHtml(p.origin_team)} → <strong>${escapeHtml(p.new_team)}</strong>`
+                ? `${originChip} → ${newChip}`
                 : p.status === "잔류"
-                  ? `<strong>${escapeHtml(p.origin_team)}</strong> 잔류`
-                  : `원소속 <strong>${escapeHtml(p.origin_team)}</strong>`;
+                  ? `${originChip} <span>잔류</span>`
+                  : `${originChip} <span>원소속</span>`;
             const contractHtml =
               p.status === "미계약"
                 ? `<span class="fa-contract unsigned">협상 중</span>`
@@ -1651,7 +2025,7 @@
       document.getElementById("fa-view").classList.toggle("hidden", !isFaTab);
 
       if (isFaTab) {
-        renderFaView();
+        renderStoveView();
       } else if (state.data) {
         renderScores();
         renderFilters();
@@ -2161,18 +2535,27 @@
     });
 
     async function loadFaFallback() {
-      const data = await fetchJson(`./fa2027.json?t=${Date.now()}`);
-      if (data) {
-        state.faData = data;
-      }
+      const [fa, fg] = await Promise.all([
+        fetchJson(`./fa2027.json?t=${Date.now()}`),
+        fetchJson(`./foreign2027.json?t=${Date.now()}`),
+      ]);
+      if (fa) state.faData = fa;
+      if (fg) state.foreignData = fg;
     }
 
-    // Search bar listeners (instant client-side filter for both news/YouTube & 2027 FA tab)
+    document.querySelectorAll(".stove-subtab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.stoveSubTab = btn.dataset.stove;
+        renderStoveView();
+      });
+    });
+
+    // Search bar listeners (instant client-side filter for both news/YouTube & Stove tab)
     const searchInput = document.getElementById("search-input");
     const searchClear = document.getElementById("search-clear");
     function applySearchRender() {
       if (state.league === "FA2027") {
-        renderFaView();
+        renderStoveView();
       } else {
         renderNews();
         renderYouTube();

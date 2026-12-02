@@ -57,6 +57,7 @@ DEFAULT_DASHBOARD_URL = "https://voncarr1735-spec.github.io/parksbaseballbot/"
 TEAMS_CATALOG_PATH = Path("docs/teams.json")
 FAVORITES_PATH = Path("docs/favorites.json")
 FA2027_PATH = Path("docs/fa2027.json")
+FOREIGN2027_PATH = Path("docs/foreign2027.json")
 DEFAULT_DATA_OUTPUT = Path("docs/data.json")
 
 LEAGUE_OFFICIAL_YOUTUBE: dict[str, dict[str, str]] = {
@@ -833,6 +834,102 @@ def load_fa2027_data(path: Path = FA2027_PATH) -> dict[str, Any] | None:
         return None
 
 
+def load_foreign2027_data(path: Path = FOREIGN2027_PATH) -> dict[str, Any] | None:
+    """Load the seasonal 2027 KBO foreign & Asian quota tracker if present."""
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] Failed to load {path}: {exc}", file=sys.stderr)
+        return None
+
+
+def apply_foreign2027_updates(
+    foreign_data: dict[str, Any] | None,
+    updates: list[dict[str, Any]],
+    now_kst: datetime,
+    path: Path = FOREIGN2027_PATH,
+) -> dict[str, Any] | None:
+    """Apply confirmed foreign/Asian-quota signing updates detected by Gemini."""
+    if not foreign_data or not updates:
+        return foreign_data
+
+    clubs_by_short = {
+        c.get("short"): c for c in foreign_data.get("clubs", []) if isinstance(c, dict)
+    }
+    changed = False
+
+    for upd in updates:
+        team_short = str(upd.get("team") or "").strip()
+        name = str(upd.get("name") or "").strip()
+        role = str(upd.get("role") or "").strip()
+        status = str(upd.get("status") or "").strip()
+        is_aq = bool(upd.get("is_asian_quota"))
+        amount = str(upd.get("amount") or "").strip() or "-"
+        note = str(upd.get("note") or "").strip()
+
+        club = clubs_by_short.get(team_short)
+        if not club or not name or status not in ("신규", "재계약"):
+            continue
+
+        slots = club.get("slots", [])
+        target_slot = None
+        if is_aq:
+            target_slot = next((s for s in slots if s.get("slot") == "아시아쿼터"), None)
+        else:
+            # First match existing player by name (e.g. 보류·협상 -> 재계약)
+            target_slot = next(
+                (s for s in slots if s.get("slot") != "아시아쿼터" and s.get("name") == name),
+                None,
+            )
+            # Otherwise fill the first unconfirmed slot matching role (or any unconfirmed slot)
+            if not target_slot:
+                target_slot = next(
+                    (
+                        s
+                        for s in slots
+                        if s.get("slot") != "아시아쿼터"
+                        and s.get("status") in ("미확정", "보류·협상")
+                        and (not role or s.get("role") == role)
+                    ),
+                    None,
+                )
+            if not target_slot:
+                target_slot = next(
+                    (
+                        s
+                        for s in slots
+                        if s.get("slot") != "아시아쿼터"
+                        and s.get("status") in ("미확정", "보류·협상")
+                    ),
+                    None,
+                )
+
+        if not target_slot:
+            continue
+        if target_slot.get("status") in ("신규", "재계약") and target_slot.get("name") == name:
+            continue
+
+        target_slot["name"] = name
+        if role in ("투수", "타자"):
+            target_slot["role"] = role
+        target_slot["status"] = status
+        target_slot["amount"] = amount
+        if note:
+            target_slot["note"] = note
+        changed = True
+        print(f"[OK] Auto-updated 2027 Foreign/AQ tracker: {team_short} {name} ({status}, {amount})")
+
+    if changed:
+        weekday = WEEKDAYS_KO[now_kst.weekday()]
+        foreign_data["updated_kst"] = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(foreign_data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    return foreign_data
+
+
 def apply_fa2027_updates(
     fa_data: dict[str, Any] | None,
     updates: list[dict[str, Any]],
@@ -903,8 +1000,8 @@ def curate_with_gemini(
     model: str = "gemini-4-hydrogen",
     max_per_league: int = 8,
     unsigned_fa_names: list[str] | None = None,
-) -> tuple[list[str], dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
-    """Use Gemini (google-genai) to deduplicate, polish Korean headlines, write a 3-line briefing, and spot confirmed FA deals."""
+) -> tuple[list[str], dict[str, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Use Gemini (google-genai) to deduplicate, polish headlines, write a 3-line briefing, and spot confirmed FA/foreign deals."""
     from google import genai
 
     client = genai.Client(api_key=api_key)
@@ -935,7 +1032,8 @@ def curate_with_gemini(
         "4. [응원구단] 표시 기사는 중복이 아닌 한 최우선 선별.\n"
         "5. 각 리그당 최대 " + str(max_per_league) + "건까지 선별하되, 중요 기사가 적으면 억지로 채우지 말 것.\n"
         "6. briefing에는 오늘 KBO·MLB·NPB 전체를 아우르는 핵심 이슈 3줄 요약을 작성.\n"
-        "7. fa_updates: 위 '미계약 2027 KBO FA 선수' 중 오늘 KBO 기사에서 **공식 계약 완료 발표**(구단 확정)가 명시된 선수만 추가할 것. 협상중·루머·전망 기사는 절대 넣지 말고, 없으면 빈 배열 []을 반환.\n"
+        "7. fa_updates: 위 '미계약 2027 KBO FA 선수' 중 오늘 KBO 기사에서 **공식 계약 완료 발표**가 명시된 선수만 추가 (협상중·루머 제외, 없으면 []).\n"
+        "8. foreign_updates: 오늘 KBO 기사에서 구단(KIA/LG/삼성/두산/KT/SSG/롯데/한화/NC/키움)의 2027 외국인 선수 또는 아시아쿼터 **공식 계약·재계약 발표**가 명시된 경우만 추가 (협상중·루머 제외, 없으면 []).\n"
         "category는 반드시 이적, 캠프, 로스터, 오피셜, 경기, 주요 중 하나만 사용."
     )
 
@@ -978,8 +1076,24 @@ def curate_with_gemini(
                     "required": ["name", "status", "new_team", "years", "amount_eok", "amount_text"],
                 },
             },
+            "foreign_updates": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "team": {"type": "string"},
+                        "name": {"type": "string"},
+                        "role": {"type": "string"},
+                        "status": {"type": "string"},
+                        "is_asian_quota": {"type": "boolean"},
+                        "amount": {"type": "string"},
+                        "note": {"type": "string"},
+                    },
+                    "required": ["team", "name", "role", "status", "is_asian_quota", "amount"],
+                },
+            },
         },
-        "required": ["briefing", "leagues", "fa_updates"],
+        "required": ["briefing", "leagues", "fa_updates", "foreign_updates"],
     }
 
     prompt_text = "\n".join(prompt_lines)
@@ -1030,6 +1144,9 @@ def curate_with_gemini(
     fa_updates = [
         item for item in parsed.get("fa_updates", []) if isinstance(item, dict)
     ]
+    foreign_updates = [
+        item for item in parsed.get("foreign_updates", []) if isinstance(item, dict)
+    ]
 
     curated_leagues: dict[str, list[dict[str, Any]]] = {}
     ai_leagues = parsed.get("leagues", {})
@@ -1076,7 +1193,7 @@ def curate_with_gemini(
     if not any(curated_leagues.values()):
         raise RuntimeError("Gemini returned no usable article selections.")
 
-    return briefing, curated_leagues, fa_updates
+    return briefing, curated_leagues, fa_updates, foreign_updates
 
 
 def resolve_youtube_channel_id(handle: str) -> str | None:
@@ -1455,6 +1572,7 @@ def export_web_dashboard_data(
     output_path: Path = DEFAULT_DATA_OUTPUT,
     ai_status: str = "off",
     fa2027: dict[str, Any] | None = None,
+    foreign2027: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Export collected news, AI briefing, official YouTube videos, and scores for GitHub Pages.
 
@@ -1522,6 +1640,7 @@ def export_web_dashboard_data(
             "NPB": [],
         },
         "fa2027": fa2027,
+        "foreign2027": foreign2027,
         "portals": PORTAL_LINKS,
     }
 
@@ -1757,8 +1876,9 @@ def main() -> int:
     # while YouTube & MLB scores finish in the background!
     t_fetch = time.monotonic()
     publish = args.publish and not args.dry_run
-    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH, FA2027_PATH]
+    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH, FA2027_PATH, FOREIGN2027_PATH]
     fa2027_data = load_fa2027_data()
+    foreign2027_data = load_foreign2027_data()
     unsigned_fa_names = (
         [
             p["name"]
@@ -1818,9 +1938,12 @@ def main() -> int:
     if ai_call and ai_call._done.is_set():
         t_ai = time.monotonic()
         try:
-            ai_briefing, news_by_league, fa_updates = ai_call.result(timeout=1.0)
+            ai_briefing, news_by_league, fa_updates, foreign_updates = ai_call.result(timeout=1.0)
             fa2027_data = apply_fa2027_updates(
                 fa2027_data, fa_updates, catalog.get("KBO", []), now_kst
+            )
+            foreign2027_data = apply_foreign2027_updates(
+                foreign2027_data, foreign_updates, now_kst
             )
             ai_status = "done"
             print("[OK] Gemini finished before quick publish; publishing single final commit.")
@@ -1838,6 +1961,7 @@ def main() -> int:
             now_kst=now_kst,
             ai_status=ai_status,
             fa2027=fa2027_data,
+            foreign2027=foreign2027_data,
         )
         if publish:
             git_publish(publish_paths, "chore: update baseball dashboard data")
@@ -1852,6 +1976,7 @@ def main() -> int:
             now_kst=now_kst,
             ai_status=ai_status,
             fa2027=fa2027_data,
+            foreign2027=foreign2027_data,
         )
         if publish:
             git_publish(
@@ -1865,9 +1990,14 @@ def main() -> int:
         t_ai = time.monotonic()
         if ai_call:
             try:
-                ai_briefing, news_by_league, fa_updates = ai_call.result(timeout=GEMINI_TOTAL_WAIT_SEC)
+                ai_briefing, news_by_league, fa_updates, foreign_updates = ai_call.result(
+                    timeout=GEMINI_TOTAL_WAIT_SEC
+                )
                 fa2027_data = apply_fa2027_updates(
                     fa2027_data, fa_updates, catalog.get("KBO", []), now_kst
+                )
+                foreign2027_data = apply_foreign2027_updates(
+                    foreign2027_data, foreign_updates, now_kst
                 )
                 ai_status = "done"
                 print("[OK] Gemini AI curation & deduplication completed.")
@@ -1887,6 +2017,7 @@ def main() -> int:
                 now_kst=now_kst,
                 ai_status=ai_status,
                 fa2027=fa2027_data,
+                foreign2027=foreign2027_data,
             )
             if publish:
                 git_publish(publish_paths, "chore: update baseball dashboard data")

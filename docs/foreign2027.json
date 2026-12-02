@@ -1,0 +1,117 @@
+{
+  "active": true,
+  "season": "2027 KBO 외국인 · 아시아쿼터",
+  "updated_kst": "2026.12.02 (수) 기준",
+  "clubs": [
+    {
+      "team_id": "kbo-ssg",
+      "team": "SSG 랜더스",
+      "short": "SSG",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "페드로 아빌라", "status": "재계약", "amount": "2년 $310만", "note": "다년 재계약" },
+        { "slot": "외국인 2", "role": "투수", "name": "라이언 리차드슨", "status": "신규", "amount": "$100만", "note": "신규 영입" },
+        { "slot": "외국인 3", "role": "타자", "name": "리스 하인즈", "status": "신규", "amount": "$87.8만", "note": "거포 외야수" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "이와시타 다이키", "status": "신규", "amount": "$15만", "note": "일본 · 독립리그 MVP" }
+      ]
+    },
+    {
+      "team_id": "kbo-kiwoom",
+      "team": "키움 히어로즈",
+      "short": "키움",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "라울 알칸타라", "status": "재계약", "amount": "$110만", "note": "재계약 완료" },
+        { "slot": "외국인 2", "role": "타자", "name": "맷 데이비슨", "status": "재계약", "amount": "$110만", "note": "2용타 체제" },
+        { "slot": "외국인 3", "role": "타자", "name": "케스턴 히우라", "status": "재계약", "amount": "$80만", "note": "재계약 완료" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "후쿠타니 코지", "status": "신규", "amount": "$20만", "note": "일본 · NPB 베테랑" }
+      ]
+    },
+    {
+      "team_id": "kbo-lg",
+      "team": "LG 트윈스",
+      "short": "LG",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "트리스탄 벡", "status": "신규", "amount": "$87.8만", "note": "신규 영입" },
+        { "slot": "외국인 2", "role": "투수", "name": "앤더스 톨허스트", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "외국인 3", "role": "타자", "name": "오스틴 딘", "status": "재계약", "amount": "$200만", "note": "역대 외인 타자 최고액" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "존 케네디", "status": "재계약", "amount": "$20만", "note": "호주 · 좌완 불펜" }
+      ]
+    },
+    {
+      "team_id": "kbo-hanwha",
+      "team": "한화 이글스",
+      "short": "한화",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "트로이 왓슨", "status": "신규", "amount": "$100만", "note": "신규 영입" },
+        { "slot": "외국인 2", "role": "투수", "name": "제시 숄튼스", "status": "신규", "amount": "$87.5만", "note": "신규 영입" },
+        { "slot": "외국인 3", "role": "타자", "name": "요나단 페라자", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "왕옌청", "status": "재계약", "amount": "$30만", "note": "대만 · 좌완" }
+      ]
+    },
+    {
+      "team_id": "kbo-doosan",
+      "team": "두산 베어스",
+      "short": "두산",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "호세 수아레스", "status": "신규", "amount": "$100만", "note": "좌완 신규 영입" },
+        { "slot": "외국인 2", "role": "투수", "name": "물색 중", "status": "미확정", "amount": "-", "note": "벤자민·잭 로그 결별" },
+        { "slot": "외국인 3", "role": "타자", "name": "물색 중", "status": "미확정", "amount": "-", "note": "세베리노 보류 제외" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "타카다 타쿠토", "status": "재계약", "amount": "$22만", "note": "일본 · 재계약" }
+      ]
+    },
+    {
+      "team_id": "kbo-nc",
+      "team": "NC 다이노스",
+      "short": "NC",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "물색 중", "status": "미확정", "amount": "-", "note": "라일리 MLB 메츠 이적" },
+        { "slot": "외국인 2", "role": "투수", "name": "물색 중", "status": "미확정", "amount": "-", "note": "커티스 테일러 결별" },
+        { "slot": "외국인 3", "role": "타자", "name": "물색 중", "status": "미확정", "amount": "-", "note": "블레인 크림 결별" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "토다 나츠키", "status": "재계약", "amount": "$21만", "note": "일본 · 12/1 재계약" }
+      ]
+    },
+    {
+      "team_id": "kbo-kia",
+      "team": "KIA 타이거즈",
+      "short": "KIA",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "제임스 네일", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "외국인 2", "role": "투수", "name": "아담 올러", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "외국인 3", "role": "타자", "name": "헤럴드 카스트로", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "시라카와 케이쇼", "status": "보류·협상", "amount": "-", "note": "일본 · 보류권 유지" }
+      ]
+    },
+    {
+      "team_id": "kbo-samsung",
+      "team": "삼성 라이온즈",
+      "short": "삼성",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "크리스 페덱", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "외국인 2", "role": "투수", "name": "아리엘 후라도", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "외국인 3", "role": "타자", "name": "르윈 디아즈", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "사토시", "status": "보류·협상", "amount": "-", "note": "일본 · 보류권 유지" }
+      ]
+    },
+    {
+      "team_id": "kbo-kt",
+      "team": "KT 위즈",
+      "short": "KT",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "데이비스 대니엘", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "외국인 2", "role": "투수", "name": "물색 중", "status": "미확정", "amount": "-", "note": "로건 앨런 보류 제외" },
+        { "slot": "외국인 3", "role": "타자", "name": "샘 힐리어드", "status": "보류·협상", "amount": "-", "note": "보류권 유지" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "물색 중", "status": "미확정", "amount": "-", "note": "스기모토 소프트뱅크행" }
+      ]
+    },
+    {
+      "team_id": "kbo-lotte",
+      "team": "롯데 자이언츠",
+      "short": "롯데",
+      "slots": [
+        { "slot": "외국인 1", "role": "투수", "name": "협상 중", "status": "보류·협상", "amount": "-", "note": "보류선수 명단 조율" },
+        { "slot": "외국인 2", "role": "투수", "name": "협상 중", "status": "보류·협상", "amount": "-", "note": "보류선수 명단 조율" },
+        { "slot": "외국인 3", "role": "타자", "name": "빅터 레이예스", "status": "보류·협상", "amount": "-", "note": "재계약 추진 중" },
+        { "slot": "아시아쿼터", "role": "투수", "name": "협상 중", "status": "보류·협상", "amount": "-", "note": "영입·재계약 검토 중" }
+      ]
+    }
+  ]
+}
