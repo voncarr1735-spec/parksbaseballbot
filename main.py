@@ -56,6 +56,7 @@ HTTP_SESSION = build_http_session()
 DEFAULT_DASHBOARD_URL = "https://voncarr1735-spec.github.io/parksbaseballbot/"
 TEAMS_CATALOG_PATH = Path("docs/teams.json")
 FAVORITES_PATH = Path("docs/favorites.json")
+FA2027_PATH = Path("docs/fa2027.json")
 DEFAULT_DATA_OUTPUT = Path("docs/data.json")
 
 LEAGUE_OFFICIAL_YOUTUBE: dict[str, dict[str, str]] = {
@@ -821,6 +822,79 @@ def extract_json_object(raw_text: str) -> dict[str, Any]:
     return json.loads(cleaned)
 
 
+def load_fa2027_data(path: Path = FA2027_PATH) -> dict[str, Any] | None:
+    """Load the seasonal 2027 KBO FA tracker table if present."""
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] Failed to load {path}: {exc}", file=sys.stderr)
+        return None
+
+
+def apply_fa2027_updates(
+    fa_data: dict[str, Any] | None,
+    updates: list[dict[str, Any]],
+    kbo_teams: list[dict[str, Any]],
+    now_kst: datetime,
+    path: Path = FA2027_PATH,
+) -> dict[str, Any] | None:
+    """Apply confirmed FA contract updates detected by Gemini to docs/fa2027.json."""
+    if not fa_data or not updates:
+        return fa_data
+
+    team_name_to_id: dict[str, str] = {}
+    for team in kbo_teams:
+        team_name_to_id[team["short"]] = team["id"]
+        team_name_to_id[team["name"]] = team["id"]
+
+    players_by_name = {
+        p["name"]: p for p in fa_data.get("players", []) if isinstance(p, dict) and p.get("name")
+    }
+    changed = False
+
+    for upd in updates:
+        name = str(upd.get("name") or "").strip()
+        status = str(upd.get("status") or "").strip()
+        new_team = str(upd.get("new_team") or "").strip()
+        if not name or name not in players_by_name or status not in ("잔류", "이적") or not new_team:
+            continue
+        player = players_by_name[name]
+        if player.get("status") != "미계약":
+            continue
+
+        try:
+            amount_eok = float(upd.get("amount_eok") or 0)
+        except (TypeError, ValueError):
+            amount_eok = 0.0
+        years = str(upd.get("years") or "").strip()
+        amount_text = str(upd.get("amount_text") or "").strip() or (
+            f"{amount_eok:g}억" if amount_eok > 0 else "비공개"
+        )
+        detail = str(upd.get("detail") or "").strip()
+
+        player["status"] = status
+        player["new_team"] = new_team
+        player["new_team_id"] = team_name_to_id.get(new_team, player.get("origin_team_id", ""))
+        player["years"] = years
+        player["amount_eok"] = amount_eok
+        player["amount_text"] = amount_text
+        if detail:
+            player["detail"] = detail
+        player["signed_date"] = now_kst.strftime("%Y-%m-%d")
+        changed = True
+        print(f"[OK] Auto-updated 2027 FA tracker: {name} -> {new_team} ({status}, {years} {amount_text})")
+
+    if changed:
+        weekday = WEEKDAYS_KO[now_kst.weekday()]
+        fa_data["updated_kst"] = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(fa_data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    return fa_data
+
+
 def curate_with_gemini(
     candidates_by_league: dict[str, list[dict[str, Any]]],
     catalog: dict[str, list[dict[str, Any]]],
@@ -828,8 +902,9 @@ def curate_with_gemini(
     api_key: str,
     model: str = "gemini-4-hydrogen",
     max_per_league: int = 8,
-) -> tuple[list[str], dict[str, list[dict[str, Any]]]]:
-    """Use Gemini (google-genai) to deduplicate, polish Korean headlines, and write a 3-line briefing."""
+    unsigned_fa_names: list[str] | None = None,
+) -> tuple[list[str], dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
+    """Use Gemini (google-genai) to deduplicate, polish Korean headlines, write a 3-line briefing, and spot confirmed FA deals."""
     from google import genai
 
     client = genai.Client(api_key=api_key)
@@ -845,6 +920,11 @@ def curate_with_gemini(
             )
         prompt_lines.append("")
 
+    if unsigned_fa_names:
+        prompt_lines.append("=== 현재 미계약 2027 KBO FA 선수 ===")
+        prompt_lines.append(", ".join(unsigned_fa_names))
+        prompt_lines.append("")
+
     system_instruction = (
         "당신은 한국 야구 전문 스포츠 데스크 에디터입니다. "
         "주어진 KBO, MLB, NPB 후보 기사 목록을 검수해 반드시 순수 JSON만 출력하세요.\n"
@@ -855,15 +935,7 @@ def curate_with_gemini(
         "4. [응원구단] 표시 기사는 중복이 아닌 한 최우선 선별.\n"
         "5. 각 리그당 최대 " + str(max_per_league) + "건까지 선별하되, 중요 기사가 적으면 억지로 채우지 말 것.\n"
         "6. briefing에는 오늘 KBO·MLB·NPB 전체를 아우르는 핵심 이슈 3줄 요약을 작성.\n"
-        "출력 JSON 스키마:\n"
-        "{\n"
-        '  "briefing": ["핵심 요약 1", "핵심 요약 2", "핵심 요약 3"],\n'
-        '  "leagues": {\n'
-        '    "KBO": [{"index": 1, "title": "다듬은 제목", "category": "이적"}],\n'
-        '    "MLB": [{"index": 2, "title": "자연스럽게 번역한 제목", "category": "이적"}],\n'
-        '    "NPB": [{"index": 1, "title": "자연스럽게 번역한 제목", "category": "오피셜"}]\n'
-        "  }\n"
-        "}\n"
+        "7. fa_updates: 위 '미계약 2027 KBO FA 선수' 중 오늘 KBO 기사에서 **공식 계약 완료 발표**(구단 확정)가 명시된 선수만 추가할 것. 협상중·루머·전망 기사는 절대 넣지 말고, 없으면 빈 배열 []을 반환.\n"
         "category는 반드시 이적, 캠프, 로스터, 오피셜, 경기, 주요 중 하나만 사용."
     )
 
@@ -890,8 +962,24 @@ def curate_with_gemini(
                 },
                 "required": ["KBO", "MLB", "NPB"],
             },
+            "fa_updates": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string"},
+                        "status": {"type": "string"},
+                        "new_team": {"type": "string"},
+                        "years": {"type": "string"},
+                        "amount_eok": {"type": "number"},
+                        "amount_text": {"type": "string"},
+                        "detail": {"type": "string"},
+                    },
+                    "required": ["name", "status", "new_team", "years", "amount_eok", "amount_text"],
+                },
+            },
         },
-        "required": ["briefing", "leagues"],
+        "required": ["briefing", "leagues", "fa_updates"],
     }
 
     prompt_text = "\n".join(prompt_lines)
@@ -939,6 +1027,9 @@ def curate_with_gemini(
         for line in parsed.get("briefing", [])
         if str(line).strip()
     ][:3]
+    fa_updates = [
+        item for item in parsed.get("fa_updates", []) if isinstance(item, dict)
+    ]
 
     curated_leagues: dict[str, list[dict[str, Any]]] = {}
     ai_leagues = parsed.get("leagues", {})
@@ -985,7 +1076,7 @@ def curate_with_gemini(
     if not any(curated_leagues.values()):
         raise RuntimeError("Gemini returned no usable article selections.")
 
-    return briefing, curated_leagues
+    return briefing, curated_leagues, fa_updates
 
 
 def resolve_youtube_channel_id(handle: str) -> str | None:
@@ -1363,6 +1454,7 @@ def export_web_dashboard_data(
     now_kst: datetime,
     output_path: Path = DEFAULT_DATA_OUTPUT,
     ai_status: str = "off",
+    fa2027: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Export collected news, AI briefing, official YouTube videos, and scores for GitHub Pages.
 
@@ -1429,6 +1521,7 @@ def export_web_dashboard_data(
             "KBO": [],
             "NPB": [],
         },
+        "fa2027": fa2027,
         "portals": PORTAL_LINKS,
     }
 
@@ -1664,7 +1757,17 @@ def main() -> int:
     # while YouTube & MLB scores finish in the background!
     t_fetch = time.monotonic()
     publish = args.publish and not args.dry_run
-    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH]
+    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH, FA2027_PATH]
+    fa2027_data = load_fa2027_data()
+    unsigned_fa_names = (
+        [
+            p["name"]
+            for p in fa2027_data.get("players", [])
+            if isinstance(p, dict) and p.get("status") == "미계약" and p.get("name")
+        ]
+        if fa2027_data and fa2027_data.get("active")
+        else []
+    )
 
     ai_call: BackgroundCall | None = None
     with ThreadPoolExecutor(max_workers=4) as stage_pool:
@@ -1689,6 +1792,7 @@ def main() -> int:
                 api_key=gemini_api_key,
                 model=gemini_model,
                 max_per_league=args.max_per_league,
+                unsigned_fa_names=unsigned_fa_names,
             )
 
         quick_fut = stage_pool.submit(
@@ -1714,7 +1818,10 @@ def main() -> int:
     if ai_call and ai_call._done.is_set():
         t_ai = time.monotonic()
         try:
-            ai_briefing, news_by_league = ai_call.result(timeout=1.0)
+            ai_briefing, news_by_league, fa_updates = ai_call.result(timeout=1.0)
+            fa2027_data = apply_fa2027_updates(
+                fa2027_data, fa_updates, catalog.get("KBO", []), now_kst
+            )
             ai_status = "done"
             print("[OK] Gemini finished before quick publish; publishing single final commit.")
         except Exception as exc:  # noqa: BLE001
@@ -1730,6 +1837,7 @@ def main() -> int:
             favorite_ids=favorite_ids,
             now_kst=now_kst,
             ai_status=ai_status,
+            fa2027=fa2027_data,
         )
         if publish:
             git_publish(publish_paths, "chore: update baseball dashboard data")
@@ -1743,6 +1851,7 @@ def main() -> int:
             favorite_ids=favorite_ids,
             now_kst=now_kst,
             ai_status=ai_status,
+            fa2027=fa2027_data,
         )
         if publish:
             git_publish(
@@ -1756,7 +1865,10 @@ def main() -> int:
         t_ai = time.monotonic()
         if ai_call:
             try:
-                ai_briefing, news_by_league = ai_call.result(timeout=GEMINI_TOTAL_WAIT_SEC)
+                ai_briefing, news_by_league, fa_updates = ai_call.result(timeout=GEMINI_TOTAL_WAIT_SEC)
+                fa2027_data = apply_fa2027_updates(
+                    fa2027_data, fa_updates, catalog.get("KBO", []), now_kst
+                )
                 ai_status = "done"
                 print("[OK] Gemini AI curation & deduplication completed.")
             except Exception as exc:  # noqa: BLE001
@@ -1774,6 +1886,7 @@ def main() -> int:
                 favorite_ids=favorite_ids,
                 now_kst=now_kst,
                 ai_status=ai_status,
+                fa2027=fa2027_data,
             )
             if publish:
                 git_publish(publish_paths, "chore: update baseball dashboard data")

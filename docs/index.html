@@ -243,13 +243,17 @@
     /* Segmented League Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       padding: 5px;
       border-radius: 14px;
       margin-bottom: 14px;
+    }
+
+    .tabs.three-col {
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .tab-btn {
@@ -258,14 +262,15 @@
       background: transparent;
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.9rem;
-      padding: 10px 6px;
+      font-size: 0.82rem;
+      padding: 9px 4px;
       border-radius: 10px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
+      white-space: nowrap;
       transition: background 0.16s ease, color 0.16s ease;
     }
 
@@ -275,11 +280,165 @@
       box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
     }
 
+    .tab-btn.fa-tab.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+
     .tab-count {
-      font-size: 0.72rem;
-      padding: 1px 6px;
+      font-size: 0.68rem;
+      padding: 1px 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Seasonal 2027 FA Tracker */
+    .hidden { display: none !important; }
+
+    .fa-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .fa-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .fa-kpi-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .fa-kpi-val {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fa-kpi-val.accent { color: #fbbf24; }
+    .fa-kpi-val.ok { color: var(--ok); }
+
+    .fa-table {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .fa-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fa-row.is-fav {
+      border-color: rgba(251, 191, 36, 0.45);
+      box-shadow: inset 3px 0 0 var(--gold);
+    }
+
+    .fa-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fa-player-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .fa-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .fa-pos {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .grade-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .grade-A { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+    .grade-B { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .grade-C { background: rgba(52, 211, 153, 0.18); color: #34d399; }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-이적 { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .status-잔류 { background: rgba(52, 211, 153, 0.18); color: #34d399; }
+    .status-미계약 { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+
+    .fa-row-mid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .fa-team-move {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .fa-team-move strong {
+      color: var(--text);
+    }
+
+    .fa-contract {
+      font-weight: 800;
+      color: #fbbf24;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .fa-contract.unsigned {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .fa-detail {
+      font-size: 0.73rem;
+      color: #64748b;
+    }
+
+    .fa-footnote {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 20px;
     }
 
     /* Scoreboard / Camp Strip */
@@ -815,7 +974,7 @@
 
     <section class="briefing-card" id="briefing-card" aria-label="오늘 야구계 3줄 핵심 브리핑"></section>
 
-    <nav class="tabs" role="tablist" aria-label="리그 선택">
+    <nav class="tabs" id="main-tabs" role="tablist" aria-label="리그 선택">
       <button class="tab-btn active" data-league="KBO" type="button">
         🇰🇷 KBO <span class="tab-count" id="count-KBO">0</span>
       </button>
@@ -824,6 +983,9 @@
       </button>
       <button class="tab-btn" data-league="NPB" type="button">
         🇯🇵 NPB <span class="tab-count" id="count-NPB">0</span>
+      </button>
+      <button class="tab-btn fa-tab" id="fa-tab-btn" data-league="FA2027" type="button">
+        🔥 27 FA <span class="tab-count" id="count-FA2027">22</span>
       </button>
     </nav>
 
@@ -838,14 +1000,24 @@
       />
       <button type="button" id="search-clear" class="search-clear" aria-label="검색어 지우기">×</button>
     </div>
-    <section class="filters" id="filter-bar" aria-label="카테고리 필터"></section>
-    <section class="news-list" id="news-list" aria-live="polite"></section>
 
-    <div class="section-label">
-      <span id="yt-section-title">🎥 KBO 구단 공식 유튜브</span>
-      <span id="yt-subtitle" style="font-weight:500;font-size:0.72rem;">공식 RSS</span>
+    <div id="league-view">
+      <section class="filters" id="filter-bar" aria-label="카테고리 필터"></section>
+      <section class="news-list" id="news-list" aria-live="polite"></section>
+
+      <div class="section-label">
+        <span id="yt-section-title">🎥 KBO 구단 공식 유튜브</span>
+        <span id="yt-subtitle" style="font-weight:500;font-size:0.72rem;">공식 RSS</span>
+      </div>
+      <section class="yt-strip" id="yt-strip" aria-label="공식 유튜브 영상"></section>
     </div>
-    <section class="yt-strip" id="yt-strip" aria-label="공식 유튜브 영상"></section>
+
+    <div id="fa-view" class="hidden" aria-live="polite">
+      <section class="fa-kpis" id="fa-kpis"></section>
+      <section class="filters" id="fa-filter-bar" aria-label="FA 필터"></section>
+      <section class="fa-table" id="fa-table"></section>
+      <section class="fa-footnote" id="fa-footnote"></section>
+    </div>
 
     <p class="section-label">바로가기</p>
     <section class="portal-grid">
@@ -855,6 +1027,9 @@
       <a class="portal-btn" href="https://www.koreabaseball.com/" target="_blank" rel="noopener">🇰🇷 KBO공식</a>
       <a class="portal-btn" href="https://www.mlb.com/news" target="_blank" rel="noopener">🇺🇸 MLB공식</a>
       <a class="portal-btn" href="https://npb.jp/" target="_blank" rel="noopener">🇯🇵 NPB공식</a>
+      <a class="portal-btn" href="https://www.mlbtraderumors.com/" target="_blank" rel="noopener">🔥 MLBTR</a>
+      <a class="portal-btn" href="https://baseballsavant.mlb.com/" target="_blank" rel="noopener">📊 Savant</a>
+      <a class="portal-btn" href="https://baseball.yahoo.co.jp/npb/" target="_blank" rel="noopener">🇯🇵 스포츠나비</a>
     </section>
 
     <p class="footer-note">매일 아침 7시 전 자동 업데이트 · 공식 RSS &amp; MLB Stats API</p>
@@ -937,6 +1112,7 @@
 
     let state = {
       data: null,
+      faData: null,
       teamsCatalog: { KBO: [], MLB: [], NPB: [] },
       teamById: {},
       favorites: [],
@@ -944,6 +1120,7 @@
       modalLeague: "KBO",
       league: "KBO",
       category: "전체",
+      faFilter: "전체",
       query: "",
       onlyFavorites: false,
       tokenCanReadContents: true,
@@ -1298,31 +1475,189 @@
         .join("");
     }
 
-    function renderAll() {
-      renderFavBar();
-      if (!state.data) return;
-      renderBriefing();
-      const total =
-        (state.data.counts?.KBO || 0) +
-        (state.data.counts?.MLB || 0) +
-        (state.data.counts?.NPB || 0);
-      const compactTime = (state.data.updated_kst || "")
-        .replace(/^\d{4}\./, "")
-        .replace(/\s*\((.)\)\s*/, "($1) ")
-        .replace(/\s*KST$/, "");
-      const aiPending = state.data.ai_status === "pending" ? " · 🧠AI정리중" : "";
-      document.getElementById("updated-meta").textContent =
-        `${compactTime} · ${total}건${aiPending}`;
+    function getActiveFaData() {
+      return state.data?.fa2027 || state.faData || null;
+    }
 
-      ["KBO", "MLB", "NPB"].forEach((lg) => {
-        document.getElementById(`count-${lg}`).textContent =
-          state.data.counts?.[lg] ?? 0;
+    function renderFaView() {
+      const fa = getActiveFaData();
+      const kpisEl = document.getElementById("fa-kpis");
+      const filterBar = document.getElementById("fa-filter-bar");
+      const tableEl = document.getElementById("fa-table");
+      const footEl = document.getElementById("fa-footnote");
+
+      if (!fa || !Array.isArray(fa.players)) {
+        kpisEl.innerHTML = "";
+        filterBar.innerHTML = "";
+        tableEl.innerHTML = `<div class="empty-state">2027 FA 데이터를 불러오는 중입니다...</div>`;
+        footEl.innerHTML = "";
+        return;
+      }
+
+      const players = fa.players;
+      const signed = players.filter((p) => p.status === "잔류" || p.status === "이적");
+      const unsigned = players.filter((p) => p.status === "미계약");
+      const totalEok = signed.reduce((acc, p) => acc + (Number(p.amount_eok) || 0), 0);
+
+      kpisEl.innerHTML = `
+        <div class="fa-kpi"><div class="fa-kpi-label">FA 승인</div><div class="fa-kpi-val">${players.length}명</div></div>
+        <div class="fa-kpi"><div class="fa-kpi-label">계약 완료</div><div class="fa-kpi-val ok">${signed.length}명</div></div>
+        <div class="fa-kpi"><div class="fa-kpi-label">미계약</div><div class="fa-kpi-val">${unsigned.length}명</div></div>
+        <div class="fa-kpi"><div class="fa-kpi-label">누적 총액</div><div class="fa-kpi-val accent">${totalEok}억</div></div>
+      `;
+
+      const faFilters = ["전체", "계약완료", "이적", "잔류", "미계약", "A등급", "B등급", "C등급"];
+      filterBar.innerHTML = faFilters
+        .map(
+          (f) => `
+          <button
+            class="filter-chip ${state.faFilter === f ? "active" : ""}"
+            data-fa-filter="${f}"
+            type="button"
+          >${f}</button>
+        `
+        )
+        .join("");
+
+      filterBar.querySelectorAll("[data-fa-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.faFilter = btn.dataset.faFilter;
+          renderFaView();
+        });
       });
 
-      renderScores();
-      renderFilters();
-      renderNews();
-      renderYouTube();
+      const gradeOrder = { A: 1, B: 2, C: 3 };
+      const statusOrder = { 이적: 1, 잔류: 2, 미계약: 3 };
+      let filtered = [...players];
+
+      if (state.faFilter === "계약완료") {
+        filtered = filtered.filter((p) => p.status === "잔류" || p.status === "이적");
+      } else if (["이적", "잔류", "미계약"].includes(state.faFilter)) {
+        filtered = filtered.filter((p) => p.status === state.faFilter);
+      } else if (["A등급", "B등급", "C등급"].includes(state.faFilter)) {
+        const g = state.faFilter[0];
+        filtered = filtered.filter((p) => p.grade === g);
+      }
+
+      const q = state.query.trim().toLowerCase();
+      if (q) {
+        filtered = filtered.filter((p) =>
+          `${p.name} ${p.pos} ${p.origin_team} ${p.new_team} ${p.grade}등급 ${p.status} ${p.detail}`
+            .toLowerCase()
+            .includes(q)
+        );
+      }
+
+      filtered.sort((a, b) => {
+        const sDiff = (statusOrder[a.status] || 9) - (statusOrder[b.status] || 9);
+        if (sDiff !== 0) return sDiff;
+        if (a.status !== "미계약") {
+          return (Number(b.amount_eok) || 0) - (Number(a.amount_eok) || 0);
+        }
+        return (gradeOrder[a.grade] || 9) - (gradeOrder[b.grade] || 9);
+      });
+
+      if (filtered.length === 0) {
+        tableEl.innerHTML = `<div class="empty-state">조건에 해당하는 2027 FA 선수가 없습니다.</div>`;
+      } else {
+        tableEl.innerHTML = filtered
+          .map((p) => {
+            const isFav =
+              state.favorites.includes(p.origin_team_id) ||
+              (p.new_team_id && state.favorites.includes(p.new_team_id));
+            const star = isFav ? "⭐ " : "";
+            const moveHtml =
+              p.status === "이적"
+                ? `${escapeHtml(p.origin_team)} → <strong>${escapeHtml(p.new_team)}</strong>`
+                : p.status === "잔류"
+                  ? `<strong>${escapeHtml(p.origin_team)}</strong> 잔류`
+                  : `원소속 <strong>${escapeHtml(p.origin_team)}</strong>`;
+            const contractHtml =
+              p.status === "미계약"
+                ? `<span class="fa-contract unsigned">협상 중</span>`
+                : `<span class="fa-contract">${escapeHtml(p.years)} ${escapeHtml(p.amount_text)}</span>`;
+            const detailHtml = p.detail
+              ? `<div class="fa-detail">${escapeHtml(p.detail)}</div>`
+              : "";
+
+            return `
+              <article class="fa-row ${isFav ? "is-fav" : ""}">
+                <div class="fa-row-top">
+                  <div class="fa-player-info">
+                    <span class="grade-badge grade-${escapeHtml(p.grade)}">${escapeHtml(p.grade)}등급</span>
+                    <span class="fa-name">${star}${escapeHtml(p.name)}</span>
+                    <span class="fa-pos">${escapeHtml(p.pos)}</span>
+                  </div>
+                  <span class="status-pill status-${escapeHtml(p.status)}">${escapeHtml(p.status)}</span>
+                </div>
+                <div class="fa-row-mid">
+                  <span class="fa-team-move">${moveHtml}</span>
+                  ${contractHtml}
+                </div>
+                ${detailHtml}
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      footEl.innerHTML = `
+        <strong>📌 2027 KBO FA 총괄표 (${escapeHtml(fa.updated_kst || "")})</strong> · 공식 계약 발표 시 자동 업데이트<br />
+        • <strong>A등급</strong>: 보호 20인 외 1명 + 전년연봉 200% (또는 300%)<br />
+        • <strong>B등급</strong>: 보호 25인 외 1명 + 전년연봉 100% (또는 200%)<br />
+        • <strong>C등급</strong>: 보상선수 없음 (전년연봉 150%)<br />
+        ${fa.non_applicants_note ? `• ${escapeHtml(fa.non_applicants_note)}` : ""}
+      `;
+    }
+
+    function renderAll() {
+      renderFavBar();
+      const fa = getActiveFaData();
+      const faActive = fa ? fa.active !== false : true;
+      const mainTabs = document.getElementById("main-tabs");
+      const faTabBtn = document.getElementById("fa-tab-btn");
+      faTabBtn.classList.toggle("hidden", !faActive);
+      mainTabs.classList.toggle("three-col", !faActive);
+      if (!faActive && state.league === "FA2027") {
+        state.league = "KBO";
+      }
+      if (fa && Array.isArray(fa.players)) {
+        document.getElementById("count-FA2027").textContent = fa.players.length;
+      }
+
+      if (state.data) {
+        renderBriefing();
+        const total =
+          (state.data.counts?.KBO || 0) +
+          (state.data.counts?.MLB || 0) +
+          (state.data.counts?.NPB || 0);
+        const compactTime = (state.data.updated_kst || "")
+          .replace(/^\d{4}\./, "")
+          .replace(/\s*\((.)\)\s*/, "($1) ")
+          .replace(/\s*KST$/, "");
+        const aiPending = state.data.ai_status === "pending" ? " · 🧠AI정리중" : "";
+        document.getElementById("updated-meta").textContent =
+          `${compactTime} · ${total}건${aiPending}`;
+
+        ["KBO", "MLB", "NPB"].forEach((lg) => {
+          document.getElementById(`count-${lg}`).textContent =
+            state.data.counts?.[lg] ?? 0;
+        });
+      }
+
+      const isFaTab = state.league === "FA2027";
+      document.getElementById("score-strip").classList.toggle("hidden", isFaTab);
+      document.getElementById("league-view").classList.toggle("hidden", isFaTab);
+      document.getElementById("fa-view").classList.toggle("hidden", !isFaTab);
+
+      if (isFaTab) {
+        renderFaView();
+      } else if (state.data) {
+        renderScores();
+        renderFilters();
+        renderNews();
+        renderYouTube();
+      }
     }
 
     function renderTeamGrid() {
@@ -1352,7 +1687,7 @@
 
     function openFavModal() {
       state.draftFavorites = new Set(state.favorites);
-      state.modalLeague = state.league;
+      state.modalLeague = ["KBO", "MLB", "NPB"].includes(state.league) ? state.league : "KBO";
       document.querySelectorAll(".team-tab").forEach((b) => {
         b.classList.toggle("active", b.dataset.league === state.modalLeague);
       });
@@ -1825,21 +2160,34 @@
       showToast("저장된 토큰을 삭제했습니다.", "info");
     });
 
-    // Search bar listeners (instant client-side filter)
+    async function loadFaFallback() {
+      const data = await fetchJson(`./fa2027.json?t=${Date.now()}`);
+      if (data) {
+        state.faData = data;
+      }
+    }
+
+    // Search bar listeners (instant client-side filter for both news/YouTube & 2027 FA tab)
     const searchInput = document.getElementById("search-input");
     const searchClear = document.getElementById("search-clear");
+    function applySearchRender() {
+      if (state.league === "FA2027") {
+        renderFaView();
+      } else {
+        renderNews();
+        renderYouTube();
+      }
+    }
     searchInput.addEventListener("input", () => {
       state.query = searchInput.value;
       searchClear.classList.toggle("show", state.query.length > 0);
-      renderNews();
-      renderYouTube();
+      applySearchRender();
     });
     searchClear.addEventListener("click", () => {
       searchInput.value = "";
       state.query = "";
       searchClear.classList.remove("show");
-      renderNews();
-      renderYouTube();
+      applySearchRender();
       searchInput.focus();
     });
 
@@ -1851,7 +2199,7 @@
       if (changed) {
         showToast("🔄 최신 데이터로 갱신되었습니다.", "ok");
         setTimeout(hideToast, 3000);
-      } else if (state.data) {
+      } else if (state.data && state.league !== "FA2027") {
         renderNews();
         renderYouTube();
       }
@@ -1860,7 +2208,7 @@
 
     (async () => {
       updateTokenBadge();
-      await loadTeamsCatalog();
+      await Promise.all([loadTeamsCatalog(), loadFaFallback()]);
       hydrateCachedData();
       await loadData();
       followPendingAi();
