@@ -2,8 +2,9 @@ name: Daily Baseball News (KBO/MLB/NPB)
 
 on:
   schedule:
-    # 매일 한국시간(KST, UTC+9) 오전 7:00 = UTC 22:00
-    - cron: "0 22 * * *"
+    # 매일 한국시간(KST, UTC+9) 오전 6:53 = UTC 21:53
+    # 정시(:00)는 GitHub 스케줄러가 가장 붐비는 시각이라 수 시간 지연·누락이 잦아 정시를 피해 설정합니다.
+    - cron: "53 21 * * *"
   workflow_dispatch:
     inputs:
       favorite_teams:
@@ -15,37 +16,51 @@ on:
 permissions:
   contents: write
 
+# 수집이 겹치면 push 충돌이 나므로 한 번에 하나씩 실행합니다(새 요청은 앞 실행이 끝날 때까지 대기).
+concurrency:
+  group: baseball-collect
+  cancel-in-progress: false
+
 jobs:
   send-baseball-news:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python (with pip cache)
+      - name: Set up Python
+        id: py
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      # 설치가 끝난 가상환경을 통째로 캐시해 매 실행마다의 pip 설치(약 5초)를 건너뜁니다.
+      - name: Restore cached virtualenv
+        id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
 
-      - name: Collect news & official YouTube (parallel) and build docs/data.json
+      - name: Install dependencies (cache miss only)
+        if: steps.venv-cache.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
+
+      # 수집 직후 AI 없는 1차본을 바로 push(대시보드 즉시 반영) → Gemini 정리본을 이어서 push.
+      - name: Collect news & YouTube, publish quick data, then AI-curated data
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DISPATCH_FAVORITE_TEAMS: ${{ github.event.inputs.favorite_teams }}
-        run: python main.py --collect-only
-
-      - name: Publish dashboard data immediately before Telegram notification
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data.json docs/favorites.json
-          git diff --cached --quiet || (git commit -m "chore: update baseball dashboard data" && git push)
+          .venv/bin/python main.py --collect-only --publish
 
       - name: Send Telegram briefing cards
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python main.py --notify-only
+        run: .venv/bin/python main.py --notify-only

@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import calendar
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import copy
 import html
 import json
 import os
 import re
+import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -31,6 +34,10 @@ TELEGRAM_TIMEOUT = 15
 MAX_ARTICLE_AGE_HOURS = 36
 MAX_WORKERS = 16
 USER_AGENT = "BaseballNewsBot/7.0 (+https://github.com)"
+# Gemini: low thinking keeps curation fast (and cheaper); hard caps keep a slow call from blocking the run.
+GEMINI_THINKING_LEVEL_DEFAULT = "low"
+GEMINI_FAST_TIMEOUT_SEC = 40.0
+GEMINI_TOTAL_WAIT_SEC = 80.0
 
 DEFAULT_DASHBOARD_URL = "https://voncarr1735-spec.github.io/parksbaseballbot/"
 TEAMS_CATALOG_PATH = Path("docs/teams.json")
@@ -683,18 +690,40 @@ def finalize_without_ai(
     """Batch-translate foreign headlines and apply fuzzy story deduplication (non-AI mode)."""
     finalized: dict[str, list[dict[str, Any]]] = {}
 
+    # Batch-translate every (league, language) group concurrently: one HTTP call per group.
+    translate_jobs: list[tuple[str, list[int], str]] = []
     for league in ("KBO", "MLB", "NPB"):
-        league_teams = catalog.get(league, [])
         pool = candidates_by_league[league]
-
-        # Batch-translate by language
         for lang in ("en", "ja"):
             idxs = [i for i, item in enumerate(pool) if item["lang"] == lang]
             if idxs:
-                translated = translate_batch_to_korean([pool[i]["title"] for i in idxs], lang)
+                translate_jobs.append((league, idxs, lang))
+
+    if translate_jobs:
+        with ThreadPoolExecutor(max_workers=len(translate_jobs)) as tr_pool:
+            future_map = {
+                tr_pool.submit(
+                    translate_batch_to_korean,
+                    [candidates_by_league[league][i]["title"] for i in idxs],
+                    lang,
+                ): (league, idxs)
+                for league, idxs, lang in translate_jobs
+            }
+            for fut in as_completed(future_map):
+                league, idxs = future_map[fut]
+                try:
+                    translated = fut.result()
+                except Exception as exc:  # noqa: BLE001
+                    print(f"[WARN] Batch translation failed ({league}): {exc}", file=sys.stderr)
+                    continue
+                pool = candidates_by_league[league]
                 for i, (tr_text, was_tr) in zip(idxs, translated):
                     pool[i]["display_title"] = tr_text
                     pool[i]["translated"] = was_tr
+
+    for league in ("KBO", "MLB", "NPB"):
+        league_teams = catalog.get(league, [])
+        pool = candidates_by_league[league]
 
         selected: list[dict[str, Any]] = []
         selected_token_sets: list[set[str]] = []
@@ -784,12 +813,37 @@ def curate_with_gemini(
         "category는 반드시 이적, 캠프, 로스터, 오피셜, 경기, 주요 중 하나만 사용."
     )
 
-    interaction = client.interactions.create(
-        model=model,
-        system_instruction=system_instruction,
-        input="\n".join(prompt_lines),
-        store=False,
-    )
+    prompt_text = "\n".join(prompt_lines)
+    thinking_level = os.getenv("GEMINI_THINKING_LEVEL", GEMINI_THINKING_LEVEL_DEFAULT).strip().lower()
+    t_call = time.monotonic()
+    try:
+        # Fast path: low thinking + hard timeout (thinking time dominated the old ~30s latency).
+        fast_kwargs: dict[str, Any] = {"timeout": GEMINI_FAST_TIMEOUT_SEC}
+        if thinking_level and thinking_level != "default":
+            fast_kwargs["generation_config"] = {"thinking_level": thinking_level}
+        interaction = client.interactions.create(
+            model=model,
+            system_instruction=system_instruction,
+            input=prompt_text,
+            store=False,
+            **fast_kwargs,
+        )
+    except Exception as exc:  # noqa: BLE001
+        if "timeout" in type(exc).__name__.lower() or "timed out" in str(exc).lower():
+            raise
+        # The model/SDK rejected the fast settings: retry once with the original default call.
+        print(
+            f"[WARN] Fast Gemini call failed after {time.monotonic() - t_call:.1f}s "
+            f"({type(exc).__name__}: {str(exc)[:200]}); retrying with default settings.",
+            file=sys.stderr,
+        )
+        interaction = client.interactions.create(
+            model=model,
+            system_instruction=system_instruction,
+            input=prompt_text,
+            store=False,
+        )
+    print(f"[TIMING] gemini_call={time.monotonic() - t_call:.1f}s (thinking={thinking_level or 'default'})")
     raw_text = (interaction.output_text or "").strip()
     if not raw_text:
         raise RuntimeError("Gemini returned an empty response.")
@@ -842,6 +896,9 @@ def curate_with_gemini(
                 break
 
         curated_leagues[league] = chosen
+
+    if not any(curated_leagues.values()):
+        raise RuntimeError("Gemini returned no usable article selections.")
 
     return briefing, curated_leagues
 
@@ -1208,7 +1265,7 @@ def build_dashboard_sections_from_payload(
         if yt_card:
             sections.append(yt_card)
 
-    sections.append("<i>※ 각 카드를 탭하면 전체 목록이 펼쳐집니다 (매일 07:00 KST)</i>")
+    sections.append("<i>※ 각 카드를 탭하면 전체 목록이 펼쳐집니다 (매일 아침 7시 전 자동 발송)</i>")
     return sections
 
 
@@ -1220,8 +1277,12 @@ def export_web_dashboard_data(
     favorite_ids: list[str],
     now_kst: datetime,
     output_path: Path = DEFAULT_DATA_OUTPUT,
+    ai_status: str = "off",
 ) -> dict[str, Any]:
-    """Export collected news, AI briefing, official YouTube videos, and scores for GitHub Pages."""
+    """Export collected news, AI briefing, official YouTube videos, and scores for GitHub Pages.
+
+    ai_status: "pending" (quick publish, AI still curating), "done", "failed", or "off" (no API key).
+    """
     weekday = WEEKDAYS_KO[now_kst.weekday()]
     updated_label = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
 
@@ -1239,7 +1300,7 @@ def export_web_dashboard_data(
                 "translated": item["translated"],
                 "age_label": item["age_label"],
                 "published_iso": (
-                    item["published_dt"].astimezone(KST).isoformat()
+                    item["published_dt"].astimezone(KST).isoformat(timespec="seconds")
                     if item["published_dt"]
                     else ""
                 ),
@@ -1258,13 +1319,20 @@ def export_web_dashboard_data(
                 "thumbnail": v["thumbnail"],
                 "translated": v["translated"],
                 "age_label": v["age_label"],
+                "published_iso": (
+                    datetime.fromtimestamp(v["published_ts"], tz=KST).isoformat(timespec="seconds")
+                    if v.get("published_ts")
+                    else ""
+                ),
             }
             for v in videos_by_league.get(league, [])
         ]
 
     payload = {
         "updated_kst": updated_label,
-        "updated_iso": now_kst.isoformat(),
+        "updated_iso": now_kst.isoformat(timespec="seconds"),
+        "updated_ts": int(now_kst.timestamp()),
+        "ai_status": ai_status,
         "ai_enabled": bool(ai_briefing),
         "ai_briefing": ai_briefing,
         "favorite_teams": favorite_ids,
@@ -1357,6 +1425,69 @@ def send_telegram_messages(
             )
 
 
+class BackgroundCall:
+    """Run a function on a daemon thread so a hung network call can never block process exit."""
+
+    def __init__(self, fn: Any, *args: Any, **kwargs: Any) -> None:
+        self._result: Any = None
+        self._error: BaseException | None = None
+        self._done = threading.Event()
+
+        def runner() -> None:
+            try:
+                self._result = fn(*args, **kwargs)
+            except BaseException as exc:  # noqa: BLE001
+                self._error = exc
+            finally:
+                self._done.set()
+
+        threading.Thread(target=runner, daemon=True).start()
+
+    def result(self, timeout: float) -> Any:
+        if not self._done.wait(timeout):
+            raise TimeoutError(f"background call did not finish within {timeout:.0f}s")
+        if self._error is not None:
+            raise self._error
+        return self._result
+
+
+def git_publish(paths: list[Path], message: str, max_attempts: int = 4) -> None:
+    """Commit the dashboard data files and push to the checked-out branch (GitHub Actions).
+
+    If the remote moved meanwhile, rebase onto it (keeping our freshly generated data) and retry.
+    """
+
+    def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", *args], check=check, capture_output=True, text=True)
+
+    existing = [str(p) for p in paths if p.exists()]
+    if not existing:
+        return
+    git("add", *existing)
+    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+        print("[OK] No dashboard data changes to publish.")
+        return
+    git("commit", "-m", message)
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+
+    for attempt in range(1, max_attempts + 1):
+        push = git("push", "origin", f"HEAD:{branch}", check=False)
+        if push.returncode == 0:
+            return
+        print(
+            f"[WARN] git push rejected (attempt {attempt}/{max_attempts}): {push.stderr.strip()[:300]}",
+            file=sys.stderr,
+        )
+        # In a rebase, "theirs" is our replayed commit, so our new data.json wins any conflict.
+        pull = git("pull", "--rebase", "--autostash", "-X", "theirs", "origin", branch, check=False)
+        if pull.returncode != 0:
+            git("rebase", "--abort", check=False)
+            print(f"[WARN] git pull --rebase failed: {pull.stderr.strip()[:300]}", file=sys.stderr)
+        time.sleep(min(2 * attempt, 5))
+
+    raise RuntimeError(f"git push failed after {max_attempts} attempts")
+
+
 def main() -> int:
     t0 = time.monotonic()
     parser = argparse.ArgumentParser(
@@ -1376,6 +1507,14 @@ def main() -> int:
         "--notify-only",
         action="store_true",
         help="Send Telegram briefing using the already-generated docs/data.json.",
+    )
+    parser.add_argument(
+        "--publish",
+        action="store_true",
+        help=(
+            "git commit & push docs/data.json as soon as it is written (used by GitHub Actions): "
+            "a quick non-AI version first, then the Gemini-curated version."
+        ),
     )
     parser.add_argument(
         "--max-per-league",
@@ -1451,53 +1590,84 @@ def main() -> int:
         mlb_scores = mlb_fut.result()
     fetch_sec = time.monotonic() - t_fetch
 
-    t_ai = time.monotonic()
-    ai_briefing: list[str] = []
+    publish = args.publish and not args.dry_run
+    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH]
+
+    # Phase 1 (quick): start Gemini in the background, and meanwhile publish a non-AI version
+    # (batch machine translation + fuzzy dedup, ~1s) so the dashboard updates within seconds.
+    t_quick = time.monotonic()
+    quick_input = copy.deepcopy(candidates_by_league) if gemini_api_key else candidates_by_league
+    ai_call: BackgroundCall | None = None
     if gemini_api_key:
-        try:
-            ai_briefing, news_by_league = curate_with_gemini(
-                candidates_by_league,
-                catalog=catalog,
-                favorite_ids=favorite_set,
-                api_key=gemini_api_key,
-                model=gemini_model,
-                max_per_league=args.max_per_league,
-            )
-            print("[OK] Gemini AI curation & deduplication completed.")
-        except Exception as exc:  # noqa: BLE001
-            print(
-                f"[WARN] Gemini curation failed, falling back to standard dedup/translation: {exc}",
-                file=sys.stderr,
-            )
-            news_by_league = finalize_without_ai(
-                candidates_by_league,
-                catalog=catalog,
-                favorite_ids=favorite_set,
-                max_per_league=args.max_per_league,
-            )
-    else:
-        news_by_league = finalize_without_ai(
+        ai_call = BackgroundCall(
+            curate_with_gemini,
             candidates_by_league,
             catalog=catalog,
             favorite_ids=favorite_set,
+            api_key=gemini_api_key,
+            model=gemini_model,
             max_per_league=args.max_per_league,
         )
-    ai_sec = time.monotonic() - t_ai
 
+    quick_news = finalize_without_ai(
+        quick_input,
+        catalog=catalog,
+        favorite_ids=favorite_set,
+        max_per_league=args.max_per_league,
+    )
+    ai_status = "pending" if ai_call else "off"
     payload = export_web_dashboard_data(
-        news_by_league,
+        quick_news,
         videos_by_league,
         mlb_scores,
-        ai_briefing=ai_briefing,
+        ai_briefing=[],
         favorite_ids=favorite_ids,
         now_kst=now_kst,
+        ai_status=ai_status,
     )
+    if publish:
+        git_publish(
+            publish_paths,
+            "chore: update baseball dashboard data" + (" (quick)" if ai_call else ""),
+        )
+    quick_at = time.monotonic() - t0
+    print(f"[TIMING] quick data {'published' if publish else 'written'} at {quick_at:.1f}s "
+          f"(phase took {time.monotonic() - t_quick:.1f}s)")
+
+    # Phase 2 (AI): wait for Gemini, then publish the curated version + 3-line briefing.
+    news_by_league = quick_news
+    ai_briefing: list[str] = []
+    t_ai = time.monotonic()
+    if ai_call:
+        try:
+            ai_briefing, news_by_league = ai_call.result(timeout=GEMINI_TOTAL_WAIT_SEC)
+            ai_status = "done"
+            print("[OK] Gemini AI curation & deduplication completed.")
+        except Exception as exc:  # noqa: BLE001
+            ai_status = "failed"
+            news_by_league = quick_news
+            print(
+                f"[WARN] Gemini curation failed, keeping the standard dedup/translation result: {exc}",
+                file=sys.stderr,
+            )
+        payload = export_web_dashboard_data(
+            news_by_league,
+            videos_by_league,
+            mlb_scores,
+            ai_briefing=ai_briefing,
+            favorite_ids=favorite_ids,
+            now_kst=now_kst,
+            ai_status=ai_status,
+        )
+        if publish:
+            git_publish(publish_paths, "chore: update baseball dashboard data")
+    ai_wait_sec = time.monotonic() - t_ai
 
     counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
     yt_counts = ", ".join(f"{lg}={len(v)}" for lg, v in videos_by_league.items())
     print(
-        f"[TIMING] fetch={fetch_sec:.1f}s, curate={ai_sec:.1f}s, total={time.monotonic() - t0:.1f}s "
-        f"({counts}; yt: {yt_counts}; ai={bool(ai_briefing)})"
+        f"[TIMING] fetch={fetch_sec:.1f}s, quick_ready={quick_at:.1f}s, ai_wait={ai_wait_sec:.1f}s, "
+        f"total={time.monotonic() - t0:.1f}s ({counts}; yt: {yt_counts}; ai={ai_status})"
     )
 
     if args.collect_only:

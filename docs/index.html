@@ -796,7 +796,7 @@
       <a class="portal-btn" href="https://npb.jp/" target="_blank" rel="noopener">🇯🇵 NPB공식</a>
     </section>
 
-    <p class="footer-note">매일 07:00 KST 자동 업데이트 · 공식 RSS &amp; MLB Stats API</p>
+    <p class="footer-note">매일 아침 7시 전 자동 업데이트 · 공식 RSS &amp; MLB Stats API</p>
   </main>
 
   <!-- Favorite Teams Modal (KBO 10 + MLB 30 + NPB 12) -->
@@ -884,7 +884,42 @@
       category: "전체",
       onlyFavorites: false,
       pollingTimer: null,
+      pollSeq: 0,
+      lastLoadAt: 0,
     };
+
+    function getToken() {
+      return (localStorage.getItem(PAT_STORAGE_KEY) || "").replace(/\s+/g, "");
+    }
+
+    function parseIsoMs(iso) {
+      if (!iso) return NaN;
+      // Drop sub-second digits: some browsers reject more than 3 fractional digits.
+      return Date.parse(String(iso).replace(/\.\d+/, ""));
+    }
+
+    // Monotonic version of a data.json payload: newer collection wins, and for the same
+    // collection the AI-curated version beats the quick (ai_status = "pending") version.
+    function dataVersion(d) {
+      if (!d) return 0;
+      let ts = Number(d.updated_ts) || 0;
+      if (!ts) {
+        const ms = parseIsoMs(d.updated_iso);
+        ts = Number.isFinite(ms) ? Math.floor(ms / 1000) : 0;
+      }
+      return ts * 10 + (d.ai_status === "pending" ? 0 : 1);
+    }
+
+    function relativeTime(iso, fallback = "") {
+      const ms = parseIsoMs(iso);
+      if (!Number.isFinite(ms)) return fallback || "";
+      const sec = Math.floor((Date.now() - ms) / 1000);
+      if (sec < 60) return "방금 전";
+      if (sec < 3600) return `${Math.floor(sec / 60)}분 전`;
+      const hours = Math.floor(sec / 3600);
+      if (hours < 24) return `${hours}시간 전`;
+      return `${Math.floor(hours / 24)}일 전`;
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -1086,7 +1121,8 @@
             .join("");
           const metaParts = [escapeHtml(item.source)];
           if (item.translated) metaParts.push("번역");
-          if (item.age_label) metaParts.push(escapeHtml(item.age_label));
+          const age = relativeTime(item.published_iso, item.age_label);
+          if (age) metaParts.push(escapeHtml(age));
           const origBlock = item.original_title
             ? `<div class="card-orig">${escapeHtml(item.original_title)}</div>`
             : "";
@@ -1115,6 +1151,14 @@
     function renderBriefing() {
       const card = document.getElementById("briefing-card");
       const lines = state.data?.ai_briefing || [];
+      if ((!Array.isArray(lines) || lines.length === 0) && state.data?.ai_status === "pending") {
+        card.innerHTML = `
+          <div class="briefing-title">🧠 오늘 야구계 핵심 3줄 브리핑</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">AI가 기사를 정리하는 중입니다. 완료되면 자동으로 반영됩니다…</div>
+        `;
+        card.className = "briefing-card show";
+        return;
+      }
       if (!Array.isArray(lines) || lines.length === 0) {
         card.className = "briefing-card";
         card.innerHTML = "";
@@ -1165,7 +1209,7 @@
               <div class="yt-title">${escapeHtml(v.title)}</div>
               <div class="yt-meta">
                 <span>${escapeHtml(v.channel)}</span>
-                <span>${escapeHtml(v.age_label || "")}</span>
+                <span>${escapeHtml(relativeTime(v.published_iso, v.age_label))}</span>
               </div>
             </div>
           </a>
@@ -1186,8 +1230,9 @@
         .replace(/^\d{4}\./, "")
         .replace(/\s*\((.)\)\s*/, "($1) ")
         .replace(/\s*KST$/, "");
+      const aiPending = state.data.ai_status === "pending" ? " · 🧠AI정리중" : "";
       document.getElementById("updated-meta").textContent =
-        `${compactTime} · ${total}건`;
+        `${compactTime} · ${total}건${aiPending}`;
 
       ["KBO", "MLB", "NPB"].forEach((lg) => {
         document.getElementById(`count-${lg}`).textContent =
@@ -1282,60 +1327,107 @@
       } catch (_) {}
     }
 
-    async function loadData(preferRealtime = true) {
+    async function fetchJson(url, options = {}) {
+      try {
+        const resp = await fetch(url, { cache: "no-store", ...options });
+        if (!resp.ok) return null;
+        return await resp.json();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // Read the freshest docs/data.json available.
+    // 1) GitHub API straight from the repo (no CDN delay). With a saved token the request is
+    //    authenticated (5,000/h) instead of sharing the 60/h-per-IP anonymous quota.
+    // 2) Only if the API is unavailable: CDN copies (raw / Pages), keeping whichever is newest.
+    async function fetchLatestData() {
+      const contentsUrl = () =>
+        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/docs/data.json?ref=main&t=${Date.now()}`;
       const apiHeaders = {
         Accept: "application/vnd.github.raw+json",
         "X-GitHub-Api-Version": "2022-11-28",
       };
 
-      const sources = preferRealtime
-        ? [
-            {
-              url: `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/docs/data.json?ref=main&t=${Date.now()}`,
-              options: { headers: apiHeaders, cache: "no-store" },
-            },
-            {
-              url: `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/docs/data.json?t=${Date.now()}`,
-              options: { cache: "no-store" },
-            },
-            {
-              url: `./data.json?t=${Date.now()}`,
-              options: { cache: "no-store" },
-            },
-          ]
-        : [
-            {
-              url: `./data.json?t=${Date.now()}`,
-              options: { cache: "no-store" },
-            },
-            {
-              url: `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/docs/data.json?ref=main&t=${Date.now()}`,
-              options: { headers: apiHeaders, cache: "no-store" },
-            },
-          ];
+      const token = getToken();
+      if (token) {
+        const authed = await fetchJson(contentsUrl(), {
+          headers: { ...apiHeaders, Authorization: `Bearer ${token}` },
+        });
+        if (authed) return authed;
+      }
+      const anon = await fetchJson(contentsUrl(), { headers: apiHeaders });
+      if (anon) return anon;
 
-      for (const src of sources) {
-        try {
-          const resp = await fetch(src.url, src.options);
-          if (!resp.ok) continue;
-          const nextData = await resp.json();
-          const prevIso = state.data?.updated_iso || "";
-          state.data = nextData;
+      const copies = await Promise.all([
+        fetchJson(`https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/docs/data.json?t=${Date.now()}`),
+        fetchJson(`./data.json?t=${Date.now()}`),
+      ]);
+      return copies.filter(Boolean).sort((a, b) => dataVersion(b) - dataVersion(a))[0] || null;
+    }
 
-          const localFavs = loadLocalFavorites();
-          if (localFavs !== null) {
-            state.favorites = localFavs;
-          } else if (Array.isArray(nextData.favorite_teams)) {
-            state.favorites = nextData.favorite_teams;
-          }
-
-          renderAll();
-          return Boolean(prevIso && nextData.updated_iso && nextData.updated_iso !== prevIso);
-        } catch (_) {}
+    // Returns true when newer data was applied. Never replaces the screen with older data.
+    async function loadData() {
+      const nextData = await fetchLatestData();
+      state.lastLoadAt = Date.now();
+      if (!nextData) {
+        if (!state.data) {
+          document.getElementById("updated-meta").textContent = "데이터를 아직 불러오지 못했습니다.";
+        }
+        return false;
+      }
+      if (state.data && dataVersion(nextData) <= dataVersion(state.data)) {
+        return false;
       }
 
-      document.getElementById("updated-meta").textContent = "데이터를 아직 불러오지 못했습니다.";
-      return false;
+      state.data = nextData;
+      const localFavs = loadLocalFavorites();
+      if (localFavs !== null) {
+        state.favorites = localFavs;
+      } else if (Array.isArray(nextData.favorite_teams)) {
+        state.favorites = nextData.favorite_teams;
+      }
+      renderAll();
+      return true;
+    }
+
+    function stopPolling() {
+      if (state.pollingTimer) clearTimeout(state.pollingTimer);
+      state.pollingTimer = null;
+      state.pollSeq += 1;
+    }
+
+    // After a refresh/reopen while the AI-curated version is still being generated,
+    // keep checking briefly and swap it in automatically.
+    function followPendingAi() {
+      if (state.pollingTimer || state.data?.ai_status !== "pending") return;
+      const ageSec = Date.now() / 1000 - (Number(state.data.updated_ts) || 0);
+      if (ageSec > 300) return;
+
+      stopPolling();
+      const pollId = state.pollSeq;
+      const interval = getToken() ? 2500 : 6000;
+      const deadline = Date.now() + 150000;
+      showToast("🧠 AI 정리본을 생성 중입니다. 완료되면 자동으로 반영됩니다…", "info");
+
+      const step = async () => {
+        if (pollId !== state.pollSeq) return;
+        await loadData();
+        if (pollId !== state.pollSeq) return;
+        if (state.data?.ai_status !== "pending") {
+          showToast("🎉 AI 정리본이 반영되었습니다!", "ok");
+          setTimeout(hideToast, 5000);
+          stopPolling();
+          return;
+        }
+        if (Date.now() > deadline) {
+          hideToast();
+          stopPolling();
+          return;
+        }
+        state.pollingTimer = setTimeout(step, interval);
+      };
+      state.pollingTimer = setTimeout(step, interval);
     }
 
     async function verifyGitHubToken(token) {
@@ -1368,7 +1460,7 @@
     }
 
     async function triggerWorkflowCollect(syncFavorites = false) {
-      const token = (localStorage.getItem(PAT_STORAGE_KEY) || "").replace(/\s+/g, "");
+      const token = getToken();
       if (!token) {
         openPatModal("먼저 GitHub 토큰을 저장해 주세요. (브라우저마다 1회 저장 필요)", "info");
         return;
@@ -1407,7 +1499,7 @@
         });
 
         if (resp.status === 204) {
-          showToast("✅ 수집이 시작되었습니다! (약 25~40초 후 텔레그램 발송 & 자동 새로고침)", "ok");
+          showToast("✅ 수집 시작! 약 20초 후 1차 반영 → 이어서 AI 정리본이 자동 반영됩니다.", "ok");
           startPollingForUpdate(token, dispatchedAt);
         } else {
           let detail = "";
@@ -1442,61 +1534,93 @@
       }
     }
 
+    async function fetchLatestDispatchRun(token, dispatchedAt) {
+      try {
+        const runsUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}/runs?event=workflow_dispatch&per_page=1&t=${Date.now()}`;
+        const resp = await fetch(runsUrl, {
+          cache: "no-store",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${token}`,
+            "X-GitHub-Api-Version": "2022-11-28",
+          },
+        });
+        if (!resp.ok) return null;
+        const run = (await resp.json()).workflow_runs?.[0];
+        // Generous window to tolerate device clock skew.
+        if (run && new Date(run.created_at).getTime() >= dispatchedAt - 60000) return run;
+      } catch (_) {}
+      return null;
+    }
+
+    // Poll the data itself every 2s (authenticated): the quick version appears ~20s after the
+    // tap, then the AI-curated version. Success is only reported once newer data is on screen.
     function startPollingForUpdate(token, dispatchedAt) {
-      if (state.pollingTimer) clearInterval(state.pollingTimer);
-      let attempts = 0;
+      stopPolling();
+      const pollId = state.pollSeq;
+      const baseline = dataVersion(state.data);
+      const elapsed = () => Math.round((Date.now() - dispatchedAt) / 1000);
+      let tick = 0;
+      let runDoneAt = 0;
 
-      state.pollingTimer = setInterval(async () => {
-        attempts += 1;
-        try {
-          const runsUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}/runs?per_page=1&t=${Date.now()}`;
-          const resp = await fetch(runsUrl, {
-            headers: {
-              Accept: "application/vnd.github+json",
-              Authorization: `Bearer ${token}`,
-              "X-GitHub-Api-Version": "2022-11-28",
-            },
-          });
-          if (resp.ok) {
-            const json = await resp.json();
-            const run = json.workflow_runs?.[0];
-            if (run && new Date(run.created_at).getTime() >= dispatchedAt - 15000) {
-              if (run.status === "queued") {
-                showToast("⏳ GitHub 서버 대기 중... 곧 수집을 시작합니다.", "info");
-              } else if (run.status === "in_progress") {
-                showToast("🏃 뉴스·10개 구단 공식 유튜브 수집 및 텔레그램 전송 중...", "info");
-              } else if (run.status === "completed") {
-                clearInterval(state.pollingTimer);
-                state.pollingTimer = null;
-                if (run.conclusion === "success") {
-                  showToast("🎉 수집 완료! 최신 데이터를 불러오는 중...", "ok");
-                  await loadData(true);
-                  showToast("🎉 최신 뉴스 & 10개 구단 공식 유튜브가 반영되었습니다!", "ok");
-                  setTimeout(hideToast, 6000);
-                } else {
-                  showToast(`❌ 워크플로 실행 실패 (${run.conclusion}). GitHub Actions 로그를 확인해 주세요.`, "err");
-                }
-                return;
-              }
+      const step = async () => {
+        if (pollId !== state.pollSeq) return;
+        tick += 1;
+
+        await loadData();
+        if (pollId !== state.pollSeq) return;
+        const isNewer = dataVersion(state.data) > baseline;
+        if (isNewer && state.data.ai_status !== "pending") {
+          const note = state.data.ai_status === "failed" ? " (AI 정리는 실패해 기본 정리본으로 표시)" : "";
+          showToast(`🎉 ${elapsed()}초 만에 최신 데이터 반영 완료!${note}`, "ok");
+          setTimeout(hideToast, 6000);
+          stopPolling();
+          return;
+        }
+        if (isNewer) {
+          showToast(`⚡ ${elapsed()}초 만에 최신 뉴스 1차 반영! 🧠 AI 정리본을 이어서 불러오는 중…`, "ok");
+        }
+
+        // Run status every 3rd tick: progress messages and failure detection.
+        if (tick % 3 === 1) {
+          const run = await fetchLatestDispatchRun(token, dispatchedAt);
+          if (pollId !== state.pollSeq) return;
+          if (run?.status === "completed") {
+            if (run.conclusion !== "success") {
+              showToast(`❌ 워크플로 실행 실패 (${run.conclusion}). GitHub Actions 로그를 확인해 주세요.`, "err");
+              stopPolling();
+              return;
             }
+            if (!runDoneAt) runDoneAt = Date.now();
+          } else if (run && !isNewer) {
+            showToast(
+              run.status === "in_progress"
+                ? `🏃 최신 뉴스·유튜브 수집 중… (${elapsed()}초)`
+                : `⏳ GitHub 서버 대기 중… 곧 수집을 시작합니다. (${elapsed()}초)`,
+              "info"
+            );
           }
-        } catch (_) {}
+        }
 
-        if (attempts % 3 === 0) {
-          const updated = await loadData(true);
-          if (updated) {
-            clearInterval(state.pollingTimer);
-            state.pollingTimer = null;
-            showToast("🎉 최신 뉴스 & 공식 유튜브 대시보드가 즉시 반영되었습니다!", "ok");
-            setTimeout(hideToast, 5000);
-            return;
-          }
+        if (runDoneAt && Date.now() - runDoneAt > 20000) {
+          showToast(
+            isNewer
+              ? "✅ 최신 뉴스가 반영되었습니다. (AI 정리본은 새로고침 시 확인됩니다)"
+              : "⚠️ 수집은 끝났지만 최신 데이터를 아직 받지 못했습니다. 잠시 후 새로고침해 주세요.",
+            isNewer ? "ok" : "err"
+          );
+          stopPolling();
+          return;
         }
-        if (attempts >= 40) {
-          clearInterval(state.pollingTimer);
-          state.pollingTimer = null;
+        if (Date.now() - dispatchedAt > 240000) {
+          showToast("⚠️ 4분이 지나도 반영되지 않았습니다. GitHub Actions 상태를 확인해 주세요.", "err");
+          stopPolling();
+          return;
         }
-      }, 2500);
+        state.pollingTimer = setTimeout(step, 2000);
+      };
+
+      state.pollingTimer = setTimeout(step, 2000);
     }
 
     // Main tab listeners
@@ -1588,10 +1712,25 @@
       showToast("저장된 토큰을 삭제했습니다.", "info");
     });
 
+    // Returning to the tab/app (e.g. Telegram in-app browser): refresh silently.
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState !== "visible" || state.pollingTimer) return;
+      if (Date.now() - state.lastLoadAt < 20000) return;
+      const changed = await loadData();
+      if (changed) {
+        showToast("🔄 최신 데이터로 갱신되었습니다.", "ok");
+        setTimeout(hideToast, 3000);
+      } else if (state.data) {
+        renderNews(); // refresh "N분 전" labels
+      }
+      followPendingAi();
+    });
+
     (async () => {
       updateTokenBadge();
       await loadTeamsCatalog();
-      await loadData(true);
+      await loadData();
+      followPendingAi();
     })();
   </script>
 </body>
