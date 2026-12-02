@@ -538,7 +538,6 @@
     .slot-list {
       display: flex;
       flex-direction: column;
-      divide-y: 1px solid var(--border);
     }
 
     .slot-row {
@@ -1691,12 +1690,20 @@
         .join("");
     }
 
+    function pickNewerTracker(embedded, standalone) {
+      if (!embedded) return standalone || null;
+      if (!standalone) return embedded;
+      const embTs = Number(embedded.updated_ts) || 0;
+      const stdTs = Number(standalone.updated_ts) || 0;
+      return stdTs >= embTs ? standalone : embedded;
+    }
+
     function getActiveFaData() {
-      return state.data?.fa2027 || state.faData || null;
+      return pickNewerTracker(state.data?.fa2027, state.faData);
     }
 
     function getActiveForeignData() {
-      return state.data?.foreign2027 || state.foreignData || null;
+      return pickNewerTracker(state.data?.foreign2027, state.foreignData);
     }
 
     function renderStoveView() {
@@ -1867,7 +1874,9 @@
       const players = fa.players;
       const signed = players.filter((p) => p.status === "잔류" || p.status === "이적");
       const unsigned = players.filter((p) => p.status === "미계약");
-      const totalEok = signed.reduce((acc, p) => acc + (Number(p.amount_eok) || 0), 0);
+      const totalEok = Math.round(
+        signed.reduce((acc, p) => acc + (Number(p.amount_eok) || 0), 0) * 10
+      ) / 10;
 
       kpisEl.innerHTML = `
         <div class="fa-kpi"><div class="fa-kpi-label">FA 승인</div><div class="fa-kpi-val">${players.length}명</div></div>
@@ -1911,11 +1920,13 @@
 
       const q = state.query.trim().toLowerCase();
       if (q) {
-        filtered = filtered.filter((p) =>
-          `${p.name} ${p.pos} ${p.origin_team} ${p.new_team} ${p.grade}등급 ${p.status} ${p.detail}`
+        filtered = filtered.filter((p) => {
+          const originFull = state.teamById[p.origin_team_id]?.name || "";
+          const newFull = state.teamById[p.new_team_id]?.name || "";
+          return `${p.name} ${p.pos} ${p.origin_team} ${originFull} ${p.new_team} ${newFull} ${p.grade}등급 ${p.status} ${p.detail}`
             .toLowerCase()
-            .includes(q)
-        );
+            .includes(q);
+        });
       }
 
       filtered.sort((a, b) => {
@@ -2148,13 +2159,11 @@
       } catch (_) {}
     }
 
-    // Read the freshest docs/data.json available.
-    // 1) GitHub API straight from the repo (no CDN delay). If a saved PAT lacks Contents:Read
-    //    (403), skip authed Contents calls for the rest of the session to avoid wasted round-trips.
-    // 2) Only if the API is unavailable: CDN copies (raw / Pages), keeping whichever is newest.
-    async function fetchLatestData() {
+    // Read the freshest JSON straight from the GitHub repo (no CDN delay), with CDN fallback.
+    // If a saved PAT lacks Contents:Read (403), skip authed Contents calls for the rest of the session.
+    async function fetchRepoJson(repoPath, localFallback, versionFn = (d) => Number(d?.updated_ts) || 0) {
       const contentsUrl = () =>
-        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/docs/data.json?ref=main&t=${Date.now()}`;
+        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${repoPath}?ref=main&t=${Date.now()}`;
       const apiHeaders = {
         Accept: "application/vnd.github.raw+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -2174,10 +2183,14 @@
       if (anon) return anon;
 
       const copies = await Promise.all([
-        fetchJson(`https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/docs/data.json?t=${Date.now()}`),
-        fetchJson(`./data.json?t=${Date.now()}`),
+        fetchJson(`https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/${repoPath}?t=${Date.now()}`),
+        fetchJson(`${localFallback}?t=${Date.now()}`),
       ]);
-      return copies.filter(Boolean).sort((a, b) => dataVersion(b) - dataVersion(a))[0] || null;
+      return copies.filter(Boolean).sort((a, b) => versionFn(b) - versionFn(a))[0] || null;
+    }
+
+    async function fetchLatestData() {
+      return fetchRepoJson("docs/data.json", "./data.json", dataVersion);
     }
 
     // Returns true when newer data was applied. Never replaces the screen with older data.
@@ -2536,11 +2549,19 @@
 
     async function loadFaFallback() {
       const [fa, fg] = await Promise.all([
-        fetchJson(`./fa2027.json?t=${Date.now()}`),
-        fetchJson(`./foreign2027.json?t=${Date.now()}`),
+        fetchRepoJson("docs/fa2027.json", "./fa2027.json"),
+        fetchRepoJson("docs/foreign2027.json", "./foreign2027.json"),
       ]);
-      if (fa) state.faData = fa;
-      if (fg) state.foreignData = fg;
+      let updated = false;
+      if (fa && (!state.faData || (Number(fa.updated_ts) || 0) >= (Number(state.faData.updated_ts) || 0))) {
+        state.faData = fa;
+        updated = true;
+      }
+      if (fg && (!state.foreignData || (Number(fg.updated_ts) || 0) >= (Number(state.foreignData.updated_ts) || 0))) {
+        state.foreignData = fg;
+        updated = true;
+      }
+      return updated;
     }
 
     document.querySelectorAll(".stove-subtab").forEach((btn) => {
@@ -2578,10 +2599,12 @@
     document.addEventListener("visibilitychange", async () => {
       if (document.visibilityState !== "visible" || state.pollingTimer) return;
       if (Date.now() - state.lastLoadAt < 20000) return;
-      const changed = await loadData();
+      const [changed, trackerUpdated] = await Promise.all([loadData(), loadFaFallback()]);
       if (changed) {
         showToast("🔄 최신 데이터로 갱신되었습니다.", "ok");
         setTimeout(hideToast, 3000);
+      } else if (trackerUpdated && state.league === "FA2027") {
+        renderAll();
       } else if (state.data && state.league !== "FA2027") {
         renderNews();
         renderYouTube();
@@ -2591,9 +2614,15 @@
 
     (async () => {
       updateTokenBadge();
-      await Promise.all([loadTeamsCatalog(), loadFaFallback()]);
       hydrateCachedData();
-      await loadData();
+      const [, trackerUpdated, dataUpdated] = await Promise.all([
+        loadTeamsCatalog(),
+        loadFaFallback(),
+        loadData(),
+      ]);
+      if (!dataUpdated && (trackerUpdated || state.data)) {
+        renderAll();
+      }
       followPendingAi();
     })();
   </script>

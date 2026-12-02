@@ -1,7 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.02 (수) 기준",
+  "updated_kst": "2026.12.02 (수) 22:30 KST",
+  "updated_ts": 1796218200,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -52,7 +53,7 @@
       "team": "두산 베어스",
       "short": "두산",
       "slots": [
-        { "slot": "외국인 1", "role": "투수", "name": "호세 수아레스", "status": "신규", "amount": "$100만", "note": "좌완 신규 영입" },
+        { "slot": "외국인 1", "role": "투수", "name": "호세 수아레즈", "status": "신규", "amount": "$100만", "note": "11/24 좌완 신규 영입" },
         { "slot": "외국인 2", "role": "투수", "name": "물색 중", "status": "미확정", "amount": "-", "note": "벤자민·잭 로그 결별" },
         { "slot": "외국인 3", "role": "타자", "name": "물색 중", "status": "미확정", "amount": "-", "note": "세베리노 보류 제외" },
         { "slot": "아시아쿼터", "role": "투수", "name": "타카다 타쿠토", "status": "재계약", "amount": "$22만", "note": "일본 · 재계약" }

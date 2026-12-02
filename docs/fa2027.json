@@ -1,7 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.02 (수) 기준",
+  "updated_kst": "2026.12.02 (수) 22:30 KST",
+  "updated_ts": 1796218200,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {

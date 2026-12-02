@@ -334,9 +334,8 @@ def load_and_sync_favorites(
     if path.exists():
         try:
             saved = json.loads(path.read_text(encoding="utf-8")).get("favorite_teams", [])
-            valid = [tid for tid in saved if tid in team_index]
-            if valid:
-                return valid
+            if isinstance(saved, list):
+                return [tid for tid in saved if tid in team_index]
         except Exception as exc:  # noqa: BLE001
             print(f"[WARN] Failed to read {path}: {exc}", file=sys.stderr)
 
@@ -845,6 +844,26 @@ def load_foreign2027_data(path: Path = FOREIGN2027_PATH) -> dict[str, Any] | Non
         return None
 
 
+def _norm_player_key(name: str) -> str:
+    """Normalize a player name for duplicate/surname comparison."""
+    return re.sub(r"\s+", "", name or "").lower()
+
+
+def _same_foreign_player(existing_name: str, incoming_name: str) -> bool:
+    """Detect whether two foreign player strings refer to the same player (e.g., '빅터 레이예스' vs '레이예스')."""
+    a = _norm_player_key(existing_name)
+    b = _norm_player_key(incoming_name)
+    if not a or not b or existing_name in ("물색 중", "협상 중", "미확정"):
+        return False
+    if a == b:
+        return True
+    if len(b) >= 2 and b in a:
+        return True
+    if len(a) >= 2 and a in b:
+        return True
+    return False
+
+
 def apply_foreign2027_updates(
     foreign_data: dict[str, Any] | None,
     updates: list[dict[str, Any]],
@@ -855,21 +874,33 @@ def apply_foreign2027_updates(
     if not foreign_data or not updates:
         return foreign_data
 
-    clubs_by_short = {
-        c.get("short"): c for c in foreign_data.get("clubs", []) if isinstance(c, dict)
-    }
+    clubs_lookup: dict[str, dict[str, Any]] = {}
+    for c in foreign_data.get("clubs", []):
+        if not isinstance(c, dict):
+            continue
+        for key in (c.get("short"), c.get("team")):
+            if key:
+                norm = re.sub(r"\s+", "", str(key)).lower()
+                clubs_lookup[norm] = c
     changed = False
 
     for upd in updates:
-        team_short = str(upd.get("team") or "").strip()
+        team_raw = str(upd.get("team") or "").strip()
+        team_key = re.sub(r"\s+", "", team_raw).lower()
         name = str(upd.get("name") or "").strip()
         role = str(upd.get("role") or "").strip()
-        status = str(upd.get("status") or "").strip()
+        raw_status = str(upd.get("status") or "").strip()
+        if "재계약" in raw_status:
+            status = "재계약"
+        elif "신규" in raw_status or "영입" in raw_status:
+            status = "신규"
+        else:
+            status = raw_status
         is_aq = bool(upd.get("is_asian_quota"))
         amount = str(upd.get("amount") or "").strip() or "-"
         note = str(upd.get("note") or "").strip()
 
-        club = clubs_by_short.get(team_short)
+        club = clubs_lookup.get(team_key)
         if not club or not name or status not in ("신규", "재계약"):
             continue
 
@@ -877,38 +908,46 @@ def apply_foreign2027_updates(
         target_slot = None
         if is_aq:
             target_slot = next((s for s in slots if s.get("slot") == "아시아쿼터"), None)
+            if target_slot and target_slot.get("status") in ("신규", "재계약") and _same_foreign_player(
+                str(target_slot.get("name") or ""), name
+            ):
+                continue
         else:
-            # First match existing player by name (e.g. 보류·협상 -> 재계약)
-            target_slot = next(
-                (s for s in slots if s.get("slot") != "아시아쿼터" and s.get("name") == name),
+            non_aq_slots = [s for s in slots if s.get("slot") != "아시아쿼터"]
+            # 1) Match existing player by full or surname match first (prevents duplicating '레이예스' over another pitcher!)
+            matched_existing = next(
+                (s for s in non_aq_slots if _same_foreign_player(str(s.get("name") or ""), name)),
                 None,
             )
-            # Otherwise fill the first unconfirmed slot matching role (or any unconfirmed slot)
-            if not target_slot:
-                target_slot = next(
-                    (
-                        s
-                        for s in slots
-                        if s.get("slot") != "아시아쿼터"
-                        and s.get("status") in ("미확정", "보류·협상")
-                        and (not role or s.get("role") == role)
-                    ),
-                    None,
-                )
-            if not target_slot:
-                target_slot = next(
-                    (
-                        s
-                        for s in slots
-                        if s.get("slot") != "아시아쿼터"
-                        and s.get("status") in ("미확정", "보류·협상")
-                    ),
-                    None,
-                )
+            if matched_existing:
+                if matched_existing.get("status") in ("신규", "재계약"):
+                    continue
+                target_slot = matched_existing
+            else:
+                # 2) Prefer truly open ('미확정') slots matching role before touching '보류·협상' slots
+                for cand_status in ("미확정", "보류·협상"):
+                    target_slot = next(
+                        (
+                            s
+                            for s in non_aq_slots
+                            if s.get("status") == cand_status and (not role or s.get("role") == role)
+                        ),
+                        None,
+                    )
+                    if target_slot:
+                        break
+                # 3) Only fall back across roles if an explicitly open ('미확정') slot is available
+                if not target_slot:
+                    target_slot = next(
+                        (s for s in non_aq_slots if s.get("status") == "미확정"),
+                        None,
+                    )
 
         if not target_slot:
             continue
-        if target_slot.get("status") in ("신규", "재계약") and target_slot.get("name") == name:
+        if target_slot.get("status") in ("신규", "재계약") and _same_foreign_player(
+            str(target_slot.get("name") or ""), name
+        ):
             continue
 
         target_slot["name"] = name
@@ -919,11 +958,12 @@ def apply_foreign2027_updates(
         if note:
             target_slot["note"] = note
         changed = True
-        print(f"[OK] Auto-updated 2027 Foreign/AQ tracker: {team_short} {name} ({status}, {amount})")
+        print(f"[OK] Auto-updated 2027 Foreign/AQ tracker: {club.get('short', team_raw)} {name} ({status}, {amount})")
 
     if changed:
         weekday = WEEKDAYS_KO[now_kst.weekday()]
         foreign_data["updated_kst"] = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
+        foreign_data["updated_ts"] = int(now_kst.timestamp())
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(foreign_data, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -942,9 +982,11 @@ def apply_fa2027_updates(
         return fa_data
 
     team_name_to_id: dict[str, str] = {}
+    team_name_to_short: dict[str, str] = {}
     for team in kbo_teams:
-        team_name_to_id[team["short"]] = team["id"]
-        team_name_to_id[team["name"]] = team["id"]
+        for key in (team["short"], team["name"], re.sub(r"\s+", "", team["name"])):
+            team_name_to_id[key] = team["id"]
+            team_name_to_short[key] = team["short"]
 
     players_by_name = {
         p["name"]: p for p in fa_data.get("players", []) if isinstance(p, dict) and p.get("name")
@@ -954,12 +996,24 @@ def apply_fa2027_updates(
     for upd in updates:
         name = str(upd.get("name") or "").strip()
         status = str(upd.get("status") or "").strip()
-        new_team = str(upd.get("new_team") or "").strip()
-        if not name or name not in players_by_name or status not in ("잔류", "이적") or not new_team:
+        raw_new_team = str(upd.get("new_team") or "").strip()
+        if not name or name not in players_by_name or status not in ("잔류", "이적") or not raw_new_team:
             continue
         player = players_by_name[name]
         if player.get("status") != "미계약":
             continue
+
+        norm_team_key = re.sub(r"\s+", "", raw_new_team)
+        canonical_team = (
+            team_name_to_short.get(raw_new_team)
+            or team_name_to_short.get(norm_team_key)
+            or raw_new_team
+        )
+        canonical_team_id = (
+            team_name_to_id.get(raw_new_team)
+            or team_name_to_id.get(norm_team_key)
+            or player.get("origin_team_id", "")
+        )
 
         try:
             amount_eok = float(upd.get("amount_eok") or 0)
@@ -972,8 +1026,8 @@ def apply_fa2027_updates(
         detail = str(upd.get("detail") or "").strip()
 
         player["status"] = status
-        player["new_team"] = new_team
-        player["new_team_id"] = team_name_to_id.get(new_team, player.get("origin_team_id", ""))
+        player["new_team"] = canonical_team
+        player["new_team_id"] = canonical_team_id
         player["years"] = years
         player["amount_eok"] = amount_eok
         player["amount_text"] = amount_text
@@ -981,11 +1035,12 @@ def apply_fa2027_updates(
             player["detail"] = detail
         player["signed_date"] = now_kst.strftime("%Y-%m-%d")
         changed = True
-        print(f"[OK] Auto-updated 2027 FA tracker: {name} -> {new_team} ({status}, {years} {amount_text})")
+        print(f"[OK] Auto-updated 2027 FA tracker: {name} -> {canonical_team} ({status}, {years} {amount_text})")
 
     if changed:
         weekday = WEEKDAYS_KO[now_kst.weekday()]
         fa_data["updated_kst"] = now_kst.strftime(f"%Y.%m.%d ({weekday}) %H:%M KST")
+        fa_data["updated_ts"] = int(now_kst.timestamp())
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(fa_data, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -1000,6 +1055,7 @@ def curate_with_gemini(
     model: str = "gemini-4-hydrogen",
     max_per_league: int = 8,
     unsigned_fa_names: list[str] | None = None,
+    confirmed_foreign_names: list[str] | None = None,
 ) -> tuple[list[str], dict[str, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Use Gemini (google-genai) to deduplicate, polish headlines, write a 3-line briefing, and spot confirmed FA/foreign deals."""
     from google import genai
@@ -1020,6 +1076,11 @@ def curate_with_gemini(
     if unsigned_fa_names:
         prompt_lines.append("=== 현재 미계약 2027 KBO FA 선수 ===")
         prompt_lines.append(", ".join(unsigned_fa_names))
+        prompt_lines.append("")
+
+    if confirmed_foreign_names:
+        prompt_lines.append("=== 이미 등록된 2027 KBO 외국인·아시아쿼터 계약 완료 선수 (중복 제외) ===")
+        prompt_lines.append(", ".join(confirmed_foreign_names))
         prompt_lines.append("")
 
     system_instruction = (
@@ -1299,12 +1360,12 @@ def collect_all_youtube_parallel(
 
     for team in catalog.get("KBO", []):
         jobs.append(
-            ("KBO", team["name"], team.get("youtube_handle", ""), "ko", team.get("youtube_channel_id"), team["id"], 1, None)
+            ("KBO", team["name"], team.get("youtube_handle", ""), "ko", team.get("youtube_channel_id"), team["id"], 1, 180)
         )
 
     for team in catalog.get("NPB", []):
         jobs.append(
-            ("NPB", team["name"], team.get("youtube_handle", ""), "ja", team.get("youtube_channel_id"), team["id"], 1, None)
+            ("NPB", team["name"], team.get("youtube_handle", ""), "ja", team.get("youtube_channel_id"), team["id"], 1, 180)
         )
 
     fav_mlb = [
@@ -1888,6 +1949,17 @@ def main() -> int:
         if fa2027_data and fa2027_data.get("active")
         else []
     )
+    confirmed_foreign_names = (
+        [
+            f"{c.get('short', '')}:{s.get('name', '')}"
+            for c in foreign2027_data.get("clubs", [])
+            if isinstance(c, dict)
+            for s in c.get("slots", [])
+            if isinstance(s, dict) and s.get("status") in ("신규", "재계약") and s.get("name")
+        ]
+        if foreign2027_data and foreign2027_data.get("active")
+        else []
+    )
 
     ai_call: BackgroundCall | None = None
     with ThreadPoolExecutor(max_workers=4) as stage_pool:
@@ -1913,6 +1985,7 @@ def main() -> int:
                 model=gemini_model,
                 max_per_league=args.max_per_league,
                 unsigned_fa_names=unsigned_fa_names,
+                confirmed_foreign_names=confirmed_foreign_names,
             )
 
         quick_fut = stage_pool.submit(

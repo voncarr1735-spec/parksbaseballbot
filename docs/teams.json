@@ -37,7 +37,7 @@
     { "id": "mlb-stl", "name": "세인트루이스 카디널스", "short": "세인트루이스", "keywords": ["세인트루이스", "카디널스", "Cardinals", "STL"], "youtube_handle": "@Cardinals" },
     { "id": "mlb-mil", "name": "밀워키 브루어스", "short": "밀워키", "keywords": ["밀워키", "브루어스", "Brewers", "MIL"], "youtube_handle": "@Brewers" },
     { "id": "mlb-cin", "name": "신시내티 레즈", "short": "신시내티", "keywords": ["신시내티", "레즈", "Reds", "CIN"], "youtube_handle": "@Reds" },
-    { "id": "mlb-pit", "name": "피츠버그 파이리츠", "short": "피츠버그", "keywords": ["피츠버그", "파이리츠", "Pirates", "PIT", "배지환"], "youtube_handle": "@Pirates" },
+    { "id": "mlb-pit", "name": "피츠버그 파이리츠", "short": "피츠버그", "keywords": ["피츠버그", "파이리츠", "Pirates", "PIT"], "youtube_handle": "@Pirates" },
     { "id": "mlb-az", "name": "애리조나 다이아몬드백스", "short": "애리조나", "keywords": ["애리조나", "다이아몬드백스", "D-backs", "Diamondbacks", "ARI"], "youtube_handle": "@Dbacks" },
     { "id": "mlb-col", "name": "콜로라도 로키스", "short": "콜로라도", "keywords": ["콜로라도", "로키스", "Rockies", "COL"], "youtube_handle": "@Rockies" },
     { "id": "mlb-mia", "name": "마이애미 말린스", "short": "마이애미", "keywords": ["마이애미", "말린스", "Marlins", "MIA"], "youtube_handle": "@Marlins" },
@@ -50,10 +50,10 @@
     { "id": "npb-baystars", "name": "요코하마 DeNA 베이스타즈", "short": "DeNA", "keywords": ["요코하마", "DeNA", "横浜", "ベイスターズ"], "youtube_handle": "@baystarsofficial", "youtube_channel_id": "UChJI9KrjSgPzv_kfX6yuqhA" },
     { "id": "npb-swallows", "name": "도쿄 야쿠르트 스왈로스", "short": "야쿠르트", "keywords": ["야쿠르트", "ヤクルト", "スワローズ"], "youtube_handle": "@Yakult-swallowsCoJp", "youtube_channel_id": "UCt7cNctKXoKece38M9gJV7A" },
     { "id": "npb-dragons", "name": "주니치 드래건스", "short": "주니치", "keywords": ["주니치", "中日", "ドラゴンズ"], "youtube_handle": "@CHUNICHI_DRAGONS", "youtube_channel_id": "UC57LcTUKgjDg_K_VJXnmCTg" },
-    { "id": "npb-hawks", "name": "후쿠오카 소프트뱅크 호크스", "short": "소프트뱅크", "keywords": ["소프트뱅크", "ソフトバンク", "ホークス"], "youtube_handle": "@hawks_official", "youtube_channel_id": "UC3TPL8wRW4wA6jkzbXa4ZwQ" },
-    { "id": "npb-fighters", "name": "홋카이도 닛폰햄 파이터스", "short": "닛폰햄", "keywords": ["닛폰햄", "日本ハム", "ファイターズ"], "youtube_handle": "@fighters_official", "youtube_channel_id": "UC5qJxDD9Fm8KbIdCOWfFhBQ" },
-    { "id": "npb-marines", "name": "지바 롯데 마린스", "short": "지바롯데", "keywords": ["지바롯데", "지바 롯데", "ロッテ", "マリーンズ"], "youtube_handle": "@marines_official", "youtube_channel_id": "UCWP0vK5P8cs-m3-hnCeVcjg" },
-    { "id": "npb-eagles", "name": "도호쿠 라쿠텐 골든이글스", "short": "라쿠텐", "keywords": ["라쿠텐", "楽天", "イーグルス"], "youtube_handle": "@rakuten_eagles", "youtube_channel_id": "UCb1Hv7OT3TcJvEYs5R9KP9Q" },
+    { "id": "npb-hawks", "name": "후쿠오카 소프트뱅크 호크스", "short": "소프트뱅크", "keywords": ["소프트뱅크", "ソフトバンク", "ホークス"], "youtube_handle": "@SBHawksOfficial", "youtube_channel_id": "UCbDAmhyRx9bakv-0Gucglgg" },
+    { "id": "npb-fighters", "name": "홋카이도 닛폰햄 파이터스", "short": "닛폰햄", "keywords": ["닛폰햄", "日本ハム", "ファイターズ"], "youtube_handle": "@FIGHTERSofficial", "youtube_channel_id": "UCIEmSQYznT9cuTZzBN-x3SQ" },
+    { "id": "npb-marines", "name": "지바 롯데 마린스", "short": "지바롯데", "keywords": ["지바롯데", "지바 롯데", "ロッテ", "マリーンズ"], "youtube_handle": "@chibalotte", "youtube_channel_id": "UC6qnjAoknKc6nUwhxVYL_DA" },
+    { "id": "npb-eagles", "name": "도호쿠 라쿠텐 골든이글스", "short": "라쿠텐", "keywords": ["라쿠텐", "楽天", "イーグルス"], "youtube_handle": "@rakuteneagles", "youtube_channel_id": "UC7DjQdai62xSVfCUhiP5Oiw" },
     { "id": "npb-buffaloes", "name": "오릭스 버펄로스", "short": "오릭스", "keywords": ["오릭스", "オリックス", "バファローズ"], "youtube_handle": "@buffaloestv", "youtube_channel_id": "UCE_pCd9bB79Tf8eC_QZHkpA" },
     { "id": "npb-lions", "name": "사이타마 세이부 라이온즈", "short": "세이부", "keywords": ["세이부", "西武", "ライオンズ"], "youtube_handle": "@lions", "youtube_channel_id": "UChLK3zS3-kR21JVTaNovPIg" }
   ]

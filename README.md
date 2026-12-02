@@ -1,16 +1,17 @@
 # ⚾ Daily Baseball News Bot (KBO / MLB / NPB)
 
-매일 **오전 7시 전(KST 06:53 예약)**에 KBO, MLB, NPB의 최근 24시간 주요 뉴스를 자동 수집해 본인 텔레그램으로 보내주는 **GitHub Actions 기반 무료 자동화 봇**입니다.
+매일 **오전 7시 전(KST 06:53 예약)**에 KBO, MLB, NPB의 최근 주요 뉴스와 22개 구단+MLB 공식 유튜브를 자동 수집해 **텔레그램 브리핑 + 모바일 웹 대시보드(GitHub Pages)**로 제공하는 **100% 무료 GitHub Actions 자동화 봇**입니다.
 
-- **기본 모드 (`GEMINI_API_KEY` 미설정)**: 리그별 한국어 최신 주요 뉴스 헤드라인 + 원문 링크 정리
-- **AI 요약 모드 (`GEMINI_API_KEY` 설정 시)**: 한국어 + 영문(MLB.com) + 일본어(NPB) 기사까지 통합 수집한 뒤 Gemini AI가 중복을 제거하고 한국어로 핵심 브리핑 요약
+- **모바일 웹 대시보드**: KBO / MLB / NPB 탭 + 한시적 **🔥 스토브리그 탭(2027 FA 총괄표 · 10개 구단 외국인·아시아쿼터 현황표)** + 52개 팀 응원 구단 필터 + 원터치 `⚡ 지금 수집`
+- **기본 모드 (`GEMINI_API_KEY` 미설정)**: 리그별 최신 주요 뉴스 헤드라인 자동 번역 + 원문 링크 정리
+- **AI 요약 모드 (`GEMINI_API_KEY` 설정 시)**: 한국어 + 영문(MLBTR·MLB.com) + 일본어(NPB) 기사를 통합 수집한 뒤 Gemini AI가 중복 제거·기사체 정제·3줄 핵심 브리핑 작성 및 FA/외국인 공식 계약 자동 반영
 
 ---
 
 ## GitHub Actions 배포 방법 (3분 설정)
 
-### 1. GitHub Private 저장소 생성 및 푸시
-나만 사용하는 개인 봇이므로 **Private(비공개) 저장소**를 권장합니다.
+### 1. GitHub 저장소 생성 및 푸시
+**Public(공개) 저장소**를 사용하면 GitHub Actions 실행 시간과 GitHub Pages 웹 대시보드를 **무료 무제한**으로 이용할 수 있습니다. (봇 토큰·API 키는 GitHub Secrets로 안전하게 분리 관리됩니다.)
 
 ```bash
 cd baseball-news-bot
