@@ -2,22 +2,26 @@
   "updated_kst": "2026.12.02 (수) 23:01 KST",
   "updated_iso": "2026-12-02T23:01:09+09:00",
   "updated_ts": 1796220069,
-  "ai_status": "pending",
-  "ai_enabled": false,
-  "ai_briefing": [],
+  "ai_status": "done",
+  "ai_enabled": true,
+  "ai_briefing": [
+    "KBO에서는 SSG가 새 외국인 타자 리스 하인즈를 영입하며 외인 구성을 마쳤고, 노시환은 MLB 진출이 무산되며 한화 잔류를 확정했습니다.",
+    "MLB는 노사협상 결렬로 5년 만에 직장폐쇄에 돌입해 FA 및 트레이드 시장이 전면 중단됐으며, 구자욱의 빅리그 도전도 사실상 멈춰 섰습니다.",
+    "NPB에서는 143명의 자유계약선수가 공시된 가운데 한신이 FA 오지마 가즈야, 우에바야시 세이지와의 계약을 잇달아 발표했습니다."
+  ],
   "favorite_teams": [],
   "counts": {
-    "KBO": 8,
+    "KBO": 7,
     "MLB": 8,
     "NPB": 8
   },
   "leagues": {
     "KBO": [
       {
-        "title": "[오피셜] '와' KBO 2호 외인 구성 완료! 4명 중 3명 바꾼 SSG, 초고속으로 끝냈다... '40홈런 기대' 거포 하인즈 87만 8000달러 영입",
+        "title": "SSG, 새 외국인 타자 하인즈 87만8000달러에 영입…외인 구성 완료",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5xOVpfMG9mSnNDSU1KQTVpcGFzZFF6bzlTSV9tcW9uUk04UWZEaFJvWExMU1dWeXI2Zkl0Ty1GUnIybDctd2NPMlNoWTd3N2lqNVJEXzJOelo4dXlmVWdoNHBOQVNXenRMeWJraWNkRdIBb0FVX3lxTE5xOVpfMG9mSnNDSU1KQTVpcGFzZFF6bzlTSV9tcW9uUk04UWZEaFJvWExMU1dWeXI2Zkl0Ty1GUnIybDctd2NPMlNoWTd3N2lqNVJEXzJOelo4dXlmVWdoNHBOQVNXenRMeWJraWNkRQ?oc=5",
-        "source": "머니투데이",
+        "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE5sZkN2clAySUQxa3JSTEQ1T0tYVXZtYjB0N1d3aVdGbUJOMEZ6dW9xYzhhMEgwNTBCTjljaEF1RkI5dXRjdDViTHMzb1VfRnBWc25XLXBCVU53TmtkMl8xWXZ4UlJXM002ZDVmQmlhck01dw?oc=5",
+        "source": "스포츠동아",
         "category": "이적",
         "team_ids": [
           "kbo-ssg"
@@ -25,10 +29,10 @@
         "is_favorite": false,
         "translated": false,
         "age_label": "7시간 전",
-        "published_iso": "2026-12-02T16:01:00+09:00"
+        "published_iso": "2026-12-02T15:57:13+09:00"
       },
       {
-        "title": "노시환 MLB 진출 불발…한화이글스 잔류 확정",
+        "title": "노시환 MLB 진출 불발…한화 이글스 잔류 확정",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBCTnhNMGNfMS1vRGdqRFdrMktqMHpzZERFenM4UlRta2tKWmFEV3dNRFRyTXNlZ01ORlZIWUI1LUVjcXFsU2d4alEyaUVINzRfbHlUaElTeVVocGFmSFFhWV9fbExZMDhUVDJOeDR0c1VkX1HSAXNBVV95cUxQQk54TTBjXzEtb0RnakRXazJLajB6c2RERXpzOFJUbWtrSlphRFd3TURUck1zZWdNTkZWSFlCNS1FY3FxbFNneGpRMmlFSDc0X2x5VGhJU3lVaHBhZkhRYVlfX2xMWTA4VFQyTng0dHNVZF9R?oc=5",
         "source": "대전일보",
@@ -42,7 +46,7 @@
         "published_iso": "2026-12-02T10:14:04+09:00"
       },
       {
-        "title": "SSG랜더스, 우완 투수 김명신·육성선수 8명 영입",
+        "title": "SSG, 우완 투수 김명신 및 육성선수 8명 영입",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9tYkF5eVlCbFZNRThTUlFyclFyMTU0OWNhOXNzVGRVRGVPN0VTWVdIUUUzNHVyb1FIUUpvc3RLTF81VElMOFgxei1RdTRhb09mWG03T29VejBxZlpwU1VCN1ZMamo4UnRGdnR5ekpXdGlvNUJy?oc=5",
         "source": "글로벌뉴스통신GNA",
@@ -56,7 +60,7 @@
         "published_iso": "2026-12-02T20:24:32+09:00"
       },
       {
-        "title": "마음 먹으면 초대형 계약 터뜨렸다…NC, 이번엔 원태인, 역대 FA 최고액 계약 영입할까",
+        "title": "NC, 이번엔 원태인 노릴까…역대 FA 최고액 영입 가능성 주목",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9nODJJekljamZXandpV0J3U1E4ZlQ5WmJEaU12Z1QtamZKeGVrQWl3QmZoRkpTRlRJYS01SEJJUlhTQmJnYW5sbzVvdGEwUHlvYnBld0NrY1F6WnQtT2hxeVFiRWtZVElDbW9aMWxRTdIBb0FVX3lxTE9nODJJekljamZXandpV0J3U1E4ZlQ5WmJEaU12Z1QtamZKeGVrQWl3QmZoRkpTRlRJYS01SEJJUlhTQmJnYW5sbzVvdGEwUHlvYnBld0NrY1F6WnQtT2hxeVFiRWtZVElDbW9aMWxRTQ?oc=5",
         "source": "머니투데이",
@@ -70,7 +74,7 @@
         "published_iso": "2026-12-02T12:12:00+09:00"
       },
       {
-        "title": "김도영, ‘컴투스프로야구 리얼글러브 어워드’ 3관왕",
+        "title": "김도영, ‘컴투스프로야구 리얼글러브 어워드’ 3관왕 달성",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5qN2JieVdGUVZ4Vl9QZ2tscTB0V29PMkc3WDRXRHMteFRJZnN3NXJFcHdFeS1Nb281aktEOG83SEViaGFIYkJ1TjlMZENCQnZfTWpsb1RKYS1TdkR0SkFpNmdZTXA?oc=5",
         "source": "디지털데일리",
@@ -82,7 +86,7 @@
         "published_iso": "2026-12-02T17:58:05+09:00"
       },
       {
-        "title": "[프로야구] 울산, 외국인 선수 5명과 전원 재계약…다음 시즌도 전력 유지",
+        "title": "울산, 외국인 선수 5명 전원 재계약…차기 시즌 전력 유지",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBqNjBhYWNrSFoyUHUyZmlMN0RFWDJDcXZGR2pmaXNpcUtXR0JmaG1JUWI2cVZyMjFjajZ6ZS1XUUhTZW5MZXBFMlNMOUl3Q3JjYlp3U0RTQlNyQVEw?oc=5",
         "source": "뉴스핌",
@@ -94,39 +98,54 @@
         "published_iso": "2026-12-02T16:45:00+09:00"
       },
       {
-        "title": "[오피셜]'하인즈 전격 영입' 에레디아 보류권 풀렸다! 타팀 이적 가능성 있나",
+        "title": "KIA 김도영, 2026 마르디 메크르디 프로야구대상 수상",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNa01rS0JQMjFoMWpLYS15bUQwTUJPSGRPbl9DV2JjdG41UGR5LU43XzNtVjdLMnN3bExCU0hibGJMRWVPWF9ONkxUa3ZzUkNnQ1Qtd2JSM3Q0akxpRUpRR2xTTnRiN21Rdm1HaXJGb3ZuNF9VckZ3UTA1aHpVd0VYX18tdw?oc=5",
-        "source": "조선일보",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "6시간 전",
-        "published_iso": "2026-12-02T16:06:00+09:00"
-      },
-      {
-        "title": "김도영, 연말 시상식 또 접수...프로야구대상 수상",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE4zU2ZUcC1MdUg1Q1Q2SXJMYURON1ZXVGhWMG5fQnNuSklzc25WZUdzTVlBM2drcUEyVjNrUmNkdzE4aEdkekllcnNRTF9oNWJKTUlBTzRVTElvQmk1RG9Zcw?oc=5",
-        "source": "KBC광주방송",
+        "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9KWFM2MFpyUlJjdGZrR1E2VTlseERNSVFpVUJOQVk3cUFkdV9HS3RWSUsyVzlFX05VZ2k3NDZweXpkXzdOdjR2UzJUSzlNdGhOT0hsUlpGODNVYWJ2OWxQcEx5YzRPZ1ZHeXc?oc=5",
+        "source": "천지일보",
         "category": "주요",
-        "team_ids": [],
+        "team_ids": [
+          "kbo-kia"
+        ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "9시간 전",
-        "published_iso": "2026-12-02T13:45:55+09:00"
+        "age_label": "2시간 전",
+        "published_iso": "2026-12-02T20:34:56+09:00"
       }
     ],
     "MLB": [
       {
-        "title": "파드레스, Jarren Duran 인수",
+        "title": "MLB 노사협상 결렬, 5년 만에 직장폐쇄…FA·트레이드 전면 중단",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQSWlxQ25JSHV2ZXJQRUJRRTNoX25GcTM4eERtdXhiVTVSTjd6WnJlZGlzUVhPVFpscWdTcnh3aHF2MDc2NDBfUkVNQUZXOEJiUkRRaTk0SmFDMnBpeEtaRFlOaUl0eW02TTY5ODJ0WEhrMmJnbWIzc0t3NXZydlBBQW1OMkszNWs4bDZRWmd3bzRaQkk?oc=5",
+        "source": "국제신문",
+        "category": "주요",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "3시간 전",
+        "published_iso": "2026-12-02T19:26:00+09:00"
+      },
+      {
+        "title": "메이저리그 직장폐쇄 돌입…구자욱 '사실상 국내 잔류'",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5veUdOUVI0aGJ0MDFmQkJGTmt3b1NqRVJnS3BrZWxuNXd0dzFxUmYzY1M3b0lyeFVuODU0ZzEwU1A5b2FFRTN6NFFzUUZWam1vOUNsMHdCcjBUWEJrNi1SbmhnS3VIVFFlX1c2NUpUVGp1SGUzQURvZNIBeEFVX3lxTE1VQ2NQa0owLXkwaHNfVzVsdUNkMDU0WFVDWHl2YVIzMWNvSVFkN1UyN0owZEhPWEdrSDEtWjk0MmxXTWRIWDIxbFNSc1MwcnhMZFVBVWkwTGI1ZjBtNzVHMzZzT1JZYnVrdWtGYjI2T2tzaURGelliUw?oc=5",
+        "source": "MBC 뉴스",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "2시간 전",
+        "published_iso": "2026-12-02T20:51:45+09:00"
+      },
+      {
+        "title": "샌디에이고, 보스턴과의 트레이드로 외야수 자렌 듀란 영입",
         "original_title": "Padres Acquire Jarren Duran",
         "link": "https://www.mlbtraderumors.com/2026/12/padres-to-acquire-jarren-duran.html",
         "source": "MLBTR",
         "category": "이적",
         "team_ids": [
-          "mlb-sd"
+          "mlb-sd",
+          "mlb-bos"
         ],
         "is_favorite": false,
         "translated": true,
@@ -134,7 +153,49 @@
         "published_iso": "2026-12-02T13:59:01+09:00"
       },
       {
-        "title": "브루어스는 가렛 스톨링을 애스트로스로 트레이드했습니다.",
+        "title": "메츠, 유망주 카슨 벤지와 8년 연장 계약 체결",
+        "original_title": "Mets Sign Carson Benge To Eight-Year Contract Extension",
+        "link": "https://www.mlbtraderumors.com/2026/12/mets-carson-benge-agree-to-extension.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [
+          "mlb-nym"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "9시간 전",
+        "published_iso": "2026-12-02T13:55:38+09:00"
+      },
+      {
+        "title": "워싱턴, FA 우완 투수 닉 피베타 영입",
+        "original_title": "Nationals Sign Nick Pivetta",
+        "link": "https://www.mlbtraderumors.com/2026/12/nationals-to-sign-nick-pivetta.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [
+          "mlb-wsh"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "10시간 전",
+        "published_iso": "2026-12-02T12:05:11+09:00"
+      },
+      {
+        "title": "시카고 컵스, 좌완 투수 라이언 야브로 영입",
+        "original_title": "Cubs Sign Ryan Yarbrough",
+        "link": "https://www.mlbtraderumors.com/2026/12/cubs-to-sign-ryan-yarbrough.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [
+          "mlb-chc"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-02T11:35:55+09:00"
+      },
+      {
+        "title": "밀워키, 투수 개럿 스탈링스 휴스턴으로 트레이드",
         "original_title": "Brewers Trade Garrett Stallings To Astros",
         "link": "https://www.mlbtraderumors.com/2026/12/brewers-trade-garrett-stallings-to-astros.html",
         "source": "MLBTR",
@@ -149,155 +210,21 @@
         "published_iso": "2026-12-02T13:58:51+09:00"
       },
       {
-        "title": "메츠, 카슨 벤지와 8년 계약 연장 체결",
-        "original_title": "Mets Sign Carson Benge To Eight-Year Contract Extension",
-        "link": "https://www.mlbtraderumors.com/2026/12/mets-carson-benge-agree-to-extension.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-nym"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "9시간 전",
-        "published_iso": "2026-12-02T13:55:38+09:00"
-      },
-      {
-        "title": "Ketel Marte 거래는 폐쇄 전에 예상되지 않습니다",
-        "original_title": "Ketel Marte Trade Not Expected Before Lockout",
-        "link": "https://www.mlbtraderumors.com/2026/12/latest-on-ketel-marte-2.html",
-        "source": "MLBTR",
-        "category": "이적",
+        "title": "포지·레스터 등 14명, MLB 명예의 전당 후보 신규 입성",
+        "original_title": "Posey, Lester headline 14 newcomers to Hall of Fame ballot",
+        "link": "https://www.mlb.com/news/2027-hall-of-fame-ballot-debuts",
+        "source": "MLB.com",
+        "category": "오피셜",
         "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "9시간 전",
-        "published_iso": "2026-12-02T13:35:44+09:00"
-      },
-      {
-        "title": "다이아몬드백스, 앤서니 반다와 마이너리그 계약 체결",
-        "original_title": "Diamondbacks Sign Anthony Banda To Minor League Deal",
-        "link": "https://www.mlbtraderumors.com/2026/12/diamondbacks-sign-anthony-banda-to-minor-league-deal.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-az"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "9시간 전",
-        "published_iso": "2026-12-02T13:23:01+09:00"
-      },
-      {
-        "title": "내셔널스, 닉 피베타 영입",
-        "original_title": "Nationals Sign Nick Pivetta",
-        "link": "https://www.mlbtraderumors.com/2026/12/nationals-to-sign-nick-pivetta.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-wsh"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "10시간 전",
-        "published_iso": "2026-12-02T12:05:11+09:00"
-      },
-      {
-        "title": "MLB 노사협상 결렬, 5년 만에 직장폐쇄…FA·트레이드 중단",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQSWlxQ25JSHV2ZXJQRUJRRTNoX25GcTM4eERtdXhiVTVSTjd6WnJlZGlzUVhPVFpscWdTcnh3aHF2MDc2NDBfUkVNQUZXOEJiUkRRaTk0SmFDMnBpeEtaRFlOaUl0eW02TTY5ODJ0WEhrMmJnbWIzc0t3NXZydlBBQW1OMkszNWs4bDZRWmd3bzRaQkk?oc=5",
-        "source": "국제신문",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "3시간 전",
-        "published_iso": "2026-12-02T19:26:00+09:00"
-      },
-      {
-        "title": "컵스, 라이언 야브로 영입",
-        "original_title": "Cubs Sign Ryan Yarbrough",
-        "link": "https://www.mlbtraderumors.com/2026/12/cubs-to-sign-ryan-yarbrough.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-chc"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "11시간 전",
-        "published_iso": "2026-12-02T11:35:55+09:00"
+        "age_label": "19시간 전",
+        "published_iso": "2026-12-02T03:44:00+09:00"
       }
     ],
     "NPB": [
       {
-        "title": "143 선수가 자유계약, 전 홈루 타왕의 거취 결정 한신이 선발 보강, MLB 이상 사태… 2일의 거취",
-        "original_title": "143選手が自由契約、元本塁打王の去就決定 阪神が先発補強、MLB異常事態…2日の去就（Full-Count）",
-        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBsVVExcHN1TnBkZjF0TGE2bmx3X21RNE9yWWlXdDg1eWtjUjVpSG85cnRtVi1DaVA3dHNzRkwxRDlOQ2JZMHJCWUxCSUhseHhJcnAzTWFWSktkVHEyVi1vWVNleUxqNXp5SHpRNjFZWDVLSk1YVW1aNnBCUGFxZ1E?oc=5",
-        "source": "Yahoo!ニュース",
-        "category": "이적",
-        "team_ids": [
-          "npb-tigers"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "3시간 전",
-        "published_iso": "2026-12-02T19:05:25+09:00"
-      },
-      {
-        "title": "《프로야구·계약갱개》 세이부의 스미다 치이치로는 2억 6000만엔 내계 개막 투수",
-        "original_title": "《プロ野球・契約更改》西武の隅田知一郎は2億6000万円 来季開幕投手",
-        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1CV0M4YTJwbzVuSV9fa0pWVHZSS2hNSFRsTk12REQyOWVDSk84Q091YWJUWVlaMzlJUXA4SWxJWWV2cHhFeWt3VGhkd2ROS3hmTnRLYUxKcjd2dw?oc=5",
-        "source": "上毛新聞電子版",
-        "category": "이적",
-        "team_ids": [
-          "npb-lions"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "11시간 전",
-        "published_iso": "2026-12-02T11:30:00+09:00"
-      },
-      {
-        "title": "NPB, 자유계약 선수를 공시 고조노 카이토라 총 143명",
-        "original_title": "NPB、自由契約選手を公示 小園海斗ら計143人（サンケイスポーツ）",
-        "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPNGhaMFlUWklMQVBxZ04tQ3NsaHVvczBMc1dOOEo4S2Z4UlY0SjNvVzh3RnFBbHpOSVpXTTdoNzAtR0xEcUlQY3dNeGE3ZjJWQVdpUDRyYkdLYjZXcWRXck02QUlaLTVsOEc3VlBqUHpvZFltQWJrdzJueEtEaEFqR3dwelJZRjdsQWNacDB6YUtGcS13Uzc1VndXWFpteVduVEJZc3RWbllQUktkV3pZb21BN2pEb1J3RHB5M3gtaTZtTk1VTkZ6ZjRhWUU?oc=5",
-        "source": "Yahoo!ニュース",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "4시간 전",
-        "published_iso": "2026-12-02T18:33:00+09:00"
-      },
-      {
-        "title": "'육성선수의 대반전' 마키하라, 연봉 100배 이상 폭등…이치로·야마모토급 기록",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBqZVBFSU5nZHJwUUx4Q21RWk1lOGZHTTVvdkdNRDZLZDNVQ2R3TnBOLUF4RURhV0phUXJMRzhRbHZGdzNOazJvaXdWSThacUFNeU5tY19nbXpiOWs?oc=5",
-        "source": "일간스포츠",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "11시간 전",
-        "published_iso": "2026-12-02T11:30:00+09:00"
-      },
-      {
-        "title": "《프로야구·계약갱개》 일본햄의 노무라 유키(군마·이세자키 사카이 니시나카 출신)는 3200만 증가 최다 17홈런, 61타점",
-        "original_title": "《プロ野球・契約更改》日本ハムの野村佑希（群馬・伊勢崎境西中出身）は3200万増 最多17本塁打、61打点",
-        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1QdHhnRDVmeDdrNnJqQ0dQLWh3ZzFSVWozRnZVU0VFMXFOYVNFSmQya3BSUnBFZERuLUxac2FvQ19sUXNnYk5Yb0pRSE05QkF4MWhYcUVILU5mQQ?oc=5",
-        "source": "上毛新聞電子版",
-        "category": "이적",
-        "team_ids": [
-          "npb-fighters"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "11시간 전",
-        "published_iso": "2026-12-02T11:30:00+09:00"
-      },
-      {
-        "title": "NPB가 자유계약 선수 143명을 공시 롯데 소토, 야쿠르트 키하다 등 거인이 가장 많은 17명",
+        "title": "NPB, 자유계약선수 143명 공시…요미우리 최다 17명 포함",
         "original_title": "NPBが自由契約選手143人を公示　ロッテ・ソト、ヤクルト・キハダら　巨人が最多の17人",
         "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFB0a0VHOW9DQktHSVVlT0ZFbmhWRTdtRV9ZcnNDejNoNWUxTzRIeEVzVEUzT2I0VDZ2UUZ0WGpTTTVhM0d1S3NqeWExTEZJbmk1M1J4M3lVMUgtMHNVYjdvbkZCaEN1Mk9MSmtudFRUdmvSAXhBVV95cUxQODcyTUhpX1BWanRDOXc5X0ZWMmF2c2FLaC11YmRsU0ZhVTY3Qm1BQVA4MzlPYjhxTWlQWUFFYTJWaWkwUi1QSHl6WWhxcm42dFMta2NQWnNOSmVPdVhucjVlNXczeURsUmJpVk1ET19UTnBac0RxXzg?oc=5",
         "source": "日刊スポーツ",
@@ -313,28 +240,101 @@
         "published_iso": "2026-12-02T10:39:00+09:00"
       },
       {
-        "title": "'미쳤다 vs 자연스럽다'...구자욱, 원태인 평균 연봉이 40~50억? NPB에서도 최정상급",
+        "title": "한신, 롯데 FA 투수 오지마 가즈야와 입단 합의",
+        "original_title": "プロ野球 阪神が小島和哉と契約合意 ロッテからFA権行使",
+        "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE4yWHZTXzdscDlkNG9NVmo3YWZlQ240dzhYdGNrOE1xVnhMdFRsTG1XMkFkY1JvVDFVd2ljU3VCNENDZlFYTERaTzV4ZHBXMUxIU3YwaThWY2ZxVFVNYzJR?oc=5",
+        "source": "NHKニュース",
+        "category": "이적",
+        "team_ids": [
+          "npb-tigers",
+          "npb-marines"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "6시간 전",
+        "published_iso": "2026-12-02T16:57:13+09:00"
+      },
+      {
+        "title": "한신, FA 외야수 우에바야시 세이지 계약 공식 발표",
+        "original_title": "【阪神】NPBがFA上林誠知の契約締結合意を公示 今オフ第１号 公式ホームページにも掲載（日刊スポーツ）",
+        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE44cFJjX0VrZDBnOTBWMUFBX3ZBX1o0Qk9tSnlQaVA0RUZzSWJOdTdkVFBjdWVMTG9mQnctRzBvMEY1cXpGNGhhaXJ5b2Y1STdqZlZpYnBSXzJGTjJBZDVZTTZYaGFkZlA0VERISWRfU21NYWwyODB0aEVDS0htZTQ?oc=5",
+        "source": "Yahoo!ニュース",
+        "category": "이적",
+        "team_ids": [
+          "npb-tigers"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "4시간 전",
+        "published_iso": "2026-12-02T18:07:57+09:00"
+      },
+      {
+        "title": "세이부 스미다 치히로, 2억 6000만 엔에 연봉 계약",
+        "original_title": "《プロ野球・契約更改》西武の隅田知一郎は2億6000万円 来季開幕投手",
+        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1CV0M4YTJwbzVuSV9fa0pWVHZSS2hNSFRsTk12REQyOWVDSk84Q091YWJUWVlaMzlJUXA4SWxJWWV2cHhFeWt3VGhkd2ROS3hmTnRLYUxKcjd2dw?oc=5",
+        "source": "上毛新聞電子版",
+        "category": "이적",
+        "team_ids": [
+          "npb-lions"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-02T11:30:00+09:00"
+      },
+      {
+        "title": "마키하라, 육성선수에서 연봉 100배 이상 폭등…이치로급 기록",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1oWUdQbGRveEoydmRnY3hXYi1hZEZDbEdwaUYwQUJ0amFrR1ZsYnJKaUZBUlB2MXgtVGwtd05vYWZPT1d2SElrMXBsUC16dTRwTjFDV3BoR3pIaHR6WTRkZ0ZLME1rNldUT1cyS2t1X2x2NmJxRWV5OUs5UQ?oc=5",
-        "source": "www.maniareport.com",
+        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBqZVBFSU5nZHJwUUx4Q21RWk1lOGZHTTVvdkdNRDZLZDNVQ2R3TnBOLUF4RURhV0phUXJMRzhRbHZGdzNOazJvaXdWSThacUFNeU5tY19nbXpiOWs?oc=5",
+        "source": "일간스포츠",
         "category": "이적",
         "team_ids": [],
         "is_favorite": false,
         "translated": false,
-        "age_label": "17시간 전",
-        "published_iso": "2026-12-02T05:44:41+09:00"
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-02T11:30:00+09:00"
       },
       {
-        "title": "【프로야구 은퇴·퇴단 특집 2026】은퇴, 퇴단, 자유계약, 전력외 통고, 트레이드, FA, 이번 시즌의 현역 은퇴·퇴단 선수 일람 | 야구 정리 - 주간 베이스볼 ONLINE",
-        "original_title": "【プロ野球 引退・退団特集2026】引退、退団、自由契約、戦力外通告、トレード、FA、今季の現役引退・退団選手一覧 | 野球まとめ - 週刊ベースボールONLINE",
-        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1FZTRGSkxaZzBDWVlhX3dqLXVQRkV6bGQ5TGxJUVhhUGthaXFlMFpVdTVSSGZMajBnV1lBeVV2bXNRVHlxVWtIMHFETnNhdGIwMDZ1TjRpUzExWXFvYVNWVWZ1RTk0LXlUNkVUc1FJd0U5Sk1mWnA4bzVn0gF_QVVfeXFMTW0xV1E5bndFbGxpRFNBWVZ0V2dCR3FIbFM4RkM5UUhaMTlRNGVhTklsdUsxckNfSDYtVi1wSzBRcFhSOER4MGV3TWlWNm5UNkFfVnd4Sk5PckxzNE5ncUwtQ2tCNEZIZzJpZFlieU1ySVhFS0laTHVDeFNDdVlVdw?oc=5",
-        "source": "週刊ベースボールONLINE",
+        "title": "닛폰햄 노무라 유키, 3200만 엔 인상…17홈런·61타점 활약",
+        "original_title": "《プロ野球・契約更改》日本ハムの野村佑希（群馬・伊勢崎境西中出身）は3200万増 最多17本塁打、61打点",
+        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1QdHhnRDVmeDdrNnJqQ0dQLWh3ZzFSVWozRnZVU0VFMXFOYVNFSmQya3BSUnBFZERuLUxac2FvQ19sUXNnYk5Yb0pRSE05QkF4MWhYcUVILU5mQQ?oc=5",
+        "source": "上毛新聞電子版",
         "category": "이적",
-        "team_ids": [],
+        "team_ids": [
+          "npb-fighters"
+        ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-02T21:23:36+09:00"
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-02T11:30:00+09:00"
+      },
+      {
+        "title": "라쿠텐 무네야마, 5200만 엔에 연봉 재계약",
+        "original_title": "楽天・宗山は５２００万円＝プロ野球・契約更改",
+        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9jOG5kcnA2Wkk1bUFTcU5KQmhzaGk1T0NIMkt2NlhHT2VPR3lvOWcxUldoN2Ztdzdudk9oQWczcEVyNVpwQ3UwWFA5eE1mQkhWakZhRg?oc=5",
+        "source": "時事通信ニュース",
+        "category": "이적",
+        "team_ids": [
+          "npb-eagles"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "5시간 전",
+        "published_iso": "2026-12-02T17:13:00+09:00"
+      },
+      {
+        "title": "소프트뱅크 신인왕 마에다 유, 연봉 4500만 엔 인상",
+        "original_title": "新人王の前田悠は4500万円増 柳町の背番号は7に―プロ野球契約更改・ソフトバンク（時事通信）",
+        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBFN282UEhfbUNJbk11RmFYelVHWEx0bXVaWkN5SVY4MFRiWEpEX3B1c3hLa0xnTzhXMnM0cTE5WWVHcURQMFh5VkNiMU9GRHZOdkVCLWZGTzFfTEpZeXR3UkRFU1VMLU1uZjJERXl5Y1hSeGlCX2hPQUtrNEU1ZDg?oc=5",
+        "source": "Yahoo!ニュース",
+        "category": "이적",
+        "team_ids": [
+          "npb-hawks"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "4시간 전",
+        "published_iso": "2026-12-02T18:49:45+09:00"
       }
     ]
   },
