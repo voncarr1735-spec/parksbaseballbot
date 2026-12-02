@@ -1,0 +1,17 @@
+{
+  "name": "Baseball Daily Briefing",
+  "short_name": "야구 브리핑",
+  "description": "KBO · MLB · NPB 일일 뉴스, AI 3줄 브리핑 및 구단 공식 유튜브 대시보드",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

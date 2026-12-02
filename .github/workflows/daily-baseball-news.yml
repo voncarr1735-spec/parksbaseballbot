@@ -49,18 +49,14 @@ jobs:
           python -m venv .venv
           .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
 
-      # 수집 직후 AI 없는 1차본을 바로 push(대시보드 즉시 반영) → Gemini 정리본을 이어서 push.
-      - name: Collect news & YouTube, publish quick data, then AI-curated data
+      # 단일 Python 실행으로 수집 → 1차/AI 대시보드 푸시 → 텔레그램 발송까지 처리 (중복 기동 제거).
+      - name: Collect news & YouTube, publish dashboard data, and notify Telegram
         env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DISPATCH_FAVORITE_TEAMS: ${{ github.event.inputs.favorite_teams }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          .venv/bin/python main.py --collect-only --publish
-
-      - name: Send Telegram briefing cards
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: .venv/bin/python main.py --notify-only
+          .venv/bin/python main.py --publish

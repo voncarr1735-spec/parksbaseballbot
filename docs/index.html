@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="야구 브리핑" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <title>BASEBALL DAILY BRIEFING</title>
   <style>
     :root {
@@ -354,6 +360,51 @@
     }
 
     /* Filter Chips */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 34px 9px 13px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: rgba(96, 165, 250, 0.55);
+    }
+
+    .search-input::placeholder {
+      color: #64748b;
+    }
+
+    .search-clear {
+      display: none;
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--text);
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      line-height: 20px;
+      text-align: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .search-clear.show { display: block; }
+
     .filters {
       display: flex;
       gap: 7px;
@@ -777,6 +828,16 @@
     </nav>
 
     <section class="strip" id="score-strip" aria-label="경기 및 캠프 현황"></section>
+    <div class="search-wrap">
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="🔍 선수·구단·키워드 빠른 검색..."
+        autocomplete="off"
+      />
+      <button type="button" id="search-clear" class="search-clear" aria-label="검색어 지우기">×</button>
+    </div>
     <section class="filters" id="filter-bar" aria-label="카테고리 필터"></section>
     <section class="news-list" id="news-list" aria-live="polite"></section>
 
@@ -831,7 +892,7 @@
         GitHub <strong>Fine-grained 토큰(PAT)</strong>을 본인 기기 브라우저에 1번만 저장해 주세요.<br />
         • <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 발급 페이지 열기 ↗</a><br />
         • Repository access: <strong>Only select repositories → parksbaseballbot</strong><br />
-        • Repository permissions: <strong>Actions → Read and write</strong><br />
+        • Repository permissions: <strong>Actions → Read and write</strong> (선택: <strong>Contents → Read-only</strong> 추가 시 더 빠르고 넉넉한 한도 적용)<br />
         <em>※ 크롬/사파리와 텔레그램 내장 브라우저는 저장소가 따로 분리되므로 자주 여는 브라우저에서 저장해 주세요.</em>
       </p>
       <div class="modal-status" id="pat-status"></div>
@@ -850,6 +911,7 @@
     const WORKFLOW_FILE = "daily-baseball-news.yml";
     const PAT_STORAGE_KEY = "baseball_dashboard_gh_pat";
     const FAV_STORAGE_KEY = "baseball_dashboard_fav_teams";
+    const CACHE_STORAGE_KEY = "baseball_dashboard_cached_data";
 
     const CATEGORIES = ["전체", "이적", "캠프", "로스터", "오피셜", "경기", "주요"];
     const CAMP_GUIDES = {
@@ -882,7 +944,9 @@
       modalLeague: "KBO",
       league: "KBO",
       category: "전체",
+      query: "",
       onlyFavorites: false,
+      tokenCanReadContents: true,
       pollingTimer: null,
       pollSeq: 0,
       lastLoadAt: 0,
@@ -1101,10 +1165,20 @@
         items = items.filter((item) => item.category === state.category);
       }
 
+      const q = state.query.trim().toLowerCase();
+      if (q) {
+        items = items.filter((item) => {
+          const hay = `${item.title || ""} ${item.original_title || ""} ${item.source || ""} ${item.category || ""}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
       if (items.length === 0) {
-        list.innerHTML = state.onlyFavorites
-          ? `<div class="empty-state">현재 수집된 기사 중 선택한 응원 구단 기사가 없습니다.<br /><strong>⭐ 응원구단 → 저장 + 텔레그램 반영</strong>을 누르면 해당 구단 맞춤 뉴스를 추가로 수집합니다.</div>`
-          : `<div class="empty-state">해당 조건의 주요 뉴스가 없습니다.</div>`;
+        list.innerHTML = q
+          ? `<div class="empty-state">'${escapeHtml(state.query.trim())}' 검색 결과가 없습니다.</div>`
+          : state.onlyFavorites
+            ? `<div class="empty-state">현재 수집된 기사 중 선택한 응원 구단 기사가 없습니다.<br /><strong>⭐ 응원구단 → 텔레그램 반영(재수집)</strong>을 누르면 해당 구단 맞춤 뉴스를 추가로 수집합니다.</div>`
+            : `<div class="empty-state">해당 조건의 주요 뉴스가 없습니다.</div>`;
         return;
       }
 
@@ -1177,7 +1251,13 @@
       const strip = document.getElementById("yt-strip");
       const titleEl = document.getElementById("yt-section-title");
       const subtitle = document.getElementById("yt-subtitle");
-      const videos = (state.data?.youtube && state.data.youtube[state.league]) || [];
+      const rawVideos = (state.data?.youtube && state.data.youtube[state.league]) || [];
+      const q = state.query.trim().toLowerCase();
+      const videos = q
+        ? rawVideos.filter((v) =>
+            `${v.title || ""} ${v.channel || ""}`.toLowerCase().includes(q)
+          )
+        : rawVideos;
 
       const ytHeaders = {
         KBO: "🎥 🇰🇷 KBO 10개 구단 공식 유튜브",
@@ -1327,19 +1407,41 @@
       } catch (_) {}
     }
 
-    async function fetchJson(url, options = {}) {
+    async function fetchJsonWithStatus(url, options = {}) {
       try {
         const resp = await fetch(url, { cache: "no-store", ...options });
-        if (!resp.ok) return null;
-        return await resp.json();
+        if (!resp.ok) return { status: resp.status, data: null };
+        return { status: resp.status, data: await resp.json() };
       } catch (_) {
-        return null;
+        return { status: 0, data: null };
       }
     }
 
+    async function fetchJson(url, options = {}) {
+      const res = await fetchJsonWithStatus(url, options);
+      return res.data;
+    }
+
+    function hydrateCachedData() {
+      try {
+        const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+        if (!raw) return;
+        const cached = JSON.parse(raw);
+        if (!cached || !cached.leagues) return;
+        state.data = cached;
+        const localFavs = loadLocalFavorites();
+        if (localFavs !== null) {
+          state.favorites = localFavs;
+        } else if (Array.isArray(cached.favorite_teams)) {
+          state.favorites = cached.favorite_teams;
+        }
+        renderAll();
+      } catch (_) {}
+    }
+
     // Read the freshest docs/data.json available.
-    // 1) GitHub API straight from the repo (no CDN delay). With a saved token the request is
-    //    authenticated (5,000/h) instead of sharing the 60/h-per-IP anonymous quota.
+    // 1) GitHub API straight from the repo (no CDN delay). If a saved PAT lacks Contents:Read
+    //    (403), skip authed Contents calls for the rest of the session to avoid wasted round-trips.
     // 2) Only if the API is unavailable: CDN copies (raw / Pages), keeping whichever is newest.
     async function fetchLatestData() {
       const contentsUrl = () =>
@@ -1350,11 +1452,14 @@
       };
 
       const token = getToken();
-      if (token) {
-        const authed = await fetchJson(contentsUrl(), {
+      if (token && state.tokenCanReadContents) {
+        const authed = await fetchJsonWithStatus(contentsUrl(), {
           headers: { ...apiHeaders, Authorization: `Bearer ${token}` },
         });
-        if (authed) return authed;
+        if (authed.data) return authed.data;
+        if (authed.status === 403 || authed.status === 401) {
+          state.tokenCanReadContents = false;
+        }
       }
       const anon = await fetchJson(contentsUrl(), { headers: apiHeaders });
       if (anon) return anon;
@@ -1381,6 +1486,9 @@
       }
 
       state.data = nextData;
+      try {
+        localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(nextData));
+      } catch (_) {}
       const localFavs = loadLocalFavorites();
       if (localFavs !== null) {
         state.favorites = localFavs;
@@ -1415,7 +1523,11 @@
         await loadData();
         if (pollId !== state.pollSeq) return;
         if (state.data?.ai_status !== "pending") {
-          showToast("🎉 AI 정리본이 반영되었습니다!", "ok");
+          const msg =
+            state.data?.ai_status === "failed"
+              ? "⚠️ AI 정리가 지연·실패되어 기본 정리본으로 유지됩니다."
+              : "🎉 AI 정리본이 반영되었습니다!";
+          showToast(msg, state.data?.ai_status === "failed" ? "info" : "ok");
           setTimeout(hideToast, 5000);
           stopPolling();
           return;
@@ -1691,6 +1803,7 @@
         const result = await verifyGitHubToken(val);
         if (result.ok) {
           localStorage.setItem(PAT_STORAGE_KEY, val);
+          state.tokenCanReadContents = true;
           updateTokenBadge();
           closePatModal();
           showToast("✅ 토큰 연결 확인 및 저장 완료! 이제 ⚡ 지금 수집을 눌러보세요.", "ok");
@@ -1712,6 +1825,24 @@
       showToast("저장된 토큰을 삭제했습니다.", "info");
     });
 
+    // Search bar listeners (instant client-side filter)
+    const searchInput = document.getElementById("search-input");
+    const searchClear = document.getElementById("search-clear");
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      searchClear.classList.toggle("show", state.query.length > 0);
+      renderNews();
+      renderYouTube();
+    });
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      state.query = "";
+      searchClear.classList.remove("show");
+      renderNews();
+      renderYouTube();
+      searchInput.focus();
+    });
+
     // Returning to the tab/app (e.g. Telegram in-app browser): refresh silently.
     document.addEventListener("visibilitychange", async () => {
       if (document.visibilityState !== "visible" || state.pollingTimer) return;
@@ -1721,7 +1852,8 @@
         showToast("🔄 최신 데이터로 갱신되었습니다.", "ok");
         setTimeout(hideToast, 3000);
       } else if (state.data) {
-        renderNews(); // refresh "N분 전" labels
+        renderNews();
+        renderYouTube();
       }
       followPendingAi();
     });
@@ -1729,6 +1861,7 @@
     (async () => {
       updateTokenBadge();
       await loadTeamsCatalog();
+      hydrateCachedData();
       await loadData();
       followPendingAi();
     })();

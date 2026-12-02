@@ -21,6 +21,7 @@ from urllib.parse import quote_plus
 
 import feedparser
 import requests
+from requests.adapters import HTTPAdapter
 from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 KST = timezone(timedelta(hours=9))
@@ -33,11 +34,24 @@ TRANSLATE_TIMEOUT = 7
 TELEGRAM_TIMEOUT = 15
 MAX_ARTICLE_AGE_HOURS = 36
 MAX_WORKERS = 16
-USER_AGENT = "BaseballNewsBot/7.0 (+https://github.com)"
+USER_AGENT = "BaseballNewsBot/8.0 (+https://github.com)"
 # Gemini: low thinking keeps curation fast (and cheaper); hard caps keep a slow call from blocking the run.
 GEMINI_THINKING_LEVEL_DEFAULT = "low"
 GEMINI_FAST_TIMEOUT_SEC = 40.0
 GEMINI_TOTAL_WAIT_SEC = 80.0
+
+
+def build_http_session() -> requests.Session:
+    """Create a thread-safe keep-alive HTTP session for connection reuse across RSS/YouTube hosts."""
+    session = requests.Session()
+    adapter = HTTPAdapter(pool_connections=20, pool_maxsize=24)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    session.headers.update({"User-Agent": USER_AGENT})
+    return session
+
+
+HTTP_SESSION = build_http_session()
 
 DEFAULT_DASHBOARD_URL = "https://voncarr1735-spec.github.io/parksbaseballbot/"
 TEAMS_CATALOG_PATH = Path("docs/teams.json")
@@ -134,7 +148,7 @@ NOISE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
 
 NPB_EXCLUDE_KBO_PATTERN = re.compile(
     r"아시아\s*쿼터|아쿼|신아시아|アジア枠|韓国プロ野球|KBO|"
-    r"SSG|랜더스|KIA|타이거즈|LG\s*트윈스|삼성\s*라이온즈|두산\s*베어스|"
+    r"SSG|랜더스|KIA\s*타이거즈|기아\s*타이거즈|LG\s*트윈스|삼성\s*라이온즈|두산\s*베어스|"
     r"KT\s*위즈|롯데\s*자이언츠|한화\s*이글스|NC\s*다이노스|키움\s*히어로즈|"
     r"한국\s*프로야구|독립리그\s*MVP.*계약",
     re.IGNORECASE,
@@ -429,7 +443,7 @@ def translate_to_korean(text: str, source_lang: str) -> tuple[str, bool]:
         return text, False
 
     try:
-        resp = requests.get(
+        resp = HTTP_SESSION.get(
             "https://translate.googleapis.com/translate_a/single",
             params={
                 "client": "gtx",
@@ -485,7 +499,7 @@ def translate_batch_to_korean(texts: list[str], source_lang: str) -> list[tuple[
     joined = "\n".join(cleaned_inputs)
     if len(joined) <= 3800:
         try:
-            resp = requests.get(
+            resp = HTTP_SESSION.get(
                 "https://translate.googleapis.com/translate_a/single",
                 params={
                     "client": "gtx",
@@ -537,7 +551,7 @@ def fetch_feed_entries(
 ) -> list[dict[str, Any]]:
     """Fetch, filter, score, and tag RSS entries from a single feed."""
     headers = {"User-Agent": USER_AGENT}
-    resp = requests.get(feed_cfg["url"], headers=headers, timeout=RSS_TIMEOUT)
+    resp = HTTP_SESSION.get(feed_cfg["url"], headers=headers, timeout=RSS_TIMEOUT)
     resp.raise_for_status()
     parsed = feedparser.parse(resp.content)
 
@@ -813,12 +827,43 @@ def curate_with_gemini(
         "category는 반드시 이적, 캠프, 로스터, 오피셜, 경기, 주요 중 하나만 사용."
     )
 
+    response_schema = {
+        "type": "object",
+        "properties": {
+            "briefing": {"type": "array", "items": {"type": "string"}},
+            "leagues": {
+                "type": "object",
+                "properties": {
+                    lg: {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "index": {"type": "integer"},
+                                "title": {"type": "string"},
+                                "category": {"type": "string"},
+                            },
+                            "required": ["index", "title", "category"],
+                        },
+                    }
+                    for lg in ("KBO", "MLB", "NPB")
+                },
+                "required": ["KBO", "MLB", "NPB"],
+            },
+        },
+        "required": ["briefing", "leagues"],
+    }
+
     prompt_text = "\n".join(prompt_lines)
     thinking_level = os.getenv("GEMINI_THINKING_LEVEL", GEMINI_THINKING_LEVEL_DEFAULT).strip().lower()
     t_call = time.monotonic()
     try:
-        # Fast path: low thinking + hard timeout (thinking time dominated the old ~30s latency).
-        fast_kwargs: dict[str, Any] = {"timeout": GEMINI_FAST_TIMEOUT_SEC}
+        # Fast path: low thinking + structured JSON output + hard timeout.
+        fast_kwargs: dict[str, Any] = {
+            "timeout": GEMINI_FAST_TIMEOUT_SEC,
+            "response_mime_type": "application/json",
+            "response_format": response_schema,
+        }
         if thinking_level and thinking_level != "default":
             fast_kwargs["generation_config"] = {"thinking_level": thinking_level}
         interaction = client.interactions.create(
@@ -908,7 +953,7 @@ def resolve_youtube_channel_id(handle: str) -> str | None:
     clean_handle = handle if handle.startswith("@") else f"@{handle}"
     url = f"https://www.youtube.com/{clean_handle}"
     try:
-        resp = requests.get(
+        resp = HTTP_SESSION.get(
             url,
             headers={
                 "User-Agent": (
@@ -952,7 +997,7 @@ def fetch_raw_youtube_videos(
 
     rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={resolved_id}"
     try:
-        resp = requests.get(rss_url, headers={"User-Agent": USER_AGENT}, timeout=YOUTUBE_TIMEOUT)
+        resp = HTTP_SESSION.get(rss_url, headers={"User-Agent": USER_AGENT}, timeout=YOUTUBE_TIMEOUT)
         resp.raise_for_status()
         parsed = feedparser.parse(resp.content)
     except Exception as exc:  # noqa: BLE001
@@ -1114,7 +1159,7 @@ def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
 
     for date_str in dates_to_check:
         try:
-            resp = requests.get(
+            resp = HTTP_SESSION.get(
                 "https://statsapi.mlb.com/api/v1/schedule",
                 params={"sportId": 1, "date": date_str},
                 headers={"User-Agent": USER_AGENT},
@@ -1418,7 +1463,7 @@ def send_telegram_messages(
         if idx == len(messages) - 1:
             payload["reply_markup"] = keyboard
 
-        resp = requests.post(url, json=payload, timeout=TELEGRAM_TIMEOUT)
+        resp = HTTP_SESSION.post(url, json=payload, timeout=TELEGRAM_TIMEOUT)
         if not resp.ok:
             raise RuntimeError(
                 f"Telegram API error ({resp.status_code}): {resp.text}"
@@ -1574,9 +1619,15 @@ def main() -> int:
     now_utc = datetime.now(timezone.utc)
     now_kst = now_utc.astimezone(KST)
 
-    # Fetch news RSS, YouTube RSS (23+ channels), and MLB official scores ALL IN PARALLEL!
+    # Fetch news RSS, YouTube RSS (23+ channels), and MLB official scores ALL IN PARALLEL.
+    # As soon as news RSS returns (~2s), immediately launch Gemini + quick translation
+    # while YouTube & MLB scores finish in the background!
     t_fetch = time.monotonic()
-    with ThreadPoolExecutor(max_workers=3) as stage_pool:
+    publish = args.publish and not args.dry_run
+    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH]
+
+    ai_call: BackgroundCall | None = None
+    with ThreadPoolExecutor(max_workers=4) as stage_pool:
         news_fut = stage_pool.submit(
             collect_all_candidates_parallel, catalog, favorite_set, now_utc, 16, 2
         )
@@ -1586,70 +1637,51 @@ def main() -> int:
         mlb_fut = stage_pool.submit(fetch_mlb_official_scores, now_utc)
 
         candidates_by_league = news_fut.result()
+        news_sec = time.monotonic() - t_fetch
+
+        quick_input = copy.deepcopy(candidates_by_league) if gemini_api_key else candidates_by_league
+        if gemini_api_key:
+            ai_call = BackgroundCall(
+                curate_with_gemini,
+                candidates_by_league,
+                catalog=catalog,
+                favorite_ids=favorite_set,
+                api_key=gemini_api_key,
+                model=gemini_model,
+                max_per_league=args.max_per_league,
+            )
+
+        quick_fut = stage_pool.submit(
+            finalize_without_ai,
+            quick_input,
+            catalog,
+            favorite_set,
+            args.max_per_league,
+        )
+
+        quick_news = quick_fut.result()
         videos_by_league = yt_fut.result()
         mlb_scores = mlb_fut.result()
     fetch_sec = time.monotonic() - t_fetch
 
-    publish = args.publish and not args.dry_run
-    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH]
-
-    # Phase 1 (quick): start Gemini in the background, and meanwhile publish a non-AI version
-    # (batch machine translation + fuzzy dedup, ~1s) so the dashboard updates within seconds.
-    t_quick = time.monotonic()
-    quick_input = copy.deepcopy(candidates_by_league) if gemini_api_key else candidates_by_league
-    ai_call: BackgroundCall | None = None
-    if gemini_api_key:
-        ai_call = BackgroundCall(
-            curate_with_gemini,
-            candidates_by_league,
-            catalog=catalog,
-            favorite_ids=favorite_set,
-            api_key=gemini_api_key,
-            model=gemini_model,
-            max_per_league=args.max_per_league,
-        )
-
-    quick_news = finalize_without_ai(
-        quick_input,
-        catalog=catalog,
-        favorite_ids=favorite_set,
-        max_per_league=args.max_per_league,
-    )
-    ai_status = "pending" if ai_call else "off"
-    payload = export_web_dashboard_data(
-        quick_news,
-        videos_by_league,
-        mlb_scores,
-        ai_briefing=[],
-        favorite_ids=favorite_ids,
-        now_kst=now_kst,
-        ai_status=ai_status,
-    )
-    if publish:
-        git_publish(
-            publish_paths,
-            "chore: update baseball dashboard data" + (" (quick)" if ai_call else ""),
-        )
-    quick_at = time.monotonic() - t0
-    print(f"[TIMING] quick data {'published' if publish else 'written'} at {quick_at:.1f}s "
-          f"(phase took {time.monotonic() - t_quick:.1f}s)")
-
-    # Phase 2 (AI): wait for Gemini, then publish the curated version + 3-line briefing.
+    # If Gemini already finished while YouTube/quick ran, skip the intermediate quick push!
     news_by_league = quick_news
     ai_briefing: list[str] = []
-    t_ai = time.monotonic()
-    if ai_call:
+    ai_status = "off"
+    quick_at = time.monotonic() - t0
+    ai_wait_sec = 0.0
+
+    if ai_call and ai_call._done.is_set():
+        t_ai = time.monotonic()
         try:
-            ai_briefing, news_by_league = ai_call.result(timeout=GEMINI_TOTAL_WAIT_SEC)
+            ai_briefing, news_by_league = ai_call.result(timeout=1.0)
             ai_status = "done"
-            print("[OK] Gemini AI curation & deduplication completed.")
+            print("[OK] Gemini finished before quick publish; publishing single final commit.")
         except Exception as exc:  # noqa: BLE001
             ai_status = "failed"
             news_by_league = quick_news
-            print(
-                f"[WARN] Gemini curation failed, keeping the standard dedup/translation result: {exc}",
-                file=sys.stderr,
-            )
+            print(f"[WARN] Gemini curation failed: {exc}", file=sys.stderr)
+        ai_wait_sec = time.monotonic() - t_ai
         payload = export_web_dashboard_data(
             news_by_league,
             videos_by_league,
@@ -1661,13 +1693,57 @@ def main() -> int:
         )
         if publish:
             git_publish(publish_paths, "chore: update baseball dashboard data")
-    ai_wait_sec = time.monotonic() - t_ai
+    else:
+        ai_status = "pending" if ai_call else "off"
+        payload = export_web_dashboard_data(
+            quick_news,
+            videos_by_league,
+            mlb_scores,
+            ai_briefing=[],
+            favorite_ids=favorite_ids,
+            now_kst=now_kst,
+            ai_status=ai_status,
+        )
+        if publish:
+            git_publish(
+                publish_paths,
+                "chore: update baseball dashboard data" + (" (quick)" if ai_call else ""),
+            )
+        quick_at = time.monotonic() - t0
+        print(f"[TIMING] quick data {'published' if publish else 'written'} at {quick_at:.1f}s")
+
+        # Phase 2 (AI): wait for Gemini, then publish the curated version + 3-line briefing.
+        t_ai = time.monotonic()
+        if ai_call:
+            try:
+                ai_briefing, news_by_league = ai_call.result(timeout=GEMINI_TOTAL_WAIT_SEC)
+                ai_status = "done"
+                print("[OK] Gemini AI curation & deduplication completed.")
+            except Exception as exc:  # noqa: BLE001
+                ai_status = "failed"
+                news_by_league = quick_news
+                print(
+                    f"[WARN] Gemini curation failed, keeping the standard dedup/translation result: {exc}",
+                    file=sys.stderr,
+                )
+            payload = export_web_dashboard_data(
+                news_by_league,
+                videos_by_league,
+                mlb_scores,
+                ai_briefing=ai_briefing,
+                favorite_ids=favorite_ids,
+                now_kst=now_kst,
+                ai_status=ai_status,
+            )
+            if publish:
+                git_publish(publish_paths, "chore: update baseball dashboard data")
+        ai_wait_sec = time.monotonic() - t_ai
 
     counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
     yt_counts = ", ".join(f"{lg}={len(v)}" for lg, v in videos_by_league.items())
     print(
-        f"[TIMING] fetch={fetch_sec:.1f}s, quick_ready={quick_at:.1f}s, ai_wait={ai_wait_sec:.1f}s, "
-        f"total={time.monotonic() - t0:.1f}s ({counts}; yt: {yt_counts}; ai={ai_status})"
+        f"[TIMING] news={news_sec:.1f}s, fetch_all={fetch_sec:.1f}s, quick_ready={quick_at:.1f}s, "
+        f"ai_wait={ai_wait_sec:.1f}s, total={time.monotonic() - t0:.1f}s ({counts}; yt: {yt_counts}; ai={ai_status})"
     )
 
     if args.collect_only:
