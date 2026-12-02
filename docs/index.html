@@ -428,6 +428,23 @@
     .fa-detail {
       font-size: 0.73rem;
       color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tracker-source-link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.71rem;
+      white-space: nowrap;
+    }
+
+    .tracker-source-link:hover {
+      text-decoration: underline;
     }
 
     .fa-footnote {
@@ -1822,7 +1839,15 @@
                         <span class="slot-tag ${isAq ? "aq" : ""}">${isAq ? "아쿼" : escapeHtml(s.role)}</span>
                         <span class="slot-player ${muted ? "muted" : ""}">${escapeHtml(s.name)}</span>
                       </div>
-                      ${s.note ? `<div class="slot-note">${escapeHtml(s.note)}</div>` : ""}
+                      ${
+                        s.note || s.source_url
+                          ? `<div class="slot-note">${escapeHtml(s.note || "")}${
+                              s.source_url
+                                ? `${s.note ? " · " : ""}<a class="tracker-source-link" href="${escapeHtml(s.source_url)}" target="_blank" rel="noopener">공식기사 ↗</a>`
+                                : ""
+                            }</div>`
+                          : ""
+                      }
                     </div>
                     <div class="slot-right">
                       <span class="status-pill status-${escapeHtml(s.status)}">${escapeHtml(s.status)}</span>
@@ -1961,8 +1986,11 @@
               p.status === "미계약"
                 ? `<span class="fa-contract unsigned">협상 중</span>`
                 : `<span class="fa-contract">${escapeHtml(p.years)} ${escapeHtml(p.amount_text)}</span>`;
-            const detailHtml = p.detail
-              ? `<div class="fa-detail">${escapeHtml(p.detail)}</div>`
+            const sourceAnchor = p.source_url
+              ? `<a class="tracker-source-link" href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener">공식기사 ↗</a>`
+              : "";
+            const detailHtml = p.detail || sourceAnchor
+              ? `<div class="fa-detail"><span>${escapeHtml(p.detail || "")}</span>${sourceAnchor}</div>`
               : "";
 
             return `

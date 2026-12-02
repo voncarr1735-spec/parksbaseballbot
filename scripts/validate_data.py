@@ -1,0 +1,262 @@
+"""Automated CI validator for baseball-news-bot data integrity and core logic."""
+
+from __future__ import annotations
+
+import copy
+from datetime import datetime, timezone, timedelta
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+KST = timezone(timedelta(hours=9))
+UC_CHANNEL_RE = re.compile(r"^UC[0-9A-Za-z_-]{20,}$")
+
+
+def load_json(rel_path: str) -> object:
+    path = ROOT / rel_path
+    assert path.exists(), f"Missing required file: {rel_path}"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def validate_teams() -> dict[str, set[str]]:
+    data = load_json("docs/teams.json")
+    assert isinstance(data, dict), "docs/teams.json must be an object"
+    expected_counts = {"KBO": 10, "MLB": 30, "NPB": 12}
+    seen_ids: set[str] = set()
+    ids_by_league: dict[str, set[str]] = {}
+
+    for league, expected in expected_counts.items():
+        teams = data.get(league)
+        assert isinstance(teams, list), f"{league} must be a list"
+        assert len(teams) == expected, f"{league} expected {expected} teams, got {len(teams)}"
+        league_ids: set[str] = set()
+        for team in teams:
+            tid = team.get("id", "")
+            assert tid and tid not in seen_ids, f"Duplicate or empty team id: {tid}"
+            assert team.get("name") and team.get("short"), f"Missing name/short for {tid}"
+            assert isinstance(team.get("keywords"), list) and team["keywords"], f"Missing keywords for {tid}"
+            if league in ("KBO", "NPB"):
+                cid = str(team.get("youtube_channel_id") or "")
+                assert UC_CHANNEL_RE.match(cid), f"Invalid YouTube channel_id for {tid}: {cid!r}"
+            seen_ids.add(tid)
+            league_ids.add(tid)
+        ids_by_league[league] = league_ids
+
+    print(f"[OK] docs/teams.json validated (KBO=10, MLB=30, NPB=12, 22 KBO/NPB UC channel IDs)")
+    return ids_by_league
+
+
+def validate_fa2027(kbo_ids: set[str]) -> None:
+    data = load_json("docs/fa2027.json")
+    assert isinstance(data, dict), "docs/fa2027.json must be an object"
+    assert isinstance(data.get("updated_ts"), int), "docs/fa2027.json missing integer updated_ts"
+    players = data.get("players")
+    assert isinstance(players, list) and players, "docs/fa2027.json players must be a non-empty list"
+
+    seen_names: set[str] = set()
+    for p in players:
+        name = p.get("name", "")
+        assert name and name not in seen_names, f"Duplicate or empty FA player: {name}"
+        seen_names.add(name)
+        assert p.get("grade") in ("A", "B", "C"), f"Invalid grade for {name}: {p.get('grade')}"
+        assert p.get("status") in ("미계약", "잔류", "이적"), f"Invalid status for {name}: {p.get('status')}"
+        assert p.get("origin_team_id") in kbo_ids, f"Unknown origin_team_id for {name}: {p.get('origin_team_id')}"
+        if p["status"] in ("잔류", "이적"):
+            assert p.get("new_team_id") in kbo_ids, f"Invalid new_team_id for signed FA {name}"
+            assert p.get("new_team"), f"Missing new_team for signed FA {name}"
+        amount_eok = p.get("amount_eok", 0)
+        assert isinstance(amount_eok, (int, float)) and amount_eok >= 0, f"Invalid amount_eok for {name}"
+        if p.get("source_url"):
+            assert str(p["source_url"]).startswith(("http://", "https://")), f"Invalid source_url for {name}"
+
+    print(f"[OK] docs/fa2027.json validated ({len(players)} players, unique names & valid team IDs)")
+
+
+def validate_foreign2027(kbo_ids: set[str]) -> None:
+    data = load_json("docs/foreign2027.json")
+    assert isinstance(data, dict), "docs/foreign2027.json must be an object"
+    assert isinstance(data.get("updated_ts"), int), "docs/foreign2027.json missing integer updated_ts"
+    clubs = data.get("clubs")
+    assert isinstance(clubs, list) and len(clubs) == 10, "docs/foreign2027.json must have 10 KBO clubs"
+
+    seen_clubs: set[str] = set()
+    valid_statuses = {"신규", "재계약", "보류·협상", "미확정"}
+    total_slots = 0
+
+    for club in clubs:
+        tid = club.get("team_id", "")
+        assert tid in kbo_ids and tid not in seen_clubs, f"Invalid or duplicate club team_id: {tid}"
+        seen_clubs.add(tid)
+        slots = club.get("slots")
+        assert isinstance(slots, list) and len(slots) == 4, f"{tid} must have exactly 4 slots"
+        aq_slots = [s for s in slots if s.get("slot") == "아시아쿼터"]
+        assert len(aq_slots) == 1, f"{tid} must have exactly 1 아시아쿼터 slot"
+
+        confirmed_names: set[str] = set()
+        for slot in slots:
+            total_slots += 1
+            assert slot.get("role") in ("투수", "타자"), f"Invalid role in {tid}: {slot}"
+            assert slot.get("status") in valid_statuses, f"Invalid status in {tid}: {slot}"
+            name = str(slot.get("name") or "").strip()
+            assert name, f"Empty slot name in {tid}"
+            if slot["status"] in ("신규", "재계약"):
+                norm = re.sub(r"\s+", "", name).lower()
+                assert norm not in confirmed_names, f"Duplicate confirmed player in {tid}: {name}"
+                confirmed_names.add(norm)
+            if slot.get("source_url"):
+                assert str(slot["source_url"]).startswith(("http://", "https://")), f"Invalid source_url in {tid}"
+
+    print(f"[OK] docs/foreign2027.json validated (10 clubs, {total_slots} slots, zero duplicate players)")
+
+
+def validate_other_json() -> None:
+    favs = load_json("docs/favorites.json")
+    assert isinstance(favs, dict) and isinstance(favs.get("favorite_teams"), list), "Invalid docs/favorites.json"
+    manifest = load_json("docs/manifest.json")
+    assert isinstance(manifest, dict) and manifest.get("name"), "Invalid docs/manifest.json"
+    print("[OK] docs/favorites.json and docs/manifest.json validated")
+
+
+def validate_main_logic() -> None:
+    import main as bot
+
+    # 1) PR / hospital MOU fluff must be filtered out as noise
+    assert bot.is_noise_headline(
+        "광주센트럴병원, KIA 타이거즈와 지정병원 협약 체결… 고길석 대표원장·심재학 단장"
+    ), "Hospital MOU PR headline must be filtered as noise"
+
+    # 2) 'FA' regex must not match English 'Fame'
+    cat, _ = bot.classify_and_score(
+        "Posey, Lester headline 14 newcomers to Hall of Fame ballot", "MLB.com", 0
+    )
+    assert cat != "이적", f"Hall of Fame headline misclassified as {cat}"
+
+    # 3) Duplicate SSG Hines signing stories must be detected in non-AI fallback
+    t1 = bot.extract_dedup_tokens(
+        "[오피셜] SSG, 초고속으로 끝냈다... 거포 하인즈 87만 8000달러 영입"
+    )
+    t2 = bot.extract_dedup_tokens(
+        "SSG랜더스, 새 외국인 타자 하인즈 영입··· 에레디아와 4년 동행 마무리"
+    )
+    assert bot.is_similar_story(t1, t2, same_team=True, same_category="이적"), (
+        "Duplicate SSG Hines signing stories were not merged"
+    )
+
+    # 4) Tracker auto-updates must require grounded source_index, record source_url, and prevent duplicates
+    now_kst = datetime(2026, 12, 2, 23, 0, tzinfo=KST)
+    tmp_dir = ROOT / ".ci_tmp_check"
+    tmp_dir.mkdir(exist_ok=True)
+    try:
+        kbo_candidates = [
+            {"title": "롯데, 레이예스 180만 달러 재계약", "link": "https://example.com/reyes"},
+            {"title": "삼성, 구자욱 4년 80억 잔류 계약", "link": "https://example.com/koo"},
+            {"title": "두산, 새 외국인 투수 테스트 100만 달러 영입", "link": "https://example.com/doosan-p"},
+        ]
+
+        fg_data = copy.deepcopy(load_json("docs/foreign2027.json"))
+        fg_out = tmp_dir / "foreign.json"
+        # Shortened duplicate '레이예스' must NOT overwrite another Lotte pitcher; missing source_index must be skipped
+        bot.apply_foreign2027_updates(
+            fg_data,
+            [
+                {
+                    "source_index": 1,
+                    "team": "롯데 자이언츠",
+                    "name": "레이예스",
+                    "role": "타자",
+                    "status": "재계약",
+                    "is_asian_quota": False,
+                    "amount": "$180만",
+                },
+                {
+                    "team": "두산",
+                    "name": "근거없는선수",
+                    "role": "투수",
+                    "status": "신규",
+                    "is_asian_quota": False,
+                    "amount": "$100만",
+                },
+                {
+                    "source_index": 3,
+                    "team": "두산 베어스",
+                    "name": "테스트 투수",
+                    "role": "투수",
+                    "status": "신규 영입",
+                    "is_asian_quota": False,
+                    "amount": "$100만",
+                },
+            ],
+            now_kst,
+            path=fg_out,
+            kbo_candidates=kbo_candidates,
+        )
+        lotte = next(c for c in fg_data["clubs"] if c["short"] == "롯데")
+        lotte_names = [s["name"] for s in lotte["slots"]]
+        assert "엘빈 로드리게스" in lotte_names and "제레미 비슬리" in lotte_names, (
+            f"Duplicate short name overwrote another Lotte slot: {lotte_names}"
+        )
+        doosan = next(c for c in fg_data["clubs"] if c["short"] == "두산")
+        assert all(s["name"] != "근거없는선수" for s in doosan["slots"]), "Ungrounded update should be blocked"
+        added = next((s for s in doosan["slots"] if s["name"] == "테스트 투수"), None)
+        assert added and added.get("source_url") == "https://example.com/doosan-p", (
+            f"Grounded foreign update missing source_url: {added}"
+        )
+
+        fa_data = copy.deepcopy(load_json("docs/fa2027.json"))
+        kbo_teams = load_json("docs/teams.json")["KBO"]
+        fa_out = tmp_dir / "fa.json"
+        bot.apply_fa2027_updates(
+            fa_data,
+            [
+                {
+                    "name": "원태인",
+                    "status": "잔류",
+                    "new_team": "삼성",
+                    "years": "4년",
+                    "amount_eok": 100,
+                    "amount_text": "100억",
+                },
+                {
+                    "source_index": 2,
+                    "name": "구자욱",
+                    "status": "잔류",
+                    "new_team": "삼성 라이온즈",
+                    "years": "4년",
+                    "amount_eok": 80,
+                    "amount_text": "80억",
+                },
+            ],
+            kbo_teams,
+            now_kst,
+            path=fa_out,
+            kbo_candidates=kbo_candidates,
+        )
+        won = next(p for p in fa_data["players"] if p["name"] == "원태인")
+        assert won["status"] == "미계약", "Ungrounded FA update without source_index should be blocked"
+        koo = next(p for p in fa_data["players"] if p["name"] == "구자욱")
+        assert koo["status"] == "잔류" and koo["new_team"] == "삼성", f"Team not normalized: {koo}"
+        assert koo.get("source_url") == "https://example.com/koo", f"Missing source_url: {koo}"
+    finally:
+        for child in tmp_dir.glob("*"):
+            child.unlink(missing_ok=True)
+        tmp_dir.rmdir()
+
+    print("[OK] main.py noise filter, category rules, dedup, and grounded tracker updates verified")
+
+
+def main() -> int:
+    ids_by_league = validate_teams()
+    validate_fa2027(ids_by_league["KBO"])
+    validate_foreign2027(ids_by_league["KBO"])
+    validate_other_json()
+    validate_main_logic()
+    print("[SUCCESS] All CI validations passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

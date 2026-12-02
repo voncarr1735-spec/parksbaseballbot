@@ -1,0 +1,63 @@
+name: CI Validate Code & Data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "main.py"
+      - "scripts/**"
+      - "requirements.txt"
+      - "docs/index.html"
+      - "docs/teams.json"
+      - "docs/fa2027.json"
+      - "docs/foreign2027.json"
+      - "docs/favorites.json"
+      - "docs/manifest.json"
+      - ".github/workflows/**"
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        id: py
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore cached virtualenv
+        id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
+
+      - name: Install dependencies (cache miss only)
+        if: steps.venv-cache.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
+
+      - name: Syntax check Python files
+        run: .venv/bin/python -m py_compile main.py scripts/validate_data.py
+
+      - name: Validate JSON schemas & core bot logic
+        run: .venv/bin/python scripts/validate_data.py
+
+      - name: Syntax check dashboard inline JavaScript
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("docs/index.html", "utf8");
+            const m = html.match(/<script>([\s\S]*?)<\/script>/);
+            if (!m) { console.error("No inline <script> found"); process.exit(1); }
+            fs.writeFileSync("/tmp/dashboard_check.js", m[1], "utf8");
+          '
+          node --check /tmp/dashboard_check.js
+          echo "[OK] docs/index.html inline JavaScript syntax passed."

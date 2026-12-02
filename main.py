@@ -181,6 +181,9 @@ NOISE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
         r"치어리더|시구|시타|인스타|SNS\s*화제|미모|몸매|여신",
         r"프로토|스포츠토토|배당률|승부예측|토토|베팅",
         r"굿즈|할인|프로모션|이벤트\s*진행|경품|사은품|티켓\s*예매|퀴즈|운세",
+        r"지정병원|업무협약|협약\s*체결|MOU|후원\s*협약|스폰서십|공식\s*파트너|공식\s*후원",
+        r"사회공헌|봉사활동|사랑의\s*연탄|기부금|나눔\s*활동|장학금\s*전달|자선\s*행사",
+        r"팬사인회|팬미팅|팬페스트|팝업스토어|콜라보\s*출시|한정판\s*출시|마스코트",
         r"\b(odds|parlay|betting|sportsbook|draftkings|fanduel|best bets|picks against)\b",
         r"\b(fantasy baseball|waiver wire|start/sit|mock draft promo)\b",
         r"\b(bobblehead|giveaway|merch|jersey sale|promo code|tickets? on sale|trivia|quiz)\b",
@@ -210,7 +213,7 @@ CATEGORY_RULES: tuple[tuple[str, int, re.Pattern[str]], ...] = (
         "이적",
         4,
         re.compile(
-            r"FA|프리에이전트|트레이드|영입|계약|재계약|포스팅|방출|옵트아웃|연봉|잔류|이적|외국인|외인|아시아\s*쿼터|"
+            r"(?<![A-Za-z])FA(?![A-Za-z])|프리에이전트|트레이드|영입|계약|재계약|포스팅|방출|옵트아웃|연봉|잔류|이적|외국인|외인|아시아\s*쿼터|"
             r"\b(trade|traded|sign|signed|signing|free agent|posting|contract|extension|deal|opt[- ]out|release|released|acquire)\b|"
             r"移籍|契約|トレード|ポスティング|年俸|獲得|戦力外|残留|更改|新外国人|助っ人",
             re.IGNORECASE,
@@ -384,12 +387,19 @@ def extract_dedup_tokens(text: str) -> set[str]:
     return {tok for tok in raw_tokens if tok not in DEDUP_STOPWORDS}
 
 
-def is_similar_story(tokens_a: set[str], tokens_b: set[str]) -> bool:
+def is_similar_story(
+    tokens_a: set[str],
+    tokens_b: set[str],
+    same_team: bool = False,
+    same_category: str = "",
+) -> bool:
     """Detect whether two headlines likely describe the exact same news event."""
     if not tokens_a or not tokens_b:
         return False
     shared = tokens_a & tokens_b
     if len(shared) >= 3:
+        return True
+    if same_team and same_category == "이적" and len(shared) >= 2:
         return True
     smaller = min(len(tokens_a), len(tokens_b))
     if smaller >= 3 and len(shared) / smaller >= 0.6:
@@ -781,26 +791,37 @@ def finalize_without_ai(
         pool = candidates_by_league[league]
 
         selected: list[dict[str, Any]] = []
-        selected_token_sets: list[set[str]] = []
+        selected_meta: list[tuple[set[str], set[str], str]] = []
 
         for item in pool:
             display_title = item["display_title"]
             if is_wrong_league_article(league, display_title):
                 continue
 
-            tokens = extract_dedup_tokens(display_title)
-            if any(is_similar_story(tokens, prev) for prev in selected_token_sets):
-                continue
-
             extra_teams = match_teams_in_text(display_title, league_teams)
             for tid in extra_teams:
                 if tid not in item["team_ids"]:
                     item["team_ids"].append(tid)
+
+            tokens = extract_dedup_tokens(display_title)
+            item_teams = set(item["team_ids"])
+            item_cat = str(item.get("category") or "")
+            if any(
+                is_similar_story(
+                    tokens,
+                    prev_tokens,
+                    same_team=bool(item_teams and prev_teams and (item_teams & prev_teams)),
+                    same_category=item_cat if item_cat == prev_cat else "",
+                )
+                for prev_tokens, prev_teams, prev_cat in selected_meta
+            ):
+                continue
+
             if any(tid in favorite_ids for tid in item["team_ids"]):
                 item["is_favorite"] = True
 
             selected.append(item)
-            selected_token_sets.append(tokens)
+            selected_meta.append((tokens, item_teams, item_cat))
             if len(selected) >= max_per_league:
                 break
 
@@ -864,11 +885,32 @@ def _same_foreign_player(existing_name: str, incoming_name: str) -> bool:
     return False
 
 
+def _resolve_kbo_source_url(
+    upd: dict[str, Any], kbo_candidates: list[dict[str, Any]] | None
+) -> str | None:
+    """Resolve and verify the grounded KBO article link via 1-based source_index.
+
+    Returns the verified https:// link, or None if ungrounded (blocking hallucinated updates).
+    """
+    if kbo_candidates is None:
+        raw_url = str(upd.get("source_url") or "").strip()
+        return raw_url if raw_url.startswith(("http://", "https://")) else ""
+    try:
+        idx = int(upd.get("source_index", 0))
+    except (TypeError, ValueError):
+        return None
+    if idx < 1 or idx > len(kbo_candidates):
+        return None
+    link = str(kbo_candidates[idx - 1].get("link") or "").strip()
+    return link if link.startswith(("http://", "https://")) else None
+
+
 def apply_foreign2027_updates(
     foreign_data: dict[str, Any] | None,
     updates: list[dict[str, Any]],
     now_kst: datetime,
     path: Path = FOREIGN2027_PATH,
+    kbo_candidates: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
     """Apply confirmed foreign/Asian-quota signing updates detected by Gemini."""
     if not foreign_data or not updates:
@@ -902,6 +944,14 @@ def apply_foreign2027_updates(
 
         club = clubs_lookup.get(team_key)
         if not club or not name or status not in ("신규", "재계약"):
+            continue
+
+        source_url = _resolve_kbo_source_url(upd, kbo_candidates)
+        if source_url is None:
+            print(
+                f"[WARN] Skipped ungrounded Foreign/AQ update (missing valid source_index): {team_raw} {name}",
+                file=sys.stderr,
+            )
             continue
 
         slots = club.get("slots", [])
@@ -957,6 +1007,8 @@ def apply_foreign2027_updates(
         target_slot["amount"] = amount
         if note:
             target_slot["note"] = note
+        if source_url:
+            target_slot["source_url"] = source_url
         changed = True
         print(f"[OK] Auto-updated 2027 Foreign/AQ tracker: {club.get('short', team_raw)} {name} ({status}, {amount})")
 
@@ -976,6 +1028,7 @@ def apply_fa2027_updates(
     kbo_teams: list[dict[str, Any]],
     now_kst: datetime,
     path: Path = FA2027_PATH,
+    kbo_candidates: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
     """Apply confirmed FA contract updates detected by Gemini to docs/fa2027.json."""
     if not fa_data or not updates:
@@ -1001,6 +1054,14 @@ def apply_fa2027_updates(
             continue
         player = players_by_name[name]
         if player.get("status") != "미계약":
+            continue
+
+        source_url = _resolve_kbo_source_url(upd, kbo_candidates)
+        if source_url is None:
+            print(
+                f"[WARN] Skipped ungrounded FA update (missing valid source_index): {name} -> {raw_new_team}",
+                file=sys.stderr,
+            )
             continue
 
         norm_team_key = re.sub(r"\s+", "", raw_new_team)
@@ -1033,6 +1094,8 @@ def apply_fa2027_updates(
         player["amount_text"] = amount_text
         if detail:
             player["detail"] = detail
+        if source_url:
+            player["source_url"] = source_url
         player["signed_date"] = now_kst.strftime("%Y-%m-%d")
         changed = True
         print(f"[OK] Auto-updated 2027 FA tracker: {name} -> {canonical_team} ({status}, {years} {amount_text})")
@@ -1087,15 +1150,16 @@ def curate_with_gemini(
         "당신은 한국 야구 전문 스포츠 데스크 에디터입니다. "
         "주어진 KBO, MLB, NPB 후보 기사 목록을 검수해 반드시 순수 JSON만 출력하세요.\n"
         "핵심 규칙:\n"
-        "1. 중복 기사 통합: 같은 사건을 다룬 여러 기사 중 가장 정보가 충실한 1건만 선택.\n"
-        "2. 리그 오분류 제거: KBO 구단의 일본 출신 아시아쿼터 영입 기사는 NPB에서 제외할 것.\n"
+        "1. 중복 기사 통합: 같은 사건(예: 동일 선수의 영입·계약)을 다룬 여러 기사 중 가장 정보가 충실한 1건만 선택.\n"
+        "2. 리그 오분류·홍보기사 제거: KBO 구단의 일본 출신 아시아쿼터 영입 기사는 NPB에서 제외하고, 지정병원·업무협약(MOU)·스폰서·사회공헌·봉사·팬행사 등 경기·전력과 무관한 홍보기사는 모든 리그에서 제외.\n"
         "3. 자연스러운 한국 스포츠 기사체 제목: 영어/일본어 기사는 직역투 대신 자연스러운 한국 야구 기자 문체로 45자 이내로 다듬고, 한국어 기사도 어그로·불필요한 언론사 꼬리표를 정리.\n"
         "4. [응원구단] 표시 기사는 중복이 아닌 한 최우선 선별.\n"
         "5. 각 리그당 최대 " + str(max_per_league) + "건까지 선별하되, 중요 기사가 적으면 억지로 채우지 말 것.\n"
         "6. briefing에는 오늘 KBO·MLB·NPB 전체를 아우르는 핵심 이슈 3줄 요약을 작성.\n"
-        "7. fa_updates: 위 '미계약 2027 KBO FA 선수' 중 오늘 KBO 기사에서 **공식 계약 완료 발표**가 명시된 선수만 추가 (협상중·루머 제외, 없으면 []).\n"
-        "8. foreign_updates: 오늘 KBO 기사에서 구단(KIA/LG/삼성/두산/KT/SSG/롯데/한화/NC/키움)의 2027 외국인 선수 또는 아시아쿼터 **공식 계약·재계약 발표**가 명시된 경우만 추가 (협상중·루머 제외, 없으면 []).\n"
-        "category는 반드시 이적, 캠프, 로스터, 오피셜, 경기, 주요 중 하나만 사용."
+        "7. fa_updates: 위 '미계약 2027 KBO FA 선수' 중 오늘 KBO 기사에서 **공식 계약 완료 발표**가 명시된 선수만 추가하며 반드시 근거 KBO 기사 번호(source_index)를 포함 (협상중·루머 제외, 없으면 []).\n"
+        "8. foreign_updates: 오늘 KBO 기사에서 10개 구단(KIA/LG/삼성/두산/KT/SSG/롯데/한화/NC/키움)의 2027 외국인·아시아쿼터 **공식 계약·재계약 발표**가 명시된 신규 건만 추가하며 반드시 근거 KBO 기사 번호(source_index)를 포함 (이미 등록된 선수·협상중·루머 제외, 없으면 []).\n"
+        "category는 반드시 이적, 캠프, 로스터, 오피셜, 경기, 주요 중 하나만 사용.\n"
+        '출력 JSON 형식: {"briefing":["..."],"leagues":{"KBO":[{"index":1,"title":"...","category":"이적"}],"MLB":[...],"NPB":[...]},"fa_updates":[{"source_index":1,"name":"...","status":"잔류","new_team":"삼성","years":"4년","amount_eok":80,"amount_text":"80억","detail":"..."}],"foreign_updates":[{"source_index":1,"team":"SSG","name":"...","role":"투수","status":"신규","is_asian_quota":false,"amount":"$100만","note":"..."}]}'
     )
 
     response_schema = {
@@ -1126,6 +1190,7 @@ def curate_with_gemini(
                 "items": {
                     "type": "object",
                     "properties": {
+                        "source_index": {"type": "integer"},
                         "name": {"type": "string"},
                         "status": {"type": "string"},
                         "new_team": {"type": "string"},
@@ -1134,7 +1199,7 @@ def curate_with_gemini(
                         "amount_text": {"type": "string"},
                         "detail": {"type": "string"},
                     },
-                    "required": ["name", "status", "new_team", "years", "amount_eok", "amount_text"],
+                    "required": ["source_index", "name", "status", "new_team", "years", "amount_eok", "amount_text"],
                 },
             },
             "foreign_updates": {
@@ -1142,6 +1207,7 @@ def curate_with_gemini(
                 "items": {
                     "type": "object",
                     "properties": {
+                        "source_index": {"type": "integer"},
                         "team": {"type": "string"},
                         "name": {"type": "string"},
                         "role": {"type": "string"},
@@ -1150,7 +1216,7 @@ def curate_with_gemini(
                         "amount": {"type": "string"},
                         "note": {"type": "string"},
                     },
-                    "required": ["team", "name", "role", "status", "is_asian_quota", "amount"],
+                    "required": ["source_index", "team", "name", "role", "status", "is_asian_quota", "amount"],
                 },
             },
         },
@@ -1161,11 +1227,14 @@ def curate_with_gemini(
     thinking_level = os.getenv("GEMINI_THINKING_LEVEL", GEMINI_THINKING_LEVEL_DEFAULT).strip().lower()
     t_call = time.monotonic()
     try:
-        # Fast path: low thinking + structured JSON output + hard timeout.
+        # Fast path (google-genai >= 3.5 Interactions API): low thinking + polymorphic JSON response_format.
         fast_kwargs: dict[str, Any] = {
             "timeout": GEMINI_FAST_TIMEOUT_SEC,
-            "response_mime_type": "application/json",
-            "response_format": response_schema,
+            "response_format": {
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": response_schema,
+            },
         }
         if thinking_level and thinking_level != "default":
             fast_kwargs["generation_config"] = {"thinking_level": thinking_level}
@@ -1179,17 +1248,21 @@ def curate_with_gemini(
     except Exception as exc:  # noqa: BLE001
         if "timeout" in type(exc).__name__.lower() or "timed out" in str(exc).lower():
             raise
-        # The model/SDK rejected the fast settings: retry once with the original default call.
+        # The model/SDK rejected the fast settings: retry once with low thinking & prompt-enforced JSON.
         print(
             f"[WARN] Fast Gemini call failed after {time.monotonic() - t_call:.1f}s "
-            f"({type(exc).__name__}: {str(exc)[:200]}); retrying with default settings.",
+            f"({type(exc).__name__}: {str(exc)[:200]}); retrying without response_format.",
             file=sys.stderr,
         )
+        fallback_kwargs: dict[str, Any] = {"timeout": GEMINI_FAST_TIMEOUT_SEC}
+        if thinking_level and thinking_level != "default":
+            fallback_kwargs["generation_config"] = {"thinking_level": thinking_level}
         interaction = client.interactions.create(
             model=model,
             system_instruction=system_instruction,
             input=prompt_text,
             store=False,
+            **fallback_kwargs,
         )
     print(f"[TIMING] gemini_call={time.monotonic() - t_call:.1f}s (thinking={thinking_level or 'default'})")
     raw_text = (interaction.output_text or "").strip()
@@ -2013,10 +2086,17 @@ def main() -> int:
         try:
             ai_briefing, news_by_league, fa_updates, foreign_updates = ai_call.result(timeout=1.0)
             fa2027_data = apply_fa2027_updates(
-                fa2027_data, fa_updates, catalog.get("KBO", []), now_kst
+                fa2027_data,
+                fa_updates,
+                catalog.get("KBO", []),
+                now_kst,
+                kbo_candidates=candidates_by_league.get("KBO", []),
             )
             foreign2027_data = apply_foreign2027_updates(
-                foreign2027_data, foreign_updates, now_kst
+                foreign2027_data,
+                foreign_updates,
+                now_kst,
+                kbo_candidates=candidates_by_league.get("KBO", []),
             )
             ai_status = "done"
             print("[OK] Gemini finished before quick publish; publishing single final commit.")
@@ -2067,10 +2147,17 @@ def main() -> int:
                     timeout=GEMINI_TOTAL_WAIT_SEC
                 )
                 fa2027_data = apply_fa2027_updates(
-                    fa2027_data, fa_updates, catalog.get("KBO", []), now_kst
+                    fa2027_data,
+                    fa_updates,
+                    catalog.get("KBO", []),
+                    now_kst,
+                    kbo_candidates=candidates_by_league.get("KBO", []),
                 )
                 foreign2027_data = apply_foreign2027_updates(
-                    foreign2027_data, foreign_updates, now_kst
+                    foreign2027_data,
+                    foreign_updates,
+                    now_kst,
+                    kbo_candidates=candidates_by_league.get("KBO", []),
                 )
                 ai_status = "done"
                 print("[OK] Gemini AI curation & deduplication completed.")
