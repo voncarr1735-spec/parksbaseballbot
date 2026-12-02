@@ -2,19 +2,23 @@
   "updated_kst": "2026.12.02 (수) 09:14 KST",
   "updated_iso": "2026-12-02T09:14:03+09:00",
   "updated_ts": 1796170443,
-  "ai_status": "pending",
-  "ai_enabled": false,
-  "ai_briefing": [],
+  "ai_status": "done",
+  "ai_enabled": true,
+  "ai_briefing": [
+    "KBO에서는 노시환의 MLB 진출이 불발되며 한화와 11년 307억 원 계약이 발동됐고, NC 투수 라일리는 메츠와 2년 700만 달러에 계약했습니다.",
+    "MLB 스토브리그에서는 양키스의 아라에즈 영입, 다저스의 홈즈 영입, 샌디에이고 밀러의 연장 계약 등 굵직한 소식이 이어졌습니다.",
+    "NPB에서는 야쿠르트의 좌완 투수 영입과 히로시마의 사상 첫 FA 잔류, 자유계약 외국인 선수들의 거취가 주목받고 있습니다."
+  ],
   "favorite_teams": [],
   "counts": {
     "KBO": 8,
     "MLB": 8,
-    "NPB": 8
+    "NPB": 6
   },
   "leagues": {
     "KBO": [
       {
-        "title": "고종욱, 연봉 1억원에 프로야구 키움과 계약…8년 만에 복귀",
+        "title": "고종욱, 연봉 1억 원에 키움과 계약…8년 만에 친정팀 복귀",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9QSW5ieF9iUnJVV2tpeHFYTncyWFZXSl9OU1ktNFZCZ2ZaQ2hFa2xNcm1EamtNVG5Nc3BXRXI3NlgxU09lZEN1cjNDQmhSRXlLcFhwbWpKcFpiZFRHUlM3MdIBYEFVX3lxTE9QSW5ieF9iUnJVV2tpeHFYTncyWFZXSl9OU1ktNFZCZ2ZaQ2hFa2xNcm1EamtNVG5Nc3BXRXI3NlgxU09lZEN1cjNDQmhSRXlLcFhwbWpKcFpiZFRHUlM3MQ?oc=5",
         "source": "연합뉴스",
@@ -28,16 +32,80 @@
         "published_iso": "2026-12-01T14:10:34+09:00"
       },
       {
-        "title": "김도영, 프로야구 선수들이 뽑은 '올해의 선수상'...KBO MVP 이어 선수협회 최고 영예",
+        "title": "NC 투수 라일리, MLB 메츠와 2년 700만 달러 계약",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE4xV1k5OUlOaVBoOV9EcGQxVU9vMDgzbDRHRmFSZHJvd3NaYVhsU3pKSkMzUWRYM0o5bkRDVmVsVzZsQml1dElLczY3TTZzdlllNXZyYnJmNUFGZ0czN2VMaw?oc=5",
-        "source": "TSN KOREA",
-        "category": "경기",
+        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBLNGp1MlhSQjczRVFzdDlKOFlDYVhIVzEtLTFJN2FXLWZjTXVsdllMTEhFUVRTWExJUFNmYmxmd1VxanhrOUZIT3RYcU1fbEhra1ZIa05ydEF0YWvSAWBBVV95cUxNSXVOc1UtcDVjUnVVRUZvNV9KREw1ZEUwWmVIZnI2SzdsZWplMGRyTFg3dEJSSkxtMmdYTG1rU3JoaGFSajRaQWhGX240SkJjVFZHenczY1lMaVdPOVdXd0U?oc=5",
+        "source": "연합뉴스",
+        "category": "이적",
+        "team_ids": [
+          "kbo-nc"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "16시간 전",
+        "published_iso": "2026-12-01T17:13:36+09:00"
+      },
+      {
+        "title": "‘좀비 담배’ 논란 日 야노 마사야 KBO 영입설…구단들은 부인",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5nRFhEeGdqSFl3VjRRcElub1VlU0wwa2RZQVpyaDczalNhS0lJNjR0RjFSSU9zRlRfbTdvZ0RHdkYzcmlxN3NTcVItMXJBcl9hY0hUbmRyWDBNLTlIYXlXY2thbkI5b3ZTamhLY3BKVGVJX1JMYzJ2aVZKX2RJZw?oc=5",
+        "source": "스포츠조선",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "22시간 전",
+        "published_iso": "2026-12-01T10:56:49+09:00"
+      },
+      {
+        "title": "KBO MVP 김도영, 선수들이 뽑은 ‘올해의 선수’ 선정",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5wN2tKTFFSbnFIajNzVXo2bEY2eVBJU1puVGhDMURNc283dDlzUWhiOU1HRjR2SjBMd09Ecm5iaTVKYS1SZXRsd29hSmUzc1NqclFacEdZaEZvMmtEc3FfYQ?oc=5",
+        "source": "연합뉴스",
+        "category": "주요",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "20시간 전",
+        "published_iso": "2026-12-01T12:36:09+09:00"
+      },
+      {
+        "title": "박해민 선수협회장 “ABS 조정 의견 내년 초 KBO에 전달”",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1vQ21aVWlCREF6RWJrRkYyMmgybkN6d1U3QUdQSU9JdlVyeVpzbGtBdDlYZnFhUU1INDlTQnVXN0w3R2NoNGttN0p4S21FNjVTYmV4aWpneW5hYjjSAWBBVV95cUxPMnQ3WFdtYi10bUhKWWY0RjRNUVVQUUkwWEV4aGhVTUE3Zk0zelN6MkV5eE9uQkE4cm5ncmpVZ01vOFk1ZDhCMFdXc1pKMHYwakJqMU5WZTRFT3lNTGVCdTM?oc=5",
+        "source": "연합뉴스",
+        "category": "주요",
         "team_ids": [],
         "is_favorite": false,
         "translated": false,
         "age_label": "17시간 전",
-        "published_iso": "2026-12-01T15:21:56+09:00"
+        "published_iso": "2026-12-01T15:20:01+09:00"
+      },
+      {
+        "title": "김라경·김현아·박주아 일구회 특별공로상…정재훈 코치 지도자상",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9Cam04YUZ2Tmk1b0RtdnAwU0dJeW13RVRpRGRJZlMxOU12Mmo4V0F2d0NySkJGVmlYX05ybjNjdjktVkd2Sm5xS1dHVU1pMWQ2a1pVLVBlSDVDWnRFR3JOcWhKVFNSbUZhTWfSAW9BVV95cUxQZjQ0RzNRZC1JSG1TdjlETC1ZM1hJRk9DdEdmTUloZDVmNWI4UTVDdTZ0d29DLTRVb2VpNXhSU3Y1UzBrbl90QzZud0g0UFhiUjNjYkxjeE5fTy1nS0g4MmNIaHdoM3pYcFFQUFdFU2s?oc=5",
+        "source": "머니투데이",
+        "category": "오피셜",
+        "team_ids": [
+          "kbo-doosan"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "21시간 전",
+        "published_iso": "2026-12-01T11:53:55+09:00"
+      },
+      {
+        "title": "밀워키 57년 만의 우승…한·미·일 프로야구 ‘무관 구단’ 5팀 남아",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5fcFhXZDV5eTVpQmN4Z1RKRmVKUWtMQXJ1WGlhemRRYXBOaHdaWGM4d3JrUzM1WU0tcXlHaUEwSkxlbC1XcEZoYktsYjZZcG5tLUxMUWptVGpzZGJDY0lVVThNWkhMUjc3WXpTWg?oc=5",
+        "source": "뉴시안",
+        "category": "주요",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-02T07:30:15+09:00"
       },
       {
         "title": "제43회 KBO 야구인 골프대회, KIA 이범호 감독 우승",
@@ -52,87 +120,11 @@
         "translated": false,
         "age_label": "23시간 전",
         "published_iso": "2026-12-01T09:53:59+09:00"
-      },
-      {
-        "title": "\"NC 투수 라일리, MLB 메츠 구단과 2년 700만달러 계약\"",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBLNGp1MlhSQjczRVFzdDlKOFlDYVhIVzEtLTFJN2FXLWZjTXVsdllMTEhFUVRTWExJUFNmYmxmd1VxanhrOUZIT3RYcU1fbEhra1ZIa05ydEF0YWvSAWBBVV95cUxNSXVOc1UtcDVjUnVVRUZvNV9KREw1ZEUwWmVIZnI2SzdsZWplMGRyTFg3dEJSSkxtMmdYTG1rU3JoaGFSajRaQWhGX240SkJjVFZHenczY1lMaVdPOVdXd0U?oc=5",
-        "source": "연합뉴스",
-        "category": "이적",
-        "team_ids": [
-          "kbo-nc"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "16시간 전",
-        "published_iso": "2026-12-01T17:13:36+09:00"
-      },
-      {
-        "title": "'좀비 담배' 파문 일으킨 NPB 골든글러브 내야수, 논란 딛고 KBO행 타진? [IS 이슈]",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5mT0piTUQtRnlpYnRfeGtoTnRLLVA2ZjZGTVF5aFZhZlRZVkFLUF9YcWQxLUxNREtZZ29EN01NTE5oWk5iN2kxQmg1WVp1TmRHTU1BWDMyWkMyckk?oc=5",
-        "source": "일간스포츠",
-        "category": "경기",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "6시간 전",
-        "published_iso": "2026-12-02T03:00:00+09:00"
-      },
-      {
-        "title": "‘좀비 담배’로 히로시마서 방출된 야노 마사야 “KBO서 관심…날 가장 원하는 한국팀 가고파”",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE81bEc0MnUzSzc3M3dicjJ3aEdKX3ZpOUhabWxPLTI1V2JMU05GTk5McmdWdENYZjQ3MEZtSzZaY21aLWZ5Z3lXMlBmSjZseVg1Yll0UUJtbkpZTmhuVHlN0gFfQVVfeXFMTzVsRzQydTNLNzczd2JyMndoR0pfdmk5SFptbE8tMjVXYkxTTkZOTkxyZ1Z0Q1hmNDcwRm1LNlpjbVotZnlneVcyUGZKNmx5WDViWXRRQm1uSllOaG5UeU0?oc=5",
-        "source": "경향신문",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "12시간 전",
-        "published_iso": "2026-12-01T20:21:00+09:00"
-      },
-      {
-        "title": "대반전 미스터리! '좀비담배' 논란 日선수 \"KBO구단 제안 많아 검토중\"…팀들은 '제안한 적 없는데' 영입설 묘한 기류 왜?",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5nRFhEeGdqSFl3VjRRcElub1VlU0wwa2RZQVpyaDczalNhS0lJNjR0RjFSSU9zRlRfbTdvZ0RHdkYzcmlxN3NTcVItMXJBcl9hY0hUbmRyWDBNLTlIYXlXY2thbkI5b3ZTamhLY3BKVGVJX1JMYzJ2aVZKX2RJZw?oc=5",
-        "source": "스포츠조선",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "22시간 전",
-        "published_iso": "2026-12-01T10:56:49+09:00"
-      },
-      {
-        "title": "밀워키, 57년 만의 우승… 한·미·일 프로야구 ‘무관 구단’ 5팀 남아",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5fcFhXZDV5eTVpQmN4Z1RKRmVKUWtMQXJ1WGlhemRRYXBOaHdaWGM4d3JrUzM1WU0tcXlHaUEwSkxlbC1XcEZoYktsYjZZcG5tLUxMUWptVGpzZGJDY0lVVThNWkhMUjc3WXpTWg?oc=5",
-        "source": "뉴시안",
-        "category": "경기",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-02T07:30:15+09:00"
       }
     ],
     "MLB": [
       {
-        "title": "다저스, 클레이 홈즈 영입",
-        "original_title": "Dodgers Sign Clay Holmes",
-        "link": "https://www.mlbtraderumors.com/2026/12/dodgers-sign-clay-holmes.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-lad"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "10분 전",
-        "published_iso": "2026-12-02T09:03:11+09:00"
-      },
-      {
-        "title": "양키스는 3회 타격왕 아라에즈와 3년 4,500만 달러 계약을 맺었습니다.",
+        "title": "양키스, ‘타격왕 3회’ 루이스 아라에즈와 3년 4500만 달러 계약",
         "original_title": "Yanks make 3-year, $45M deal with 3-time batting champ Arraez official",
         "link": "https://www.mlb.com/news/luis-arraez-yankees-contract",
         "source": "MLB.com",
@@ -146,7 +138,47 @@
         "published_iso": "2026-12-02T08:48:00+09:00"
       },
       {
-        "title": "은행 업무가 최고 수준으로 회복됨에 따라 Brewers는 Soroka와 거래를 체결했습니다(출처)",
+        "title": "LA 다저스, 불펜 투수 클레이 홈즈 영입",
+        "original_title": "Dodgers Sign Clay Holmes",
+        "link": "https://www.mlbtraderumors.com/2026/12/dodgers-sign-clay-holmes.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [
+          "mlb-lad"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "10분 전",
+        "published_iso": "2026-12-02T09:03:11+09:00"
+      },
+      {
+        "title": "샌디에이고 마무리 메이슨 밀러, 구단과 장기 연장 계약 체결",
+        "original_title": "Star closer Miller signs long-term extension with Padres",
+        "link": "https://www.mlb.com/news/mason-miller-padres-contract-extension",
+        "source": "MLB.com",
+        "category": "이적",
+        "team_ids": [
+          "mlb-sd"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "3시간 전",
+        "published_iso": "2026-12-02T05:21:00+09:00"
+      },
+      {
+        "title": "노시환, MLB 진출 불발…한화 잔류로 11년 307억 원 계약 발동",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE43REVIbGlBVno5VllrelJkc2M0X2RIczRCeE5YdmdNNm4tNGxGOV82ZVFjTm9Jd3FxRlQxNlZQOV9POTNnNlBpbWktSkxFVTk3ZEhlcGVfTQ?oc=5",
+        "source": "뉴스1",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "59분 전",
+        "published_iso": "2026-12-02T08:14:13+09:00"
+      },
+      {
+        "title": "밀워키, 반등 노리는 우완 마이클 소로카와 계약 합의",
         "original_title": "Banking on return to peak form, Brewers reach deal with Soroka (source)",
         "link": "https://www.mlb.com/news/michael-soroka-brewers-contract",
         "source": "MLB.com",
@@ -160,33 +192,7 @@
         "published_iso": "2026-12-02T09:04:07+09:00"
       },
       {
-        "title": "Rob Manfred 커미셔너가 야구팬들에게 보내는 편지",
-        "original_title": "A letter to baseball fans from Commissioner Rob Manfred",
-        "link": "https://www.mlb.com/news/commissioner-letter-to-fans-december-2026",
-        "source": "MLB.com",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "13분 전",
-        "published_iso": "2026-12-02T09:00:12+09:00"
-      },
-      {
-        "title": "브루어스, 마이클 소로카 영입",
-        "original_title": "Brewers To Sign Michael Soroka",
-        "link": "https://www.mlbtraderumors.com/2026/12/brewers-to-sign-michael-soroka.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-mil"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "18분 전",
-        "published_iso": "2026-12-02T08:55:39+09:00"
-      },
-      {
-        "title": "레이스 사인 제프리 스프링스",
+        "title": "탬파베이, 좌완 투수 제프리 스프링스 영입",
         "original_title": "Rays Sign Jeffrey Springs",
         "link": "https://www.mlbtraderumors.com/2026/12/rays-to-sign-jeffrey-springs.html",
         "source": "MLBTR",
@@ -200,112 +206,52 @@
         "published_iso": "2026-12-02T08:55:23+09:00"
       },
       {
-        "title": "로키스, 브루스 짐머만과 마이너 계약 체결",
-        "original_title": "Rockies Sign Bruce Zimmermann To Minors Contract",
-        "link": "https://www.mlbtraderumors.com/2026/12/rockies-sign-bruce-zimmermann-to-minors-contract.html",
+        "title": "보스턴, 우완 투수 애런 시베일 영입",
+        "original_title": "Red Sox Sign Aaron Civale",
+        "link": "https://www.mlbtraderumors.com/2026/12/red-sox-to-sign-aaron-civale.html",
         "source": "MLBTR",
         "category": "이적",
         "team_ids": [
-          "mlb-col"
+          "mlb-bos"
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "19분 전",
-        "published_iso": "2026-12-02T08:54:53+09:00"
+        "age_label": "54분 전",
+        "published_iso": "2026-12-02T08:20:01+09:00"
       },
       {
-        "title": "양키스, 루이스 아레즈 영입",
-        "original_title": "Yankees Sign Luis Arraez",
-        "link": "https://www.mlbtraderumors.com/2026/12/yankees-to-sign-luis-arraez.html",
+        "title": "애슬레틱스, 유틸리티 내야수 아이재아 카이너-팔레파 영입",
+        "original_title": "Athletics To Sign Isiah Kiner-Falefa",
+        "link": "https://www.mlbtraderumors.com/2026/12/athletics-sign-isiah-kiner-falefa.html",
         "source": "MLBTR",
         "category": "이적",
         "team_ids": [
-          "mlb-nyy",
-          "mlb-cin"
+          "mlb-ath"
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "23분 전",
-        "published_iso": "2026-12-02T08:50:11+09:00"
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-02T08:10:26+09:00"
       }
     ],
     "NPB": [
       {
-        "title": "【목록】프로야구 12구단 전력외 은퇴 FA 퇴단 현역 드래프트 트레이드 등",
-        "original_title": "【一覧】プロ野球12球団 戦力外 引退 FA 退団 現役ドラフト トレードなど",
-        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE91YjhMZmZOdG5nM2FTbkFXNHcyVWhFM3dXWUJGUUJKZmkzRG5HUmtUNldvQzZvR2tfSGdBM0llVnlaRU5NM3R0UzdKNi1TRFE4MjVDeC0tem13ajJBazVULWN4THEzR2RKSC1pWncyUDM?oc=5",
-        "source": "日刊スポーツ",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "20시간 전",
-        "published_iso": "2026-12-01T12:48:00+09:00"
-      },
-      {
-        "title": "'미쳤다 vs 자연스럽다'...구자욱, 원태인 평균 연봉이 40~50억? NPB에서도 최정상급",
+        "title": "야쿠르트, 요미우리서 방출된 145km 좌완 투수 영입",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1oWUdQbGRveEoydmRnY3hXYi1hZEZDbEdwaUYwQUJ0amFrR1ZsYnJKaUZBUlB2MXgtVGwtd05vYWZPT1d2SElrMXBsUC16dTRwTjFDV3BoR3pIaHR6WTRkZ0ZLME1rNldUT1cyS2t1X2x2NmJxRWV5OUs5UQ?oc=5",
-        "source": "m.maniareport.com",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "3시간 전",
-        "published_iso": "2026-12-02T05:44:41+09:00"
-      },
-      {
-        "title": "【표】프로야구의 계약 보류 선수·자유 계약 선수 일람｜2027년도의 NPB 공시",
-        "original_title": "【表】プロ野球の契約保留選手・自由契約選手一覧｜2027年度のNPB公示",
-        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9DN1BQb3FzT0JPRVV3RF9MM0k3RkIycTFQb05adEE1dWVBT0duQkZwdWo1WklsMjY2bDVyTlhIWVV6MXNseVZWTDRhNXdFenpKcnpXcw?oc=5",
-        "source": "ベースボールチャンネル",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-02T07:30:59+09:00"
-      },
-      {
-        "title": "'ML 19홈런' 113kg짜리 도미니카 거포, 국내 1팀이 노린다, 혹시 두산?..\"조만간 계약 체결 예상\"",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1GWUdEMmx3d3NRbEpiUUdBLVBzcFlsV1Y1VzhnRFdxc2o4V1JBamZ3V3laeEJ3c20tX1ZxdXVETFJYSXl6dWl0cnE3cWdvM3lJZGN5ZkI2TVFZOVQtV0hoLXo2SUFHQnJEZWQ0bElyQ0tnUTVVdzJVM2FHcFBDdw?oc=5",
-        "source": "스포츠조선",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "20시간 전",
-        "published_iso": "2026-12-01T13:03:22+09:00"
-      },
-      {
-        "title": "히로시마 파비안은 'NPB 희망' 후반전만으로 5승의 말러, 15경기 연속 무실점의 한 등, '자유계약' 외국인에게 주목",
-        "original_title": "広島・ファビアンは「NPB希望」 後半戦だけで5勝のマラー、15試合連続無失点のハーンら、「自由契約」外国人に注目",
-        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE41RmZmTktWSEJKYWItN2ZfdzlsWmYtM2huQVRuVEtHNEVLNXBGLS10blYxODdBUWhBUElhSHY3Mld4UEY3T3BtWVFCRFR0ZjdwSlNtZlc0eGNhQQ?oc=5",
-        "source": "AERA DIGITAL",
+        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE81UG1YV0lDTEVuWXN1a28xVkExVm5pM2RDSGRXMEJMalRkWms1SV95TllQM2xtNWxybFBXSGQxUkg1Mk0ySnMwTnZpZGg2Rm9DZnVhSWI2VUNaRkk?oc=5",
+        "source": "일간스포츠",
         "category": "이적",
         "team_ids": [
-          "npb-carp"
+          "npb-giants",
+          "npb-swallows"
         ],
         "is_favorite": false,
-        "translated": true,
-        "age_label": "19시간 전",
-        "published_iso": "2026-12-01T13:30:00+09:00"
-      },
-      {
-        "title": "‘이정후 前 동료’ 213cm MLB 거인 투수, 일본 진출 1년 만에 방출 전망…비운의 시즌",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE4tUXVZWElmazdoM0ozc2VEc2ctaEc5MG5qNkJfdllYS2ZzTTRMREdsZFE4blJFdzZOVnRTeWd3MXctQXZudXdfVUFsNDVVenIxeHhtanFESC1sRlZmeWgtOURVTQ?oc=5",
-        "source": "MHN스포츠",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
         "translated": false,
-        "age_label": "22시간 전",
-        "published_iso": "2026-12-01T10:51:22+09:00"
+        "age_label": "23시간 전",
+        "published_iso": "2026-12-01T09:23:00+09:00"
       },
       {
-        "title": "'좀비 담배' 사태로 풍비박산된 히로시마, 사상 처음으로 FA 잔류시켰다",
+        "title": "‘좀비 담배’ 파문 겪은 히로시마, 구단 사상 첫 FA 잔류 성사",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5pdkFBRkVaREc4NmhDbHl3amVlOVJyRmNEblBjSHh0Q013VUxLZW93bTU0cFRVWVh2YTdkeVY1MjBBS0ZlTmNtT2hUZXJubm1ENl8xR3NwWElUMU0?oc=5",
         "source": "일간스포츠",
@@ -319,16 +265,54 @@
         "published_iso": "2026-12-01T18:00:00+09:00"
       },
       {
-        "title": "【프로야구】역대 MVP(최우수 선수) 수상자 일람 | 야구 정리 - 주간 베이스볼 ONLINE",
-        "original_title": "【プロ野球】歴代MVP（最優秀選手）受賞者一覧 | 野球まとめ - 週刊ベースボールONLINE",
-        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1VYk9GZ1poNncxa1FOeTd1QnB1Sm10TUJPaTkzVXFrejVtZDZzVEV2TjVIR2ZHRlZxVTZsdm42b2NQWnNGUE4xbXYxUDRXeTRkY01rWkNGTG5rbWwxMFVKQTVjTHJtZTVhN3A2V09pZEZpcVdZZjJiM1R30gF_QVVfeXFMUHhoLTNsTGZ1b2x1aGhraTY3X3J5N2ZrZUpTTFFmU0hpV1RSLVR1dEVYRE9GR0gyQU4xdEJGTHRVMU8waTBTMWNYWHFiVjN1eXVyNnFHWThXYVd0ZUFkU0xtQXBjbzRMTlFkVmhoSVA4ZGpMa1RhTnZpR25rc2pWRQ?oc=5",
-        "source": "週刊ベースボールONLINE",
-        "category": "경기",
+        "title": "히로시마 파비안 ‘NPB 잔류 희망’…자유계약 외국인 선수 거취 주목",
+        "original_title": "広島・ファビアンは「NPB希望」 後半戦だけで5勝のマラー、15試合連続無失点のハーンら、「自由契約」外国人に注目",
+        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE41RmZmTktWSEJKYWItN2ZfdzlsWmYtM2huQVRuVEtHNEVLNXBGLS10blYxODdBUWhBUElhSHY3Mld4UEY3T3BtWVFCRFR0ZjdwSlNtZlc0eGNhQQ?oc=5",
+        "source": "AERA DIGITAL",
+        "category": "이적",
+        "team_ids": [
+          "npb-carp"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "19시간 전",
+        "published_iso": "2026-12-01T13:30:00+09:00"
+      },
+      {
+        "title": "213cm 장신 투수, 일본 진출 1년 만에 방출 전망",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE4tUXVZWElmazdoM0ozc2VEc2ctaEc5MG5qNkJfdllYS2ZzTTRMREdsZFE4blJFdzZOVnRTeWd3MXctQXZudXdfVUFsNDVVenIxeHhtanFESC1sRlZmeWgtOURVTQ?oc=5",
+        "source": "MHN스포츠",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "22시간 전",
+        "published_iso": "2026-12-01T10:51:22+09:00"
+      },
+      {
+        "title": "오이식스 니가타, 마쓰야마 류헤이 플레잉코치 등번호 55번으로 변경",
+        "original_title": "オイシックス新潟、松山竜平選手兼任打撃コーチの背番号は『8』から『55』に変更",
+        "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE1FQWFtY2ZseWxpNUVHWngwNllEZlAxZVlJSFJ2U1NjeWQ2cHBQTkctdVNVbmZyRGRFVmhvX1FqU3U0ZmpFeklxOHVR?oc=5",
+        "source": "BASEBALL KING",
+        "category": "오피셜",
         "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "15시간 전",
-        "published_iso": "2026-12-01T17:50:09+09:00"
+        "age_label": "19시간 전",
+        "published_iso": "2026-12-01T13:34:39+09:00"
+      },
+      {
+        "title": "NPB 12개 구단 전력외·은퇴·FA·트레이드 현황 총정리",
+        "original_title": "【一覧】プロ野球12球団 戦力外 引退 FA 退団 現役ドラフト トレードなど",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE91YjhMZmZOdG5nM2FTbkFXNHcyVWhFM3dXWUJGUUJKZmkzRG5HUmtUNldvQzZvR2tfSGdBM0llVnlaRU5NM3R0UzdKNi1TRFE4MjVDeC0tem13ajJBazVULWN4THEzR2RKSC1pWncyUDM?oc=5",
+        "source": "日刊スポーツ",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "20시간 전",
+        "published_iso": "2026-12-01T12:48:00+09:00"
       }
     ]
   },
