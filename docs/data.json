@@ -1,36 +1,44 @@
 {
-  "updated_kst": "2026.12.02 (수) 17:58 KST",
-  "updated_iso": "2026-12-02T17:58:15+09:00",
-  "updated_ts": 1796201895,
-  "ai_status": "done",
-  "ai_enabled": true,
-  "ai_briefing": [
-    "KBO에서는 노시환의 MLB 진출이 무산되며 한화와의 11년 307억 원 계약이 발효됐고, 김도영은 프로야구대상과 리얼글러브 어워드까지 휩쓸며 연말 시상식을 석권했습니다.",
-    "MLB는 롭 맨프레드 커미셔너의 공식 서한과 함께 직장폐쇄(Lockout)에 돌입한 가운데, 파드리스의 자렌 듀란 영입과 메츠의 카슨 벤지 8년 연장 계약 등 굵직한 소식이 이어졌습니다.",
-    "NPB는 요미우리 최다 17명을 포함해 총 143명의 자유계약선수를 공시했으며, '육성선수 신화' 마키하라의 연봉 100배 이상 폭등 소식이 주목받았습니다."
-  ],
+  "updated_kst": "2026.12.02 (수) 21:18 KST",
+  "updated_iso": "2026-12-02T21:18:26+09:00",
+  "updated_ts": 1796213906,
+  "ai_status": "pending",
+  "ai_enabled": false,
+  "ai_briefing": [],
   "favorite_teams": [],
   "counts": {
     "KBO": 7,
     "MLB": 8,
-    "NPB": 3
+    "NPB": 8
   },
   "leagues": {
     "KBO": [
       {
-        "title": "김도영, KBO MVP 이어 프로야구대상 수상",
+        "title": "'45홈런' 김도영, KBO MVP 이어 프로야구대상⋯구자욱ㆍ곽빈도 수상",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5vcERENzV1M0wtVUVOOVFYZ1N5VllsNkZ2LW1qOVhSUXZFXzJfN21rckhhMEZKWjl0XzZNQ3p1NkJ6OEVQLWItbXg2S0gtcEZMeFdjTQ?oc=5",
         "source": "이투데이",
-        "category": "주요",
+        "category": "경기",
         "team_ids": [],
         "is_favorite": false,
         "translated": false,
-        "age_label": "4시간 전",
+        "age_label": "7시간 전",
         "published_iso": "2026-12-02T13:58:00+09:00"
       },
       {
-        "title": "노시환, MLB 진출 무산…한화서 11년 307억 계약",
+        "title": "'153홈런' KBO 대표 거포 노시환, MLB 진출 왜 무산됐나",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1SM2NsVjhFbkZJTVNBT3BJZVkwSWlab1dFdXA3ZWE4Q21aMnJwUEJELTZoMXR3WFZ2V2NfVEFLY2FjbHJ4RXVYUi1ZU0ZKTE5KeTJwOWRLbHhsOXlQd2RCQtIBeEFVX3lxTE5vb05YNjBTYU5FMzFRVkR2OTFvSVlsdkFhdXdqb0VuVTVyY0NrRkI2TzNVYkMtcElDUE5aNzYwVVJHSW4yS3FBWlUyOVh0YVZGRTYxVXB1Y0YwdDVaZjBlZ1J3aGRwLW1lajhXYWJDRTQxWVhaZ0VFdA?oc=5",
+        "source": "뉴시스",
+        "category": "경기",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "10시간 전",
+        "published_iso": "2026-12-02T11:07:56+09:00"
+      },
+      {
+        "title": "노시환, MLB 진출 무산…한화서 11년 307억 계약 발효",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBIdzBhUFNiN2JoZ0xtLUExeXpiM08zOWtfdGhXVkVuNDJVR0ZnTU90VzJkVVJacDAtTjBicDgya2RldXhrSnRtX0FSbzI4cTNlOTdWRUtibHdGRzFCZjBEdNIBYEFVX3lxTFBIdzBhUFNiN2JoZ0xtLUExeXpiM08zOWtfdGhXVkVuNDJVR0ZnTU90VzJkVVJacDAtTjBicDgya2RldXhrSnRtX0FSbzI4cTNlOTdWRUtibHdGRzFCZjBEdA?oc=5",
         "source": "연합뉴스",
@@ -40,23 +48,11 @@
         ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "9시간 전",
+        "age_label": "13시간 전",
         "published_iso": "2026-12-02T08:01:33+09:00"
       },
       {
-        "title": "‘좀비 담배’ 방출 야노 마사야 “KBO행 타진”",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE81bEc0MnUzSzc3M3dicjJ3aEdKX3ZpOUhabWxPLTI1V2JMU05GTk5McmdWdENYZjQ3MEZtSzZaY21aLWZ5Z3lXMlBmSjZseVg1Yll0UUJtbkpZTmhuVHlN0gFfQVVfeXFMTzVsRzQydTNLNzczd2JyMndoR0pfdmk5SFptbE8tMjVXYkxTTkZOTkxyZ1Z0Q1hmNDcwRm1LNlpjbVotZnlneVcyUGZKNmx5WDViWXRRQm1uSllOaG5UeU0?oc=5",
-        "source": "경향신문",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "21시간 전",
-        "published_iso": "2026-12-01T20:21:00+09:00"
-      },
-      {
-        "title": "밀워키 57년 만의 우승…한·미·일 무관 구단 5팀 남아",
+        "title": "밀워키, 57년 만의 우승… 한·미·일 프로야구 ‘무관 구단’ 5팀 남아",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5fcFhXZDV5eTVpQmN4Z1RKRmVKUWtMQXJ1WGlhemRRYXBOaHdaWGM4d3JrUzM1WU0tcXlHaUEwSkxlbC1XcEZoYktsYjZZcG5tLUxMUWptVGpzZGJDY0lVVThNWkhMUjc3WXpTWg?oc=5",
         "source": "뉴시안",
@@ -64,23 +60,35 @@
         "team_ids": [],
         "is_favorite": false,
         "translated": false,
-        "age_label": "10시간 전",
+        "age_label": "13시간 전",
         "published_iso": "2026-12-02T07:30:15+09:00"
       },
       {
-        "title": "김도영, ‘2026 리얼글러브 어워드’ 3관왕",
+        "title": "KBO, 윈터미팅 개최…MLB 등 전문가 초빙 강연",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE40LXJXRXBWaW9UUUFrZF9oeHJmeFpNYmlPTjZrX2pSTzZqcGVSSy1MUXJfQU1hZGxDS1RfMGtMbjVKeEpNeU5TazZRNkpZczVxblJjZ05R?oc=5",
-        "source": "지디넷코리아",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1kNlUwSU1tM1RCUnAxaTYyOXBjMk9nNVZxaGdXbmREN0RJMy02c1NLN0tpMThfclJEOHNUQVQ5bG9wS3h4QUc1a0V1UVR4eTkzQWhFdm4wTURNLWl1aTRTRdIBYEFVX3lxTE1kNlUwSU1tM1RCUnAxaTYyOXBjMk9nNVZxaGdXbmREN0RJMy02c1NLN0tpMThfclJEOHNUQVQ5bG9wS3h4QUc1a0V1UVR4eTkzQWhFdm4wTURNLWl1aTRTRQ?oc=5",
+        "source": "연합뉴스",
         "category": "주요",
         "team_ids": [],
         "is_favorite": false,
         "translated": false,
-        "age_label": "4시간 전",
-        "published_iso": "2026-12-02T13:06:01+09:00"
+        "age_label": "9시간 전",
+        "published_iso": "2026-12-02T11:54:45+09:00"
       },
       {
-        "title": "KBO 윈터미팅 3~4일 개최…새 생태계 설계",
+        "title": "[오피셜]1620억 사토, 빈손으로 돌아온 노시환…'KBO 디스카운트'의 벽, 김도영이라면 넘을 수 있을까",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBqZTZwd1lPamhKaVgtN1NjaGVzYzVMY2dFbHBoSWxlRkxRLVNnczBrT3ZvamNYVE5tcnk1VkR3bWJiX0ZoUGp4Zk9mRWNRUFUzX3JCYk1zeVRoNDEybDJyU1Jscw?oc=5",
+        "source": "MHN스포츠",
+        "category": "주요",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "5시간 전",
+        "published_iso": "2026-12-02T15:31:28+09:00"
+      },
+      {
+        "title": "KBO 윈터미팅 3~4일 개최...새로운 생태계로 도약하는 프로야구 설계한다",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBlMUFQVHFoMlJLTFBKM0M5NU5uNEkxd2YxOTFoNWJJaGdjeDJCdU5RVVMwZGQtUHgzWlpiMnB6ZVlKTzhidGhJcl8wdTZMeEdKU0FnWGJ4VlNQeE1kOGNaaHh3REQ4c042X2taUjBOMlNUVTBINmVBZQ?oc=5",
         "source": "서울신문",
@@ -88,49 +96,25 @@
         "team_ids": [],
         "is_favorite": false,
         "translated": false,
-        "age_label": "6시간 전",
+        "age_label": "9시간 전",
         "published_iso": "2026-12-02T11:58:07+09:00"
-      },
-      {
-        "title": "선수협 “ABS 조정 의견 내년 초 KBO에 전달”",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5kMmU3dUlfRk5WdlJrbEZWNW5QbG1XdWYydFd1LUVNa2IyZF9KMDdhYVZLenBLWnNoUVZTeFVmd25LcXRCdDdrM1dWQmljYjhuYVRKX1pnN3NKLWhaclRSbWdzVW5nQVFMS2pEZXpfdDNJX3RNd3c?oc=5",
-        "source": "YTN",
-        "category": "주요",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "18시간 전",
-        "published_iso": "2026-12-01T23:41:00+09:00"
       }
     ],
     "MLB": [
       {
-        "title": "MLB 직장폐쇄 공식 단행…맨프레드 커미셔너 서한 발표",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1BT0FhSE9JeVhjb3g2QndEOGR0aGhRaVlLOVNCcUR5MDNUR3pVNm5TWU1XaWRvb1ZOTTh2RHpmOFJZX3Nwa09Qc1VPWU0weDg4cHE0X0dSTS1UanNVamJZamRBdlNLcE0?oc=5",
-        "source": "https://www.mlbkor.com/",
-        "category": "오피셜",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "2시간 전",
-        "published_iso": "2026-12-02T15:02:58+09:00"
-      },
-      {
-        "title": "포지·레스터 등 14명, MLB 명예의 전당 신규 후보 합류",
+        "title": "포시와 레스터, 명예의 전당 투표에 새로 오른 14명 헤드라인",
         "original_title": "Posey, Lester headline 14 newcomers to Hall of Fame ballot",
         "link": "https://www.mlb.com/news/2027-hall-of-fame-ballot-debuts",
         "source": "MLB.com",
-        "category": "주요",
+        "category": "이적",
         "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "14시간 전",
+        "age_label": "17시간 전",
         "published_iso": "2026-12-02T03:44:00+09:00"
       },
       {
-        "title": "샌디에이고, 트레이드 통해 외야수 자렌 듀란 영입",
+        "title": "파드레스, Jarren Duran 인수",
         "original_title": "Padres Acquire Jarren Duran",
         "link": "https://www.mlbtraderumors.com/2026/12/padres-to-acquire-jarren-duran.html",
         "source": "MLBTR",
@@ -140,65 +124,11 @@
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "3시간 전",
+        "age_label": "7시간 전",
         "published_iso": "2026-12-02T13:59:01+09:00"
       },
       {
-        "title": "뉴욕 메츠, 유망주 카슨 벤지와 8년 연장 계약",
-        "original_title": "Mets Sign Carson Benge To Eight-Year Contract Extension",
-        "link": "https://www.mlbtraderumors.com/2026/12/mets-carson-benge-agree-to-extension.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-nym"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "4시간 전",
-        "published_iso": "2026-12-02T13:55:38+09:00"
-      },
-      {
-        "title": "워싱턴, FA 투수 닉 피베타 영입",
-        "original_title": "Nationals Sign Nick Pivetta",
-        "link": "https://www.mlbtraderumors.com/2026/12/nationals-to-sign-nick-pivetta.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-wsh"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "5시간 전",
-        "published_iso": "2026-12-02T12:05:11+09:00"
-      },
-      {
-        "title": "시카고 컵스, 좌완 투수 라이언 야브로 영입",
-        "original_title": "Cubs Sign Ryan Yarbrough",
-        "link": "https://www.mlbtraderumors.com/2026/12/cubs-to-sign-ryan-yarbrough.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-chc"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "6시간 전",
-        "published_iso": "2026-12-02T11:35:55+09:00"
-      },
-      {
-        "title": "케텔 마르테 트레이드, MLB 직장폐쇄 전 성사 불투명",
-        "original_title": "Ketel Marte Trade Not Expected Before Lockout",
-        "link": "https://www.mlbtraderumors.com/2026/12/latest-on-ketel-marte-2.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "4시간 전",
-        "published_iso": "2026-12-02T13:35:44+09:00"
-      },
-      {
-        "title": "밀워키, 투수 개럿 스탈링스 휴스턴으로 트레이드",
+        "title": "브루어스는 가렛 스톨링을 애스트로스로 트레이드했습니다.",
         "original_title": "Brewers Trade Garrett Stallings To Astros",
         "link": "https://www.mlbtraderumors.com/2026/12/brewers-trade-garrett-stallings-to-astros.html",
         "source": "MLBTR",
@@ -209,27 +139,91 @@
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "3시간 전",
+        "age_label": "7시간 전",
         "published_iso": "2026-12-02T13:58:51+09:00"
-      }
-    ],
-    "NPB": [
+      },
       {
-        "title": "NPB 자유계약선수 143명 공시…요미우리 최다 17명",
-        "original_title": "143人が自由契約、NPB公示 最多は巨人の17人…浅野やウィットリーら 小園＆矢野も",
-        "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBXWWN4U1RUYldyU09hb2szcTctYzlPSWpIYVM5U0VNWUlZaGlnb3kxOWR3Sk1JYkpOZkZLUXM0MUUyT2p5NnphMVZFVUpLUS04eW1DQzhETDM?oc=5",
-        "source": "full-count.jp",
-        "category": "오피셜",
+        "title": "메츠, 카슨 벤지와 8년 계약 연장 체결",
+        "original_title": "Mets Sign Carson Benge To Eight-Year Contract Extension",
+        "link": "https://www.mlbtraderumors.com/2026/12/mets-carson-benge-agree-to-extension.html",
+        "source": "MLBTR",
+        "category": "이적",
         "team_ids": [
-          "npb-giants"
+          "mlb-nym"
         ],
         "is_favorite": false,
         "translated": true,
         "age_label": "7시간 전",
-        "published_iso": "2026-12-02T10:31:51+09:00"
+        "published_iso": "2026-12-02T13:55:38+09:00"
       },
       {
-        "title": "‘육성선수 신화’ 마키하라, 연봉 100배 이상 폭등",
+        "title": "Ketel Marte 거래는 폐쇄 전에 예상되지 않습니다",
+        "original_title": "Ketel Marte Trade Not Expected Before Lockout",
+        "link": "https://www.mlbtraderumors.com/2026/12/latest-on-ketel-marte-2.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "7시간 전",
+        "published_iso": "2026-12-02T13:35:44+09:00"
+      },
+      {
+        "title": "MLB와 MLBPA 간의 CBA 협상에 대한 FAQ",
+        "original_title": "FAQ on CBA negotiations between MLB and MLBPA",
+        "link": "https://www.mlb.com/news/why-is-there-a-lockout-in-mlb-2026-27",
+        "source": "MLB.com",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "7시간 전",
+        "published_iso": "2026-12-02T14:05:34+09:00"
+      },
+      {
+        "title": "다이아몬드백스, 앤서니 반다와 마이너리그 계약 체결",
+        "original_title": "Diamondbacks Sign Anthony Banda To Minor League Deal",
+        "link": "https://www.mlbtraderumors.com/2026/12/diamondbacks-sign-anthony-banda-to-minor-league-deal.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [
+          "mlb-az"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "7시간 전",
+        "published_iso": "2026-12-02T13:23:01+09:00"
+      },
+      {
+        "title": "내셔널스, 닉 피베타 영입",
+        "original_title": "Nationals Sign Nick Pivetta",
+        "link": "https://www.mlbtraderumors.com/2026/12/nationals-to-sign-nick-pivetta.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [
+          "mlb-wsh"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "9시간 전",
+        "published_iso": "2026-12-02T12:05:11+09:00"
+      }
+    ],
+    "NPB": [
+      {
+        "title": "【목록】프로야구 12구단 전력외 은퇴 FA 퇴단 현역 드래프트 트레이드 등",
+        "original_title": "【一覧】プロ野球12球団 戦力外 引退 FA 退団 現役ドラフト トレードなど",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE91YjhMZmZOdG5nM2FTbkFXNHcyVWhFM3dXWUJGUUJKZmkzRG5HUmtUNldvQzZvR2tfSGdBM0llVnlaRU5NM3R0UzdKNi1TRFE4MjVDeC0tem13ajJBazVULWN4THEzR2RKSC1pWncyUDM?oc=5",
+        "source": "日刊スポーツ",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "6시간 전",
+        "published_iso": "2026-12-02T14:25:00+09:00"
+      },
+      {
+        "title": "'육성선수의 대반전' 마키하라, 연봉 100배 이상 폭등…이치로·야마모토급 기록",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBqZVBFSU5nZHJwUUx4Q21RWk1lOGZHTTVvdkdNRDZLZDNVQ2R3TnBOLUF4RURhV0phUXJMRzhRbHZGdzNOazJvaXdWSThacUFNeU5tY19nbXpiOWs?oc=5",
         "source": "일간스포츠",
@@ -237,25 +231,131 @@
         "team_ids": [],
         "is_favorite": false,
         "translated": false,
-        "age_label": "6시간 전",
+        "age_label": "9시간 전",
         "published_iso": "2026-12-02T11:30:00+09:00"
       },
       {
-        "title": "타카기 유타카 “센트럴리그 현역 드래프트, 1라운더도 후보”",
-        "original_title": "【プロ野球】高木豊がセ・リーグの現役ドラフトを展望 ドラフト１位の選手もリストアップの候補に",
-        "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5CZWdzUXRlM3BvbWxiWHFfRlJzZ1ZLZTBhYm5zQ0tzN3JscWxfWmNOekdlTXRNZkQwUGRGMWlIYW8yT2JhbUhYZzhfWWV6QUVKRVhWTFhldEx0TVBOcnlFNTRtQXBtODFoU1l3WmJXQ2NxZlZLeTB2Qg?oc=5",
-        "source": "webスポルティーバ",
-        "category": "주요",
+        "title": "한신·나카가와 용두가 자유계약 개막 스타멘의 22세 포수…",
+        "original_title": "阪神・中川勇斗が自由契約 開幕スタメンの22歳捕手…セ連覇の阪神からは計12人が公示",
+        "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5saVBJTV92Qzc2NjRvUl9GNmV1cE11YkU2ODU3dTNvdVRDOXZ2U19iOXJpNk9ycmpTa2w0LUM2Y0hrcFEtRFFtV0IzS2Zqanpfcmx3M3VaOEg?oc=5",
+        "source": "Full-Count",
+        "category": "이적",
+        "team_ids": [
+          "npb-tigers"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-02T10:14:24+09:00"
+      },
+      {
+        "title": "'미쳤다 vs 자연스럽다'...구자욱, 원태인 평균 연봉이 40~50억? NPB에서도 최정상급",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1oWUdQbGRveEoydmRnY3hXYi1hZEZDbEdwaUYwQUJ0amFrR1ZsYnJKaUZBUlB2MXgtVGwtd05vYWZPT1d2SElrMXBsUC16dTRwTjFDV3BoR3pIaHR6WTRkZ0ZLME1rNldUT1cyS2t1X2x2NmJxRWV5OUs5UQ?oc=5",
+        "source": "m.maniareport.com",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "15시간 전",
+        "published_iso": "2026-12-02T05:44:41+09:00"
+      },
+      {
+        "title": "NPB, 자유계약 선수를 공시 고조노 카이토라 총 143명",
+        "original_title": "NPB、自由契約選手を公示 小園海斗ら計143人",
+        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5FRGZEOGU3QnlfalJBSEE4UDBGV0xtMk9rSVp6b0EtNkxvbnExYkNmcU92TXVISjZwcjRKU2xhZFE3T2tJdldvRGE3UmV3LXlXY0pVcnNfVC1fWUlwZXRic1R2Qlh5Mmh1MlhaWXgzbGFnMlgzMUE?oc=5",
+        "source": "サンスポ",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "5시간 전",
+        "published_iso": "2026-12-02T15:33:17+09:00"
+      },
+      {
+        "title": "NPB가 자유계약 선수 143명을 공시 롯데 소토, 야쿠르트 키하다 등 거인이 가장 많은 17명",
+        "original_title": "NPBが自由契約選手143人を公示　ロッテ・ソト、ヤクルト・キハダら　巨人が最多の17人",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFB0a0VHOW9DQktHSVVlT0ZFbmhWRTdtRV9ZcnNDejNoNWUxTzRIeEVzVEUzT2I0VDZ2UUZ0WGpTTTVhM0d1S3NqeWExTEZJbmk1M1J4M3lVMUgtMHNVYjdvbkZCaEN1Mk9MSmtudFRUdmvSAXhBVV95cUxQODcyTUhpX1BWanRDOXc5X0ZWMmF2c2FLaC11YmRsU0ZhVTY3Qm1BQVA4MzlPYjhxTWlQWUFFYTJWaWkwUi1QSHl6WWhxcm42dFMta2NQWnNOSmVPdVhucjVlNXczeURsUmJpVk1ET19UTnBac0RxXzg?oc=5",
+        "source": "日刊スポーツ",
+        "category": "이적",
+        "team_ids": [
+          "npb-giants",
+          "npb-swallows",
+          "npb-marines"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "10시간 전",
+        "published_iso": "2026-12-02T10:39:00+09:00"
+      },
+      {
+        "title": "\"'좀비 담배 논란' 야노? 그 선수는 아닙니다\" KT 직접 선 그었다... 1호 계약 드디어 나오나 \"거의 마무리 단계\"",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBzaDhaTDdMa0sxSmxxZ21tYjlLcG52U05NYTdndk5aVUEwRmpaLW5CcDQ4VWRlLXFLODIxRjB4SEgzY0lFcmNtQ09TVmZRRzI1azYzbHRoY1JsdUdRbndjc18wZ3gxWkhIWC1MUDhxMNIBb0FVX3lxTFBzaDhaTDdMa0sxSmxxZ21tYjlLcG52U05NYTdndk5aVUEwRmpaLW5CcDQ4VWRlLXFLODIxRjB4SEgzY0lFcmNtQ09TVmZRRzI1azYzbHRoY1JsdUdRbndjc18wZ3gxWkhIWC1MUDhxMA?oc=5",
+        "source": "머니투데이",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "3시간 전",
+        "published_iso": "2026-12-02T18:01:00+09:00"
+      },
+      {
+        "title": "【표】프로야구의 계약 보류 선수·자유 계약 선수 일람｜2027년도의 NPB 공시",
+        "original_title": "【表】プロ野球の契約保留選手・自由契約選手一覧｜2027年度のNPB公示",
+        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9DN1BQb3FzT0JPRVV3RF9MM0k3RkIycTFQb05adEE1dWVBT0duQkZwdWo1WklsMjY2bDVyTlhIWVV6MXNseVZWTDRhNXdFenpKcnpXcw?oc=5",
+        "source": "ベースボールチャンネル",
+        "category": "이적",
         "team_ids": [],
         "is_favorite": false,
         "translated": true,
         "age_label": "8시간 전",
-        "published_iso": "2026-12-02T09:50:00+09:00"
+        "published_iso": "2026-12-02T12:32:28+09:00"
       }
     ]
   },
   "youtube": {
     "KBO": [
+      {
+        "title": "[2026 드림카페] '2년차 점장님' 김원중 그리고 의욕 활활 알바생 3인 김진욱, 나승엽, 박근서🔥",
+        "link": "https://www.youtube.com/watch?v=Ejd8vG60QH4",
+        "channel": "롯데 자이언츠",
+        "team_id": "kbo-lotte",
+        "thumbnail": "https://i.ytimg.com/vi/Ejd8vG60QH4/hqdefault.jpg",
+        "translated": false,
+        "age_label": "17분 전",
+        "published_iso": "2026-12-02T21:00:29+09:00"
+      },
+      {
+        "title": "우리 재승이 입대 전에 든든히 먹여야지",
+        "link": "https://www.youtube.com/watch?v=CXN7uUZTS1c",
+        "channel": "KIA 타이거즈",
+        "team_id": "kbo-kia",
+        "thumbnail": "https://i.ytimg.com/vi/CXN7uUZTS1c/hqdefault.jpg",
+        "translated": false,
+        "age_label": "55분 전",
+        "published_iso": "2026-12-02T20:22:36+09:00"
+      },
+      {
+        "title": "시상식 메이크업? 난 여기서 이런 선택을 해버려 [위즈티비]",
+        "link": "https://www.youtube.com/watch?v=gapu1FB8Psw",
+        "channel": "KT 위즈",
+        "team_id": "kbo-kt",
+        "thumbnail": "https://i.ytimg.com/vi/gapu1FB8Psw/hqdefault.jpg",
+        "translated": false,
+        "age_label": "2시간 전",
+        "published_iso": "2026-12-02T18:30:37+09:00"
+      },
+      {
+        "title": "Boom🧨 랜더스의 새로운 파워 히터 WELCOME 리스 하인즈",
+        "link": "https://www.youtube.com/watch?v=605hqTFAfhQ",
+        "channel": "SSG 랜더스",
+        "team_id": "kbo-ssg",
+        "thumbnail": "https://i.ytimg.com/vi/605hqTFAfhQ/hqdefault.jpg",
+        "translated": false,
+        "age_label": "3시간 전",
+        "published_iso": "2026-12-02T18:00:06+09:00"
+      },
       {
         "title": "잠실야구장의 아름다운 𝐅𝐢𝐧𝐚𝐥𝐞 💗 러브기빙데이 현장 스케치 [엘코더]",
         "link": "https://www.youtube.com/watch?v=9sEemMBUlMw",
@@ -263,18 +363,8 @@
         "team_id": "kbo-lg",
         "thumbnail": "https://i.ytimg.com/vi/9sEemMBUlMw/hqdefault.jpg",
         "translated": false,
-        "age_label": "27분 전",
+        "age_label": "3시간 전",
         "published_iso": "2026-12-02T17:30:21+09:00"
-      },
-      {
-        "title": "기록으로 증명한 한 해! 박성한, 마르디 메크르디 프로야구대상 시상식 기록상 수상🏅",
-        "link": "https://www.youtube.com/shorts/Np9WU633mgk",
-        "channel": "SSG 랜더스",
-        "team_id": "kbo-ssg",
-        "thumbnail": "https://i.ytimg.com/vi/Np9WU633mgk/hqdefault.jpg",
-        "translated": false,
-        "age_label": "58분 전",
-        "published_iso": "2026-12-02T17:00:01+09:00"
       },
       {
         "title": "다시 돌아온 히어로✨ Welcome 고종욱",
@@ -297,44 +387,14 @@
         "published_iso": "2026-12-01T15:00:23+09:00"
       },
       {
-        "title": "이번 호마당 차원이 달라 🌭🐷🎊 [2026 갸동제 비하인드]",
-        "link": "https://www.youtube.com/watch?v=7eMa3t2XSW0",
-        "channel": "KIA 타이거즈",
-        "team_id": "kbo-kia",
-        "thumbnail": "https://i.ytimg.com/vi/7eMa3t2XSW0/hqdefault.jpg",
-        "translated": false,
-        "age_label": "1일 전",
-        "published_iso": "2026-11-30T21:38:45+09:00"
-      },
-      {
-        "title": "진욱's 차타고 스쿨치얼업 같이 가요!🚗 with 세진 | 스쿨치얼업 가는길💨",
-        "link": "https://www.youtube.com/watch?v=kTSDlI-eqyo",
-        "channel": "롯데 자이언츠",
-        "team_id": "kbo-lotte",
-        "thumbnail": "https://i.ytimg.com/vi/kTSDlI-eqyo/hqdefault.jpg",
-        "translated": false,
-        "age_label": "1일 전",
-        "published_iso": "2026-11-30T21:00:20+09:00"
-      },
-      {
         "title": "갈 때 없으면 우리 팀으로 오렴 #shorts",
         "link": "https://www.youtube.com/shorts/xIlR51TUlXU",
         "channel": "삼성 라이온즈",
         "team_id": "kbo-samsung",
         "thumbnail": "https://i.ytimg.com/vi/xIlR51TUlXU/hqdefault.jpg",
         "translated": false,
-        "age_label": "1일 전",
+        "age_label": "2일 전",
         "published_iso": "2026-11-30T18:31:30+09:00"
-      },
-      {
-        "title": "풀버전으로 안 추면 체포하겠어🚨#김정운",
-        "link": "https://www.youtube.com/shorts/80vyEptfvxg",
-        "channel": "KT 위즈",
-        "team_id": "kbo-kt",
-        "thumbnail": "https://i.ytimg.com/vi/80vyEptfvxg/hqdefault.jpg",
-        "translated": false,
-        "age_label": "1일 전",
-        "published_iso": "2026-11-30T18:30:28+09:00"
       },
       {
         "title": "재환&장한 휴식일 밀착 취재 👀🌴 |  CAMP 1 오키나와",
@@ -343,7 +403,7 @@
         "team_id": "kbo-nc",
         "thumbnail": "https://i.ytimg.com/vi/TUFYPkfZTiA/hqdefault.jpg",
         "translated": false,
-        "age_label": "1일 전",
+        "age_label": "2일 전",
         "published_iso": "2026-11-30T18:00:13+09:00"
       },
       {
@@ -353,13 +413,13 @@
         "team_id": "kbo-hanwha",
         "thumbnail": "https://i.ytimg.com/vi/u2IWGNobdv0/hqdefault.jpg",
         "translated": false,
-        "age_label": "1일 전",
+        "age_label": "2일 전",
         "published_iso": "2026-11-30T18:00:03+09:00"
       }
     ],
     "MLB": [
       {
-        "title": "MLB 플레이어스 vs 크리켓 스타즈(MLBx 뭄바이)",
+        "title": "MLB 플레이어스 vs 크리켓 스타스(MLBx 뭄바이)",
         "link": "https://www.youtube.com/watch?v=KI8TazY9YVw",
         "channel": "MLB 공식",
         "team_id": "",
@@ -389,7 +449,7 @@
         "published_iso": "2026-12-01T08:00:16+09:00"
       },
       {
-        "title": "MLB의 급여 상한선 및 최저 제안 설명 | Morgan Sword의 전체 CBA 브리핑",
+        "title": "MLB의 연봉 상한선 및 최저 제안 설명 | Morgan Sword의 전체 CBA 브리핑",
         "link": "https://www.youtube.com/watch?v=wTcwkwXhPcU",
         "channel": "MLB 공식",
         "team_id": "",
@@ -399,7 +459,7 @@
         "published_iso": "2026-12-01T01:08:00+09:00"
       },
       {
-        "title": "전체 2026년 월드 시리즈 게임 5: 밀워키의 기다림은 끝났습니다! 브루어스가 월드 시리즈 우승(브루어스 대 레이스)",
+        "title": "전체 2026 월드 시리즈 게임 5: 밀워키의 기다림은 끝났습니다! 브루어스가 월드 시리즈 우승(브루어스 대 레이스)",
         "link": "https://www.youtube.com/watch?v=F-4E1O4nJd0",
         "channel": "MLB 공식",
         "team_id": "",
@@ -411,34 +471,34 @@
     ],
     "NPB": [
       {
+        "title": "고마운 단어 연발! 나카야마 레이토 프로 밀착!",
+        "link": "https://www.youtube.com/watch?v=YOZnhFz-V6A",
+        "channel": "요미우리 자이언츠",
+        "team_id": "npb-giants",
+        "thumbnail": "https://i.ytimg.com/vi/YOZnhFz-V6A/hqdefault.jpg",
+        "translated": true,
+        "age_label": "3시간 전",
+        "published_iso": "2026-12-02T18:00:15+09:00"
+      },
+      {
         "title": "사카쿠라 마사고 선수로부터 팬 여러분에게 메시지",
         "link": "https://www.youtube.com/shorts/FXS2P-3bmZE",
         "channel": "히로시마 도요 카프",
         "team_id": "npb-carp",
         "thumbnail": "https://i.ytimg.com/vi/FXS2P-3bmZE/hqdefault.jpg",
         "translated": true,
-        "age_label": "6시간 전",
+        "age_label": "9시간 전",
         "published_iso": "2026-12-02T11:18:42+09:00"
       },
       {
-        "title": "【입단회견】#上林誠知 선수가 입단회견! 「열심히 초대해 주셨으므로 그 마음에 응하고 싶다」한신 입단의 결의를 강하게 말했습니다! 3연패 & 일본 제일에! 구단 8년만이 되는 FA 가입이 되었습니다!",
+        "title": "【입단회견】#上林誠知 선수가 입단회견! 「열심히 초대해 주셨으므로 그 마음에 응하고 싶다」한신 입단의 결의를 강하게 말했습니다! 3연패&일본 제일에! 구단 8년만이 되는 FA 가입이 되었습니다!",
         "link": "https://www.youtube.com/watch?v=33vZaniVcm4",
         "channel": "한신 타이거스",
         "team_id": "npb-tigers",
         "thumbnail": "https://i.ytimg.com/vi/33vZaniVcm4/hqdefault.jpg",
         "translated": true,
-        "age_label": "19시간 전",
-        "published_iso": "2026-12-01T22:51:15+09:00"
-      },
-      {
-        "title": "납회 골프 명·미장면!!",
-        "link": "https://www.youtube.com/watch?v=gl0Sx6FeX50",
-        "channel": "요미우리 자이언츠",
-        "team_id": "npb-giants",
-        "thumbnail": "https://i.ytimg.com/vi/gl0Sx6FeX50/hqdefault.jpg",
-        "translated": true,
         "age_label": "22시간 전",
-        "published_iso": "2026-12-01T19:09:48+09:00"
+        "published_iso": "2026-12-01T22:51:15+09:00"
       },
       {
         "title": "설계자가 말한다! 새로운 팜 시설 「Swallows Wings Square」의 매력이란?",
@@ -467,7 +527,7 @@
         "team_id": "npb-lions",
         "thumbnail": "https://i.ytimg.com/vi/VQizvlJucB0/hqdefault.jpg",
         "translated": true,
-        "age_label": "3일 전",
+        "age_label": "4일 전",
         "published_iso": "2026-11-28T20:43:54+09:00"
       },
       {
