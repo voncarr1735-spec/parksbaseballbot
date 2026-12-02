@@ -85,7 +85,34 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
         "lang": "ko",
         "feeds": [
             {
-                "url": "https://news.google.com/rss/search?q=KBO+%ED%94%84%EB%A1%9C%EC%95%BC%EA%B5%AC+when:1d&hl=ko&gl=KR&ceid=KR:ko",
+                # 리그 전체 (OR 검색으로 KBO 또는 프로야구 포함 기사 폭넓게 수집)
+                "url": "https://news.google.com/rss/search?q=(KBO+OR+%ED%94%84%EB%A1%9C%EC%95%BC%EA%B5%AC)+when:1d&hl=ko&gl=KR&ceid=KR:ko",
+                "lang": "ko",
+                "default_source": "국내언론",
+            },
+            {
+                # KBO 10개 구단명 직접 검색 (제목에 'KBO'가 없어도 SSG 외국인 영입 등 구단 소식 포착)
+                "url": (
+                    "https://news.google.com/rss/search?q="
+                    "(%22KIA+%ED%83%80%EC%9D%B4%EA%B1%B0%EC%A6%88%22+OR+%22LG+%ED%8A%B8%EC%9C%88%EC%8A%A4%22+OR+"
+                    "%22%EC%82%BC%EC%84%B1+%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%22+OR+%22%EB%91%90%EC%82%B0+%EB%B2%A0%EC%96%B4%EC%8A%A4%22+OR+"
+                    "%22SSG+%EB%9E%9C%EB%8D%94%EC%8A%A4%22+OR+%22%EB%A1%AF%EB%8D%B0+%EC%9E%90%EC%9D%B4%EC%96%B8%EC%B8%A0%22+OR+"
+                    "%22%ED%95%9C%ED%99%94+%EC%9D%B4%EA%B8%80%EC%8A%A4%22+OR+%22KT+%EC%9C%84%EC%A6%88%22+OR+"
+                    "%22NC+%EB%8B%A4%EC%9D%B4%EB%85%B8%EC%8A%A4%22+OR+%22%ED%82%A4%EC%9B%80+%ED%9E%88%EC%96%B4%EB%A1%9C%EC%A6%88%22)+when:1d"
+                    "&hl=ko&gl=KR&ceid=KR:ko"
+                ),
+                "lang": "ko",
+                "default_source": "국내언론",
+            },
+            {
+                # 외국인 선수·FA·트레이드·아시아쿼터 전용 쿼리 (스토브리그 핵심 영입 누락 방지)
+                "url": (
+                    "https://news.google.com/rss/search?q="
+                    "(%EC%99%B8%EA%B5%AD%EC%9D%B8+%ED%88%AC%EC%88%98+OR+%EC%99%B8%EA%B5%AD%EC%9D%B8+%ED%83%80%EC%9E%90+OR+"
+                    "FA+%EA%B3%84%EC%95%BD+OR+%EC%95%84%EC%8B%9C%EC%95%84%EC%BF%BC%ED%84%B0+OR+%ED%8A%B8%EB%A0%88%EC%9D%B4%EB%93%9C)+"
+                    "(%EC%95%BC%EA%B5%AC+OR+KBO+OR+SSG+OR+KIA+OR+LG+OR+%EC%82%BC%EC%84%B1+OR+%EB%91%90%EC%82%B0+OR+%EB%A1%AF%EB%8D%B0+OR+%ED%95%9C%ED%99%94+OR+KT+OR+NC+OR+%ED%82%A4%EC%9B%80)+when:1d"
+                    "&hl=ko&gl=KR&ceid=KR:ko"
+                ),
                 "lang": "ko",
                 "default_source": "국내언론",
             },
@@ -107,7 +134,7 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
                 "default_source": "MLB.com",
             },
             {
-                "url": "https://news.google.com/rss/search?q=MLB+%EB%A9%94%EC%9D%B4%EC%A0%80%EB%A6%AC%EA%B7%B8+when:1d&hl=ko&gl=KR&ceid=KR:ko",
+                "url": "https://news.google.com/rss/search?q=(MLB+OR+%EB%A9%94%EC%9D%B4%EC%A0%80%EB%A6%AC%EA%B7%B8)+when:1d&hl=ko&gl=KR&ceid=KR:ko",
                 "lang": "ko",
                 "default_source": "국내언론",
             },
@@ -119,12 +146,25 @@ LEAGUE_FEEDS: dict[str, dict[str, Any]] = {
         "lang": "ja",
         "feeds": [
             {
-                "url": "https://news.google.com/rss/search?q=NPB+%E3%83%97%E3%83%AD%E9%87%8E%E7%90%83+when:1d&hl=ja&gl=JP&ceid=JP:ja",
+                # 일본 현지 프로야구 전체 (OR 검색으로 'NPB' 없는 현지 프로야구 기사도 폭넓게 수집)
+                "url": "https://news.google.com/rss/search?q=(%E3%83%97%E3%83%AD%E9%87%8E%E7%90%83+OR+NPB)+when:1d&hl=ja&gl=JP&ceid=JP:ja",
                 "lang": "ja",
                 "default_source": "일본언론",
             },
             {
-                "url": "https://news.google.com/rss/search?q=NPB+%EC%9D%BC%EB%B3%B8%ED%94%84%EB%A1%9C%EC%95%BC%EA%B5%AC+when:1d&hl=ko&gl=KR&ceid=KR:ko",
+                # 일본 현지 스토브리그/계약/FA/외국인/트레이드 특화
+                "url": (
+                    "https://news.google.com/rss/search?q="
+                    "%E3%83%97%E3%83%AD%E9%87%8E%E7%90%83+"
+                    "(%E5%A5%91%E7%B4%84+OR+%E7%A7%BB%E7%B1%8D+OR+FA+OR+%E7%8D%B2%E5%BE%97+OR+"
+                    "%E3%83%88%E3%83%AC%E3%83%BC%E3%83%89+OR+%E5%B9%B4%E4%BF%B8+OR+%E6%96%B0%E5%A4%96%E5%9B%BD%E4%BA%BA)+when:1d"
+                    "&hl=ja&gl=JP&ceid=JP:ja"
+                ),
+                "lang": "ja",
+                "default_source": "일본언론",
+            },
+            {
+                "url": "https://news.google.com/rss/search?q=(NPB+OR+%EC%9D%BC%EB%B3%B8%ED%94%84%EB%A1%9C%EC%95%BC%EA%B5%AC)+when:1d&hl=ko&gl=KR&ceid=KR:ko",
                 "lang": "ko",
                 "default_source": "국내언론",
             },
@@ -168,9 +208,9 @@ CATEGORY_RULES: tuple[tuple[str, int, re.Pattern[str]], ...] = (
         "이적",
         4,
         re.compile(
-            r"FA|프리에이전트|트레이드|영입|계약|재계약|포스팅|방출|옵트아웃|연봉|잔류|이적|"
+            r"FA|프리에이전트|트레이드|영입|계약|재계약|포스팅|방출|옵트아웃|연봉|잔류|이적|외국인|외인|아시아\s*쿼터|"
             r"\b(trade|traded|sign|signed|signing|free agent|posting|contract|extension|deal|opt[- ]out|release|released|acquire)\b|"
-            r"移籍|契約|トレード|ポスティング|年俸|獲得|戦力外|残留|更改",
+            r"移籍|契約|トレード|ポスティング|年俸|獲得|戦力外|残留|更改|新外国人|助っ人",
             re.IGNORECASE,
         ),
     ),
@@ -1629,7 +1669,7 @@ def main() -> int:
     ai_call: BackgroundCall | None = None
     with ThreadPoolExecutor(max_workers=4) as stage_pool:
         news_fut = stage_pool.submit(
-            collect_all_candidates_parallel, catalog, favorite_set, now_utc, 16, 2
+            collect_all_candidates_parallel, catalog, favorite_set, now_utc, 22, 2
         )
         yt_fut = stage_pool.submit(
             collect_all_youtube_parallel, catalog, favorite_set, now_utc
