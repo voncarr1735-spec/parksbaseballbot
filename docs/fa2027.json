@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.02 (수) 22:30 KST",
-  "updated_ts": 1796218200,
+  "updated_kst": "2026.12.03 (목) 15:35 KST",
+  "updated_ts": 1796279720,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {
@@ -71,14 +71,15 @@
       "grade": "A",
       "origin_team": "삼성",
       "origin_team_id": "kbo-samsung",
-      "status": "미계약",
-      "new_team": "",
-      "new_team_id": "",
-      "years": "",
-      "amount_eok": 0,
-      "amount_text": "-",
-      "detail": "협상 중",
-      "signed_date": ""
+      "status": "이적",
+      "new_team": "SSG",
+      "new_team_id": "kbo-ssg",
+      "years": "8년",
+      "amount_eok": 308.0,
+      "amount_text": "308억",
+      "detail": "KBO리그 역대 최고액 FA 계약",
+      "signed_date": "2026-12-03",
+      "source_url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBoVUdJSnVEUHVCZXNfTmhDLXVySm03NEYzQkt4Y0N5bnFHMW1hdXJYSDRzb2ExeFlaTEFwWS1tUDJYQTg3a25MZTBkN2l3RnFfLUZJdzJFVEw4V1nSAWBBVV95cUxQT0s3NFlrZkNMUUs3YUY1NXBLc3RBZElMQVJ3Sm1zcGx0N29USzNfdkR2c1JOUE9qUE1QR0ctZ0lxbVRzQVc0MjJQTW14MHdkQjNSNzdEWmpXaHVMd2k5WVM?oc=5"
     },
     {
       "name": "원태인",
