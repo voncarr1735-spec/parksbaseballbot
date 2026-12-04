@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.03 (목) 11:56 KST",
-  "updated_ts": 1796266574,
+  "updated_kst": "2026.12.04 (금) 12:19 KST",
+  "updated_ts": 1796354388,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -325,9 +325,10 @@
           "slot": "외국인 1",
           "role": "투수",
           "name": "데이비스 대니엘",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "status": "재계약",
+          "amount": "$120만",
+          "note": "총액 270만 달러 중 120만 달러 재계약",
+          "source_url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5VcHpaTnVRZDN4Uk1FOV9wRE5iTERVVFFSRTJBak1jaWJYd2ExODdSQ2xQSW9XUVhGUGdEdlFScm56ZDNIQ09sLVY3RzB3R3BfQ2ZTOWNRSkhTZFJS?oc=5"
         },
         {
           "slot": "외국인 2",
@@ -341,9 +342,10 @@
           "slot": "외국인 3",
           "role": "타자",
           "name": "샘 힐리어드",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "status": "재계약",
+          "amount": "$150만",
+          "note": "총액 270만 달러 중 150만 달러 재계약",
+          "source_url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5VcHpaTnVRZDN4Uk1FOV9wRE5iTERVVFFSRTJBak1jaWJYd2ExODdSQ2xQSW9XUVhGUGdEdlFScm56ZDNIQ09sLVY3RzB3R3BfQ2ZTOWNRSkhTZFJS?oc=5"
         },
         {
           "slot": "아시아쿼터",
