@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.04 (금) 12:19 KST",
-  "updated_ts": 1796354388,
+  "updated_kst": "2026.12.05 (토) 12:10 KST",
+  "updated_ts": 1796440228,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -391,9 +391,10 @@
           "slot": "아시아쿼터",
           "role": "투수",
           "name": "이이무라 쇼타",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "일본 · 보류권 유지"
+          "status": "재계약",
+          "amount": "$20만",
+          "note": "아시아쿼터 핵심 불펜 재계약",
+          "source_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFA2R09vOHBqTTl0WDdjZVQ1WGhVOG1mblJDeUlnM21vdHpZUGFqanFpV3d3MzZGQ1BndHVSdWNIWVduMmV1Z3c5d2lXc2w3OXpqcnpyTWswMWJaMjZrU0QxeDgxc1JXamhYVVkyNGJCMldfa2RjbHc4R1dvTzdsQQ?oc=5"
         }
       ]
     }

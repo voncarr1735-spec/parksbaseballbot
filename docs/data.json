@@ -2,9 +2,13 @@
   "updated_kst": "2026.12.05 (토) 12:10 KST",
   "updated_iso": "2026-12-05T12:10:28+09:00",
   "updated_ts": 1796440228,
-  "ai_status": "pending",
-  "ai_enabled": false,
-  "ai_briefing": [],
+  "ai_status": "done",
+  "ai_enabled": true,
+  "ai_briefing": [
+    "KT가 힐리어드·대니엘과 재계약했고 롯데도 아시아쿼터 이이무라 쇼타를 붙잡았으며, FA 김민성은 LG로 이적했습니다.",
+    "삼성 출신 페덱이 일본 지바 롯데로 떠난 가운데, 구자욱 이적 후폭풍을 맞은 KBO FA 시장은 원태인 거취에 시선이 쏠립니다.",
+    "MLB는 직장폐쇄 장기화 조짐 속에 사무국과 선수노조의 갈등이 이어졌고, NPB에서는 히로시마 토코다의 잔류 소식이 전해졌습니다."
+  ],
   "favorite_teams": [],
   "counts": {
     "KBO": 8,
@@ -14,19 +18,49 @@
   "leagues": {
     "KBO": [
       {
-        "title": "[공식발표] ‘MVP’ 김도영 위협했던 특급 외인, 韓 잔류 확정! 20억에 KT와 동행 연장…KS 1선발도 15억 재계약",
+        "title": "KT, 힐리어드 20억·대니엘 15억 재계약 공식 발표",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE8wLTZWNUx2WThJUTlkVENOYk1CTldqeU5MTFRPam1MTFVlTEJfZVFaR3VmNjdjclZEemE5Njdfb3RHNFhXaWdtVm14TXBkTXJMUnZhMFZMS3FKTUZxckw5SlkzdkVaWUlSLVHSAW9BVV95cUxOWE4tM3pEN2F3UHdUcHVvZ1ZnbFlmV1VCODBzX3oyQW9OVTJDLUxuMjlXb3YtSmp6am14UlNMNktJdHlBZGdMWHFsLVZOZHNxSTduc2RkNzNUa3IwdF93cHdQRGl0Y3JPcHBjNUFGTWM?oc=5",
         "source": "머니투데이",
         "category": "이적",
-        "team_ids": [],
+        "team_ids": [
+          "kbo-kt"
+        ],
         "is_favorite": false,
         "translated": false,
         "age_label": "7시간 전",
         "published_iso": "2026-12-05T04:15:46+09:00"
       },
       {
-        "title": "'구자욱 이적 충격→원태인 올인' 삼성 초비상?...단장이 직접 \"日로 갈 수 있다\", 핵심 외인들 재계약도 '빨간불'+셀러리캡 60억 변수",
+        "title": "롯데, 아시아쿼터 이이무라 쇼타와 20만 달러 재계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFA2R09vOHBqTTl0WDdjZVQ1WGhVOG1mblJDeUlnM21vdHpZUGFqanFpV3d3MzZGQ1BndHVSdWNIWVduMmV1Z3c5d2lXc2w3OXpqcnpyTWswMWJaMjZrU0QxeDgxc1JXamhYVVkyNGJCMldfa2RjbHc4R1dvTzdsQQ?oc=5",
+        "source": "스포츠조선",
+        "category": "이적",
+        "team_ids": [
+          "kbo-lotte"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "2시간 전",
+        "published_iso": "2026-12-05T10:01:52+09:00"
+      },
+      {
+        "title": "FA 김민성, 키움 떠나 LG로 이적 확정",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9EbklVXzF3YmRNUmwwNWtCVEFTZktFRENFZ3lzLXozS0xOWWUtTkRPVktpNzdnVTdQdUdPVFNELVh3eFk1X3NULVY0dUh6MC1tSkFuZw?oc=5",
+        "source": "JTBC",
+        "category": "이적",
+        "team_ids": [
+          "kbo-kiwoom"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "3시간 전",
+        "published_iso": "2026-12-05T08:59:31+09:00"
+      },
+      {
+        "title": "구자욱·페덱 이탈 삼성, 원태인 잔류·외인 재계약 비상",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1pVTBPakVvbzZGSjd3RkRfRzA1bWdRdkF5UHl2aFAyc0pDMl9vRkJPUUNxSDVCX2Y1V3ZyamVabEc2ay0tTFNYWk0tbzFyNlZoOUZRM0Fpb3lWbE1hRHVnTg?oc=5",
         "source": "마이데일리",
@@ -40,50 +74,7 @@
         "published_iso": "2026-12-05T10:33:00+09:00"
       },
       {
-        "title": "외국인 선수 바꾼 KB손해보험, 삼성화재 6연승 저지",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBHd0pKNlMwcEdaS0oyUVpWOWotY0tCZ2NxbzBZZXZvTUxOLURTLXZGbzdSU1R3dWdiYy1tZW5hTHp1QVN0RllDQk5reVNlbDlmVExvaU1aS2gxQWFNdWc?oc=5",
-        "source": "YTN",
-        "category": "이적",
-        "team_ids": [
-          "kbo-samsung"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "14시간 전",
-        "published_iso": "2026-12-04T22:07:00+09:00"
-      },
-      {
-        "title": "[NPB] 삼성 '우승청부사'마저…페덱, 日 지바 롯데와 '24억' 계약",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBSU1k4X3ZwWlk3LXFtcFVuNTczYUU1MEwyelBja3o3LXBrUHhyd0VFVjlBREc1ZWU2aTlzQnZueWpzQWJUWEdZeFM0bWZwcVNvLXcxVGRtSExNU0JI?oc=5",
-        "source": "뉴스핌",
-        "category": "이적",
-        "team_ids": [
-          "kbo-samsung",
-          "kbo-lotte"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "27분 전",
-        "published_iso": "2026-12-05T11:43:00+09:00"
-      },
-      {
-        "title": "프로야구 롯데, 아시아 쿼터 이이무라와 총액 20만달러 재계약",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5DTXBOR1B2ZGJKWFVzX3MtdWZsMDhKckpHbjhxeHVMcEo3dmRseGNEWG9qa3VpVUNreE5OTnJLYVg2LUpKWWtDaXh3NmRXajNveGlqZlEtMW1zZTDSAWBBVV95cUxNcTFEc3ZuZURlVnFlS3N4dVRNNF9HXzdXT2VjMFVVRGRma2dCaWhTbWFMdXg4X1lUVzhMbzg5b293S2tVeWxmZ0xvbWRaUndMT2pZTERHbGhMZjNmbmJueVI?oc=5",
-        "source": "연합뉴스",
-        "category": "이적",
-        "team_ids": [
-          "kbo-lotte"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-05T10:39:15+09:00"
-      },
-      {
-        "title": "구자욱 308억원 충격계약 그 후, ‘200억원대 예약’ 원태인 FA 계약은 이번 주말인가 다음주 GG 이후인가…韓 시선집중",
+        "title": "구자욱 308억 이적 후폭풍, 원태인 FA 행방에 쏠린 시선",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1VVjcySl81bkZpaUpNVFdJakpUOTN5NWdhdHY2c293dUt3VGxuY3JOaHE1aWFpV3NpemlQNUY1dGhDaHRxdkVLSkY5dHpmUVZWZnNKTXlEX0FBRkFVT2xQaEg5UjZGZw?oc=5",
         "source": "마이데일리",
@@ -95,93 +86,114 @@
         "published_iso": "2026-12-05T11:30:00+09:00"
       },
       {
-        "title": "'단장님, 어디까지 내다보신 건가요' 충격과 공포였던 노시환 307억 계약, 손혁 재평가 들어가나",
+        "title": "롯데, FA 시장 사실상 철수 \"중견수 영입 없다\"",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPMlh1WmNZQW1sN2U1MGQ4d0llZGYzamk2aDlUb2dVSVJGLWVOSmpvZFVIcVIxOVp0YWY5UUswWGkwOHRIbVNtamI5R3hXanEtVXhWSWY5dHV0XzFGcUZhNTd0WjB6d2NUTlg2eGpta242N1FhOXViTTloVTRCcWFpbjRlUQ?oc=5",
-        "source": "조선일보",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-05T10:17:00+09:00"
-      },
-      {
-        "title": "‘308억’ 구자욱이 키운 판, 원태인 쟁탈전 불붙었다…“NC, 원태인 영입에 모든 초점 맞춰져 있다”",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE54LWt3X0I5RVpRaFNLVG12cEFKdHZyZlVtMmJCdUtvWS1wLXBHZEpFV1ZvdWxKcDNRVXNmNUR2MWhOM3BZTk1vU0pWTE1VTlo0S182cTdUNWJ2Wk1xbDZpOVZR?oc=5",
-        "source": "미주중앙일보",
+        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFAyRXZoVVkwVVpoOWpZMW80eW9QaHlpbXozUGw2bHY1SVV5SktjLXFxMGlISVU2RWhqT25Mem02REUyYkNjNlJKdXZ0OU1aMGhkSnV5WQ?oc=5",
+        "source": "OSEN",
         "category": "이적",
         "team_ids": [
-          "kbo-nc"
+          "kbo-lotte"
         ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "5시간 전",
-        "published_iso": "2026-12-05T06:40:00+09:00"
+        "age_label": "30분 전",
+        "published_iso": "2026-12-05T11:40:00+09:00"
+      },
+      {
+        "title": "삼성 떠나 일본행 택한 크리스 페덱, 지바 롯데와 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9ZRVl4MFhMNWpzakhDQTJSajVoT085VEtFZV9tRFVJVnNvYzV1Nzk1eDBWVzFGSlhiMWlqeWpKX21SZ2gySFRZRm9FVDNOWTNiVURvalpWUnNDLUY1VnV5R1N4NWZudWM?oc=5",
+        "source": "연합뉴스TV",
+        "category": "이적",
+        "team_ids": [
+          "kbo-samsung",
+          "kbo-lotte"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "33분 전",
+        "published_iso": "2026-12-05T11:37:00+09:00"
+      },
+      {
+        "title": "원태인·홍창기 영입전 가열, 분주해진 KIA",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE43T2FKa2RRRDlxeVppTXI5QlhmWmViRzZvWDVSWkpHdWM3S3FKV2p1cGUydXJMemIwQ0hOX05xWnpUQ3JjZmFQckZiRmpNeG5HT2RoLXFFcVN3Q2pkdlotcV9tVkdqQQ?oc=5",
+        "source": "마이데일리",
+        "category": "이적",
+        "team_ids": [
+          "kbo-kia"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "2시간 전",
+        "published_iso": "2026-12-05T09:30:00+09:00"
       }
     ],
     "MLB": [
       {
-        "title": "화이트삭스, 자이르 카마고와 마이너리그 계약 합의",
-        "original_title": "White Sox, Jair Camargo Agree To Minor League Deal",
-        "link": "https://www.mlbtraderumors.com/2026/12/white-sox-jair-camargo-agree-to-minor-league-deal.html",
-        "source": "MLBTR",
+        "title": "MLB 직장폐쇄 여파, 외인 시장 눈치싸움 나선 KBO",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFAzTDE3QWNMVzJpOWpHa1pHVmF0QmJzYlVsbWNSeDhJaHRzblNxR3dhWUhYRU5uM2tldEp4Mm1LdUcxX3pUUGE2RjJOT0ZQVUxJcnJDOGFyTkFUUTZsV0HSAWNBVV95cUxOMG5BZHREaHV1eEtFZlhIbzljbDdhTThlMWxfSnluYUNVUTV5U05uSWpNcGJOYjZtZGg4TUtmWkNWTVIyc01UTzU2M2FucEVoeU5jNnhzU2VuZjFCUWlUNGJZOG8?oc=5",
+        "source": "스포츠경향",
         "category": "이적",
-        "team_ids": [
-          "mlb-cws"
-        ],
+        "team_ids": [],
         "is_favorite": false,
-        "translated": true,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-05T10:19:26+09:00"
+        "translated": false,
+        "age_label": "21시간 전",
+        "published_iso": "2026-12-04T14:53:00+09:00"
       },
       {
-        "title": "오리올스는 Angel Perdomo와 마이너리그 계약을 체결했습니다.",
-        "original_title": "Orioles Sign Angel Perdomo To Minor League Deal",
-        "link": "https://www.mlbtraderumors.com/2026/12/orioles-sign-angel-perdomo-to-minor-league-deal.html",
+        "title": "맨프레드 커미셔너, 직장폐쇄·샐러리캡·중계권 현안 언급",
+        "original_title": "Rob Manfred Discusses Lockout, Salary Cap, Broadcast Contracts",
+        "link": "https://www.mlbtraderumors.com/2026/12/rob-manfred-discusses-lockout-salary-cap-broadcast-contracts.html",
         "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-bal"
-        ],
+        "category": "주요",
+        "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "3시간 전",
-        "published_iso": "2026-12-05T08:45:09+09:00"
+        "age_label": "7시간 전",
+        "published_iso": "2026-12-05T04:40:29+09:00"
       },
       {
-        "title": "카디널스, 카일 버리스(Kyle Burris)를 보조 GM으로 고용",
-        "original_title": "Cardinals To Hire Kyle Burris As Assistant GM",
-        "link": "https://www.mlbtraderumors.com/2026/12/cardinals-to-hire-kyle-burris-as-assistant-gm.html",
+        "title": "MLBPA, 직장폐쇄 기간 선수 생계비 지원금 책정",
+        "original_title": "MLBPA Sets Lockout Stipends For Players",
+        "link": "https://www.mlbtraderumors.com/2026/12/mlbpa-stipends-225k-per-year-2028.html",
         "source": "MLBTR",
-        "category": "오피셜",
-        "team_ids": [
-          "mlb-stl"
-        ],
+        "category": "주요",
+        "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "27분 전",
-        "published_iso": "2026-12-05T11:42:53+09:00"
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-05T00:13:52+09:00"
       },
       {
-        "title": "MLB 메일백: Angels, Webb, Duran, Mariners, Pirates, DFA Limbo",
-        "original_title": "MLB Mailbag: Angels, Webb, Duran, Mariners, Pirates, DFA Limbo",
-        "link": "https://www.mlbtraderumors.com/2026/12/mlb-mailbag-angels-webb-duran-mariners-pirates-dfa-limbo.html",
-        "source": "MLBTR",
+        "title": "트럼프, MLB 직장폐쇄에 \"싸우게 뒀다가 적절한 때 개입\"",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1lRzd5ejllNU1Da2JKSHk5TWhPX0xOZWs3OFlDRlJGQVdfdDRIaUpJcWRjNXplcEF5amZzanZheVhsMzEzb1BRVGNvQ2tMVF9USHk5UktKTnhLNmJzclQ1TNIBeEFVX3lxTE9nVUhkQjZ5TC11WFNfeTBvSDhYRkN6R0hScEEyamhCWFFSeFRfTWo2bmN0bHdzZGtYSGlKVmhuR0lPaFIzZGFRZGxwcWxaZEVjV045cnhRRDUwcWhnc0o4cms5c0VuMUFBTUxDaVJJWkU3RTFUZjM0Mg?oc=5",
+        "source": "뉴시스",
+        "category": "주요",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-05T01:06:01+09:00"
+      },
+      {
+        "title": "SF, 전 세이브왕 에스테베스 등 13명 논로스터 초청",
+        "original_title": "Former saves leader Estévez among 13 Giants non-roster invitees",
+        "link": "https://www.mlb.com/news/giants-2027-spring-training-non-roster-invitees",
+        "source": "MLB.com",
         "category": "로스터",
         "team_ids": [
-          "mlb-sea",
-          "mlb-laa",
-          "mlb-pit"
+          "mlb-sf"
         ],
         "is_favorite": false,
         "translated": true,
         "age_label": "4시간 전",
-        "published_iso": "2026-12-05T07:47:03+09:00"
+        "published_iso": "2026-12-05T07:13:31+09:00"
       },
       {
-        "title": "레즈, 올랜도 아르시아와 마이너리그 계약에 합의",
+        "title": "신시내티, 베테랑 내야수 올랜도 아르시아와 마이너 계약",
         "original_title": "Reds Agree To Minor League Deal With Orlando Arcia",
         "link": "https://www.mlbtraderumors.com/2026/12/reds-sign-orlando-arcia-pj-higgins-cj-van-eyk.html",
         "source": "MLBTR",
@@ -195,48 +207,37 @@
         "published_iso": "2026-12-05T06:15:42+09:00"
       },
       {
-        "title": "Buehrle은 명예의 전당에 오르기 위해 플래시가 필요하지 않았습니다.",
-        "original_title": "Buehrle didn't need flash to be worthy of Hall of Fame",
-        "link": "https://www.mlb.com/news/mark-buehrle-career-hall-of-fame-worthy",
-        "source": "MLB.com",
-        "category": "오피셜",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "15시간 전",
-        "published_iso": "2026-12-04T20:15:00+09:00"
-      },
-      {
-        "title": "Trade Rumors 프론트 오피스 구독으로 MLBTR 지원",
-        "original_title": "Support MLBTR With A Trade Rumors Front Office Subscription",
-        "link": "https://www.mlbtraderumors.com/2026/12/support-mlbtr-with-a-trade-rumors-front-office-subscription-6.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "22시간 전",
-        "published_iso": "2026-12-04T14:00:51+09:00"
-      },
-      {
-        "title": "거래 내역의 이 날짜: 매리너스와 필리스가 윈윈 거래를 시작했습니다.",
-        "original_title": "This Date In Transactions History: The Mariners & Phillies Swing A Win-Win Trade",
-        "link": "https://www.mlbtraderumors.com/2026/12/this-date-in-transactions-history-the-mariners-phillies-swing-a-win-win-trade.html",
+        "title": "화이트삭스, 포수 자이르 카마르고와 마이너리그 계약",
+        "original_title": "White Sox, Jair Camargo Agree To Minor League Deal",
+        "link": "https://www.mlbtraderumors.com/2026/12/white-sox-jair-camargo-agree-to-minor-league-deal.html",
         "source": "MLBTR",
         "category": "이적",
         "team_ids": [
-          "mlb-phi",
-          "mlb-sea"
+          "mlb-cws"
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "23시간 전",
-        "published_iso": "2026-12-04T12:48:24+09:00"
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-05T10:19:26+09:00"
+      },
+      {
+        "title": "세인트루이스, 카일 버리스 부단장 선임 공식 발표",
+        "original_title": "Cardinals To Hire Kyle Burris As Assistant GM",
+        "link": "https://www.mlbtraderumors.com/2026/12/cardinals-to-hire-kyle-burris-as-assistant-gm.html",
+        "source": "MLBTR",
+        "category": "오피셜",
+        "team_ids": [
+          "mlb-stl"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "27분 전",
+        "published_iso": "2026-12-05T11:42:53+09:00"
       }
     ],
     "NPB": [
       {
-        "title": "충격! ‘308억’ 구자욱에 이어 페덱도 삼성 떠났다…日 지바 롯데 영입 공식 발표 “선발 투수로 기대”",
+        "title": "지바 롯데, 삼성 출신 크리스 페덱 영입 공식 발표",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFAteXZvTGt3WEo5Rk5PWnNJU1FwTEJSNWhDZncwaTJscUFJZlhJT0g0anlwNVAwQ3hMQ3RJQllaT0tfOXpEZzR6aGpZZ2VpeTVhN3NvT0E3ZFpnVmJDdjJZdWQ5QVlIZkxkcGfSAW9BVV95cUxNcndfMktpbHN0Z21vSmFNTVVoTDVsR0gtOTB0X0NXWlNJbnhqZjJ4MFV1QzBIbHlqMENwdUFxMm9oUkU0YnFkMWU5c2R2TXZxWEhTeXFZVE5VVjZnODFoS2pwbV9GczByYjQtVF9LZmM?oc=5",
         "source": "머니투데이",
@@ -250,7 +251,49 @@
         "published_iso": "2026-12-05T11:53:00+09:00"
       },
       {
-        "title": "「그렇게 힘을 넣지 않아도」 「축의 보강」을 부드럽게 촉구…",
+        "title": "지바 롯데, '좀비 담배 파문' 코조노 카이 전격 영입",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9naWZONzFqNjh6QXYyWTU1a1RmN0ltN2ZFUWluMmRsdHNkam8yMVgtZTd6MUZ4bTktOHRTcWxPSFA1ZFlKaEdtYXozVEZtTHZBOVpGeDUzVC03U1ZxU2ltTGNQeHdkR1BmQ3JUdWpYOUNLTjc2VVE?oc=5",
+        "source": "스타뉴스",
+        "category": "이적",
+        "team_ids": [
+          "npb-marines"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "10시간 전",
+        "published_iso": "2026-12-05T01:11:00+09:00"
+      },
+      {
+        "title": "히로시마 토코다 히로키, 4년 12억 엔에 구단 최초 FA 잔류",
+        "original_title": "プロ野球:広島残留の床田寛樹「仲間が好き」 4年総額12億円で契約",
+        "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1vVWZlWXZ3b1JOakxiV2FWRWxDdlJjUTluTTJfaFphMFZ0UmpXRVI0OXpLbjlRcXlWcW44RUFnQUdVMmZLVE9TMnh0ejhNdEtodUUxSHdRazR4VVhBQmVxOTBrcWtHSmNpaXM5WQ?oc=5",
+        "source": "日本経済新聞",
+        "category": "이적",
+        "team_ids": [
+          "npb-carp"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "19시간 전",
+        "published_iso": "2026-12-04T16:42:35+09:00"
+      },
+      {
+        "title": "세이부 전 1라운드 와타나베 켄토, 27세로 현역 은퇴",
+        "original_title": "【西武】元ドラ１渡部健人が27歳で現役引退「またNPBでやりたい」も復帰かなわず決断",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5SSHFJR0xRbGFxN3lQbW9VbW9wTFBERm85czgySFZocXhJdHNYSXVFSFB5eVJyRmdyWWlHRk1tTjRKMWxiSDVyQ0NYaVNmMjNUR0NZS3lQdGxsb1dXd3dVQ180U1Frdlp0VTF4aUxWa1_SAXhBVV95cUxOVTJwQXp1aXZoRldYTHRac1JXa3BnMGNQUXZxUFlvY0l4MkxuSWwzTExZN0JuVnNXSXdHOG5wTW41LUFUSUdJWVBDNWdHdXZxQjNfY01oY0cyb3JGaUM0UUNxc3N1T0hQQlF6ekFnSGJGaDRJUE15dHk?oc=5",
+        "source": "日刊スポーツ",
+        "category": "로스터",
+        "team_ids": [
+          "npb-lions"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-05T11:00:00+09:00"
+      },
+      {
+        "title": "요미우리 마쓰이 감독, FA 난획 자제하고 육성 기조 선언",
         "original_title": "「そんなに力を入れなくても」“ご祝儀補強”をやんわり諭し… 巨人・松井監督が「FA乱獲」を封印し“脱・長嶋路線”を敷くワケ",
         "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE45cl9KYjNiRmdndzhmVURBZ1lCWXVZWXUtMzQ2Rms2a2F6dWVHbWtwSGNUVEp2b1VYcDlsSDUxNHBVVThkdmJsTTFSMlQwMWxfa0YyTXljOEhENzJiU0hQbng1endiR0VrbEV3alVRYk9rc3h2bUxZ?oc=5",
         "source": "ｄメニューニュース",
@@ -264,59 +307,21 @@
         "published_iso": "2026-12-05T06:20:00+09:00"
       },
       {
-        "title": "롯데, 초대물 파닥 획득 전 메이저의 유망주… 한국을 거쳐 NPB 들어가",
-        "original_title": "ロッテ、超大物パダック獲得 元メジャーの有望株…韓国経てNPB入り",
-        "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBrZG96S29PaGpIQUZPenYwTy1FZW0wZzByQnNSWU85clJBVW5wTmZSYWZZNjl2ZkVtc29oSVFna0FCdzdSRHo2LTVybm1KcmV0bTQ0aFgzYnI?oc=5",
-        "source": "Full-Count",
+        "title": "DeNA 미야시타 아사히, \"유격수 주전과 25홈런 목표\"",
+        "original_title": "【DeNA】宮下朝陽、遊撃定位置奪取へ「打つことは負けたくない」来季目標は25発　契約更改",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5uRW1kZWhXRlJHRlg5X0tMYU9oVGFoSE1JRTgwTGQxM291SGViTS1tQk9fSEF3MU4yOUh3SE1Nc0ZycnhKNFk4a2lFQ1ZEd1hzcHY1bGRkeGNCWnlnLXpadTRiTUY0TlhlS3RJWDBsVHnSAXhBVV95cUxONmE0UUZ3aXZBb1c5ZktHVWJzV3RSZEwyWGhHVFVGbk9IOTRRWUZmczVERV9vSUJXdmdEMlBiaUhHMHRNVER4Wkh3d3lmR3MzczlGSGRfRW5ESkNxSk1iRDNlX3dHaWFndjhNNjZmMnNuanJZcjZSZDU?oc=5",
+        "source": "日刊スポーツ",
         "category": "이적",
         "team_ids": [
-          "npb-marines"
+          "npb-baystars"
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-05T11:02:07+09:00"
+        "age_label": "6시간 전",
+        "published_iso": "2026-12-05T06:00:00+09:00"
       },
       {
-        "title": "[오피셜] 대충격! '좀비담배' 방출생 전격 영입! → 이유가 레전드 \"아까운 선수다\"",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFAtWnoxYkRoM080NnhiYzRudUtYaXFQdXlCZzlRWDNhMVR0QkM2NnB1dmhvR2h1V01zaDM2ZEZBNDk0a3BnQzRWel9Id0RSYTJQb3BONEFpaGFMMllGMTVFUlBLNGx2T2tuZldUTjZ2dnVLYmVvdEpZbEdENDQ0dw?oc=5",
-        "source": "스포츠조선",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-05T10:58:05+09:00"
-      },
-      {
-        "title": "【프로야구 은퇴·퇴단 특집 2026】은퇴, 퇴단, 자유계약, 전력외 통고, 트레이드, FA, 이번 시즌의 현역 은퇴·퇴단 선수 일람 | 야구 정리 - 주간 베이스볼 ONLINE",
-        "original_title": "【プロ野球 引退・退団特集2026】引退、退団、自由契約、戦力外通告、トレード、FA、今季の現役引退・退団選手一覧 | 野球まとめ - 週刊ベースボールONLINE",
-        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1FZTRGSkxaZzBDWVlhX3dqLXVQRkV6bGQ5TGxJUVhhUGthaXFlMFpVdTVSSGZMajBnV1lBeVV2bXNRVHlxVWtIMHFETnNhdGIwMDZ1TjRpUzExWXFvYVNWVWZ1RTk0LXlUNkVUc1FJd0U5Sk1mWnA4bzVn0gF_QVVfeXFMTW0xV1E5bndFbGxpRFNBWVZ0V2dCR3FIbFM4RkM5UUhaMTlRNGVhTklsdUsxckNfSDYtVi1wSzBRcFhSOER4MGV3TWlWNm5UNkFfVnd4Sk5PckxzNE5ncUwtQ2tCNEZIZzJpZFlieU1ySVhFS0laTHVDeFNDdVlVdw?oc=5",
-        "source": "週刊ベースボールONLINE",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "7시간 전",
-        "published_iso": "2026-12-05T04:38:46+09:00"
-      },
-      {
-        "title": "소프트 뱅크의 바다는 6500 만엔 = 프로 야구 · 계약 갱신",
-        "original_title": "ソフトバンクの海野は６５００万円＝プロ野球・契約更改",
-        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE94eWduNVdNOWU3V2dhN0FYR1ltdU9QQVRwUlJmVEZ6ZjhYMFhCcjg5dFdIOWNlVHpsZ2RYTlpTamR3QWFGOEx6MmNqQzJkLXJWVTdwQw?oc=5",
-        "source": "時事通信ニュース",
-        "category": "이적",
-        "team_ids": [
-          "npb-hawks"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "17시간 전",
-        "published_iso": "2026-12-04T18:46:00+09:00"
-      },
-      {
-        "title": "엔도, 약 3배의 5300만엔 프로 야구 히로시마·계약 갱개(시사 통신)",
+        "title": "히로시마 엔도, 약 3배 뛴 5300만 엔에 연봉 계약",
         "original_title": "遠藤、約3倍の5300万円 プロ野球広島・契約更改（時事通信）",
         "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5CeFB2Znl2Ul9DczdoQXlubGhmWDNsZzlSTWZneV9heWI3RExoaHBTc0ZSYjh0WE4wUDREWW0wRzg4ei1faUtnSGxEdmxkdy1yWUNobUlXeHllQTkycGlKRGVWdHpCQ1AxdlpqemVRSWtWdTB1ZjFDU2FaanU4X1E?oc=5",
         "source": "Yahoo!ニュース",
@@ -330,18 +335,18 @@
         "published_iso": "2026-12-04T14:01:42+09:00"
       },
       {
-        "title": "롯데, 신외국인 오른팔 크리스·파닥을 보강 메이저 통산 32승",
-        "original_title": "ロッテ、新外国人右腕クリス・パダックを補強 メジャー通算32勝",
-        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE40TzRqWTJCLUlUTzRlcWxQSnJhYV9SM3lnd29hRG9EOGRuYWp2aFFNelhBWno5RHM4ZGdpcHBzV3dHdGVOcGhNODFublRoZWpjQTczXzlNV0xEeEJVQVU4UGljRDFEY2pwOUlwdThEMjVIVXNROFE?oc=5",
-        "source": "サンスポ",
+        "title": "소프트뱅크 포수 우미노, 6500만 엔에 계약 갱신",
+        "original_title": "ソフトバンクの海野は６５００万円＝プロ野球・契約更改",
+        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE94eWduNVdNOWU3V2dhN0FYR1ltdU9QQVRwUlJmVEZ6ZjhYMFhCcjg5dFdIOWNlVHpsZ2RYTlpTamR3QWFGOEx6MmNqQzJkLXJWVTdwQw?oc=5",
+        "source": "時事通信ニュース",
         "category": "이적",
         "team_ids": [
-          "npb-marines"
+          "npb-hawks"
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "56분 전",
-        "published_iso": "2026-12-05T11:14:16+09:00"
+        "age_label": "17시간 전",
+        "published_iso": "2026-12-04T18:46:00+09:00"
       }
     ]
   },
@@ -971,8 +976,8 @@
   "foreign2027": {
     "active": true,
     "season": "2027 KBO 외국인 · 아시아쿼터",
-    "updated_kst": "2026.12.04 (금) 12:19 KST",
-    "updated_ts": 1796354388,
+    "updated_kst": "2026.12.05 (토) 12:10 KST",
+    "updated_ts": 1796440228,
     "clubs": [
       {
         "team_id": "kbo-ssg",
@@ -1361,9 +1366,10 @@
             "slot": "아시아쿼터",
             "role": "투수",
             "name": "이이무라 쇼타",
-            "status": "보류·협상",
-            "amount": "-",
-            "note": "일본 · 보류권 유지"
+            "status": "재계약",
+            "amount": "$20만",
+            "note": "아시아쿼터 핵심 불펜 재계약",
+            "source_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFA2R09vOHBqTTl0WDdjZVQ1WGhVOG1mblJDeUlnM21vdHpZUGFqanFpV3d3MzZGQ1BndHVSdWNIWVduMmV1Z3c5d2lXc2w3OXpqcnpyTWswMWJaMjZrU0QxeDgxc1JXamhYVVkyNGJCMldfa2RjbHc4R1dvTzdsQQ?oc=5"
           }
         ]
       }
