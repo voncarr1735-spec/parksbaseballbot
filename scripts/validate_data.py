@@ -160,7 +160,35 @@ def validate_main_logic() -> None:
             {"title": "두산, 새 외국인 투수 테스트 100만 달러 영입", "link": "https://example.com/doosan-p"},
         ]
 
-        fg_data = copy.deepcopy(load_json("docs/foreign2027.json"))
+        fg_data = {
+            "active": True,
+            "updated_kst": "",
+            "updated_ts": 0,
+            "clubs": [
+                {
+                    "team_id": "kbo-lotte",
+                    "team": "롯데 자이언츠",
+                    "short": "롯데",
+                    "slots": [
+                        {"slot": "외국인 1", "role": "투수", "name": "엘빈 로드리게스", "status": "보류·협상", "amount": "-", "note": ""},
+                        {"slot": "외국인 2", "role": "투수", "name": "제레미 비슬리", "status": "보류·협상", "amount": "-", "note": ""},
+                        {"slot": "외국인 3", "role": "타자", "name": "빅터 레이예스", "status": "재계약", "amount": "$180만", "note": ""},
+                        {"slot": "아시아쿼터", "role": "투수", "name": "이이무라 쇼타", "status": "재계약", "amount": "$20만", "note": ""},
+                    ],
+                },
+                {
+                    "team_id": "kbo-doosan",
+                    "team": "두산 베어스",
+                    "short": "두산",
+                    "slots": [
+                        {"slot": "외국인 1", "role": "투수", "name": "호세 수아레즈", "status": "신규", "amount": "$100만", "note": ""},
+                        {"slot": "외국인 2", "role": "투수", "name": "물색 중", "status": "미확정", "amount": "-", "note": ""},
+                        {"slot": "외국인 3", "role": "타자", "name": "물색 중", "status": "미확정", "amount": "-", "note": ""},
+                        {"slot": "아시아쿼터", "role": "투수", "name": "타카다 타쿠토", "status": "재계약", "amount": "$22만", "note": ""},
+                    ],
+                },
+            ],
+        }
         fg_out = tmp_dir / "foreign.json"
         # Shortened duplicate '레이예스' must NOT overwrite another Lotte pitcher; missing source_index must be skipped
         bot.apply_foreign2027_updates(
@@ -209,14 +237,50 @@ def validate_main_logic() -> None:
             f"Grounded foreign update missing source_url: {added}"
         )
 
-        fa_data = copy.deepcopy(load_json("docs/fa2027.json"))
+        fa_data = {
+            "active": True,
+            "updated_kst": "",
+            "updated_ts": 0,
+            "players": [
+                {
+                    "name": "테스트A",
+                    "pos": "투수",
+                    "grade": "A",
+                    "origin_team": "삼성",
+                    "origin_team_id": "kbo-samsung",
+                    "status": "미계약",
+                    "new_team": "",
+                    "new_team_id": "",
+                    "years": "",
+                    "amount_eok": 0,
+                    "amount_text": "-",
+                    "detail": "협상 중",
+                    "signed_date": "",
+                },
+                {
+                    "name": "테스트B",
+                    "pos": "외야수",
+                    "grade": "A",
+                    "origin_team": "삼성",
+                    "origin_team_id": "kbo-samsung",
+                    "status": "미계약",
+                    "new_team": "",
+                    "new_team_id": "",
+                    "years": "",
+                    "amount_eok": 0,
+                    "amount_text": "-",
+                    "detail": "협상 중",
+                    "signed_date": "",
+                },
+            ],
+        }
         kbo_teams = load_json("docs/teams.json")["KBO"]
         fa_out = tmp_dir / "fa.json"
         bot.apply_fa2027_updates(
             fa_data,
             [
                 {
-                    "name": "원태인",
+                    "name": "테스트A",
                     "status": "잔류",
                     "new_team": "삼성",
                     "years": "4년",
@@ -225,7 +289,7 @@ def validate_main_logic() -> None:
                 },
                 {
                     "source_index": 2,
-                    "name": "구자욱",
+                    "name": "테스트B",
                     "status": "잔류",
                     "new_team": "삼성 라이온즈",
                     "years": "4년",
@@ -238,11 +302,11 @@ def validate_main_logic() -> None:
             path=fa_out,
             kbo_candidates=kbo_candidates,
         )
-        won = next(p for p in fa_data["players"] if p["name"] == "원태인")
-        assert won["status"] == "미계약", "Ungrounded FA update without source_index should be blocked"
-        koo = next(p for p in fa_data["players"] if p["name"] == "구자욱")
-        assert koo["status"] == "잔류" and koo["new_team"] == "삼성", f"Team not normalized: {koo}"
-        assert koo.get("source_url") == "https://example.com/koo", f"Missing source_url: {koo}"
+        p_a = next(p for p in fa_data["players"] if p["name"] == "테스트A")
+        assert p_a["status"] == "미계약", "Ungrounded FA update without source_index should be blocked"
+        p_b = next(p for p in fa_data["players"] if p["name"] == "테스트B")
+        assert p_b["status"] == "잔류" and p_b["new_team"] == "삼성", f"Team not normalized: {p_b}"
+        assert p_b.get("source_url") == "https://example.com/koo", f"Missing source_url: {p_b}"
     finally:
         for child in tmp_dir.glob("*"):
             child.unlink(missing_ok=True)
