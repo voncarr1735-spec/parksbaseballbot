@@ -124,10 +124,13 @@ def validate_other_json() -> None:
 def validate_main_logic() -> None:
     import main as bot
 
-    # 1) PR / hospital MOU fluff must be filtered out as noise
+    # 1) PR / hospital MOU & throwback archive fluff must be filtered out as noise
     assert bot.is_noise_headline(
         "광주센트럴병원, KIA 타이거즈와 지정병원 협약 체결… 고길석 대표원장·심재학 단장"
     ), "Hospital MOU PR headline must be filtered as noise"
+    assert bot.is_noise_headline(
+        "[그때 그 시절] 7년 전 오늘, 김민성 LG 이적"
+    ), "Archive throwback headline must be filtered as noise"
 
     # 2) 'FA' regex must not match English 'Fame'
     cat, _ = bot.classify_and_score(

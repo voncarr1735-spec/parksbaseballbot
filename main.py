@@ -184,6 +184,7 @@ NOISE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
         r"지정병원|업무협약|협약\s*체결|MOU|후원\s*협약|스폰서십|공식\s*파트너|공식\s*후원",
         r"사회공헌|봉사활동|사랑의\s*연탄|기부금|나눔\s*활동|장학금\s*전달|자선\s*행사",
         r"팬사인회|팬미팅|팬페스트|팝업스토어|콜라보\s*출시|한정판\s*출시|마스코트",
+        r"\[그때\s*그\s*시절\]|\[역사\s*속\s*오늘\]|\[다시보기\]|\[아카이브\]|\d+년\s*전\s*오늘",
         r"\b(odds|parlay|betting|sportsbook|draftkings|fanduel|best bets|picks against)\b",
         r"\b(fantasy baseball|waiver wire|start/sit|mock draft promo)\b",
         r"\b(bobblehead|giveaway|merch|jersey sale|promo code|tickets? on sale|trivia|quiz)\b",
@@ -1119,14 +1120,17 @@ def curate_with_gemini(
     max_per_league: int = 8,
     unsigned_fa_names: list[str] | None = None,
     confirmed_foreign_names: list[str] | None = None,
+    now_kst: datetime | None = None,
 ) -> tuple[list[str], dict[str, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Use Gemini (google-genai) to deduplicate, polish headlines, write a 3-line briefing, and spot confirmed FA/foreign deals."""
     from google import genai
 
     client = genai.Client(api_key=api_key)
     valid_categories = {"이적", "캠프", "로스터", "오피셜", "경기", "주요"}
+    ref_kst = now_kst or datetime.now(KST)
+    today_label = ref_kst.strftime("%Y년 %m월 %d일")
 
-    prompt_lines: list[str] = []
+    prompt_lines: list[str] = [f"=== 기준일: {today_label} (KST) ===", ""]
     for league in ("KBO", "MLB", "NPB"):
         prompt_lines.append(f"=== {league} ===")
         for idx, item in enumerate(candidates_by_league[league], start=1):
@@ -1147,11 +1151,14 @@ def curate_with_gemini(
         prompt_lines.append("")
 
     system_instruction = (
-        "당신은 한국 야구 전문 스포츠 데스크 에디터입니다. "
+        f"당신은 한국 야구 전문 스포츠 데스크 에디터입니다. 오늘 기준일은 {today_label}입니다. "
         "주어진 KBO, MLB, NPB 후보 기사 목록을 검수해 반드시 순수 JSON만 출력하세요.\n"
         "핵심 규칙:\n"
         "1. 중복 기사 통합: 같은 사건(예: 동일 선수의 영입·계약)을 다룬 여러 기사 중 가장 정보가 충실한 1건만 선택.\n"
-        "2. 리그 오분류·홍보기사 제거: KBO 구단의 일본 출신 아시아쿼터 영입 기사는 NPB에서 제외하고, 지정병원·업무협약(MOU)·스폰서·사회공헌·봉사·팬행사 등 경기·전력과 무관한 홍보기사는 모든 리그에서 제외.\n"
+        "2. 리그 오분류·홍보기사·과거 재색인 기사 제거:\n"
+        "   - KBO 구단의 일본 출신 아시아쿼터 영입 기사는 NPB에서 제외.\n"
+        "   - 지정병원·업무협약(MOU)·스폰서·사회공헌·봉사·팬행사 등 경기·전력과 무관한 홍보기사는 모든 리그에서 제외.\n"
+        f"   - 언론사 사이트 개편 등으로 과거 연도 아카이브 기사(예: 수년 전 과거 FA 이적, 이미 과거 소속팀·은퇴 기준 기사)가 오늘({today_label}) 날짜로 재색인되어 섞여 들어올 수 있음. 현재 시점({ref_kst.year}년 {ref_kst.month}월)과 명백히 맞지 않는 과거 사건·과거 이적 기사는 반드시 제외할 것.\n"
         "3. 자연스러운 한국 스포츠 기사체 제목: 영어/일본어 기사는 직역투 대신 자연스러운 한국 야구 기자 문체로 45자 이내로 다듬고, 한국어 기사도 어그로·불필요한 언론사 꼬리표를 정리.\n"
         "4. [응원구단] 표시 기사는 중복이 아닌 한 최우선 선별.\n"
         "5. 각 리그당 최대 " + str(max_per_league) + "건까지 선별하되, 중요 기사가 적으면 억지로 채우지 말 것.\n"
@@ -2059,6 +2066,7 @@ def main() -> int:
                 max_per_league=args.max_per_league,
                 unsigned_fa_names=unsigned_fa_names,
                 confirmed_foreign_names=confirmed_foreign_names,
+                now_kst=now_kst,
             )
 
         quick_fut = stage_pool.submit(
