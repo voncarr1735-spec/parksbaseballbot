@@ -1,233 +1,248 @@
 {
-  "updated_kst": "2026.12.06 (일) 22:20 KST",
-  "updated_iso": "2026-12-06T22:20:17+09:00",
-  "updated_ts": 1796563217,
-  "ai_status": "done",
-  "ai_enabled": true,
-  "ai_briefing": [
-    "KBO: 원태인이 삼성과 4년 총액 195억 원에 FA 잔류 계약을 체결하며 KBO리그 투수 역대 최고액을 경신했습니다.",
-    "MLB: 이정후가 현지 매체 선정 최악의 계약 7위에 오른 가운데, 전 LG 투수 엔스는 뉴욕 메츠와 마이너리그 계약을 맺었습니다.",
-    "NPB: 전 삼성 에이스 페덱이 지바 롯데로 이적했고, 오릭스는 우르퀴디 영입에 이어 MLB 거포 모렐 영입을 추진 중입니다."
-  ],
+  "updated_kst": "2026.12.07 (월) 08:52 KST",
+  "updated_iso": "2026-12-07T08:52:49+09:00",
+  "updated_ts": 1796601169,
+  "ai_status": "pending",
+  "ai_enabled": false,
+  "ai_briefing": [],
   "favorite_teams": [],
   "counts": {
-    "KBO": 2,
-    "MLB": 6,
+    "KBO": 8,
+    "MLB": 8,
     "NPB": 8
   },
   "leagues": {
     "KBO": [
       {
-        "title": "FA 최대어 원태인, 4년 총액 195억 원에 삼성 잔류…투수 최고액",
+        "title": "FA 원태인 삼성라이온즈와 4년 더…V9, 우승 감동 지켜낸 잔류 계약",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9yemdwdDNaczRDUkx5VThsdml3dnBQYUM4OXdQRG1IOFVDT1lJYlhTWXhoWHBBUHZWSktlZWZzRjQ3RW5KYll1WXhkcEo0bF94T0djYWlERC1CRGNxTXEtQtIBeEFVX3lxTE52TDh4VVdRdzd5UnkyT0VJTnZMWlFMaVN6Ml9MZ2Z2RFQ0STJNejRtd0pnYkh2QV90M2p4R0hybldSeFhrSHVsV09YdGJGdHFjaFowR1RsMXFPLXlzU2VmdExvdmxtUThxbExYbzBVaXhZZFhUUFphOA?oc=5",
-        "source": "뉴시스",
+        "link": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBmZ0hSZWNmRFctaDNHWTc3RGk2dFpqbzRKaU9Yb0dOOFlobG5ZTnpsQUhZZU1BSlh3aVAtSTdEZ3NCaE5LelZkOWFZWXY?oc=5",
+        "source": "대구MBC",
         "category": "이적",
         "team_ids": [
           "kbo-samsung"
         ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "11시간 전",
-        "published_iso": "2026-12-06T11:10:45+09:00"
+        "age_label": "2시간 전",
+        "published_iso": "2026-12-07T06:44:40+09:00"
       },
       {
-        "title": "KBO 골든글러브 시상식 8일 개최…황금장갑 주인공은",
+        "title": "[프로야구] 구자욱·원태인 빅2 계약 완료...'미계약 16인' FA 시장 2라운드 돌입",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE84c0pkaE1DelRNMEVaaDQ4c2JVOENKRmRnVGVud25ISmZCT0ZjV0pHbjFlcWR3c1B3SkZJNVJldzJVRWlTTi1EWEZRUFlxRUh3VkFPbzIxbVdFQVY1UEx5UkdR?oc=5",
-        "source": "경기신문",
-        "category": "경기",
+        "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9WSElFQ2E5QUpYelpsbVRwWEpNS0d1cWtJdy1SM05Dc3Ayd1J6bjRnSW5Cemg1TENETmlzcXZMQmZ3TVBUV1dJUFoySWk2NUFfZGtfeUhWQW43TUU2?oc=5",
+        "source": "뉴스핌",
+        "category": "이적",
         "team_ids": [],
         "is_favorite": false,
         "translated": false,
-        "age_label": "7시간 전",
-        "published_iso": "2026-12-06T14:21:23+09:00"
+        "age_label": "3시간 전",
+        "published_iso": "2026-12-07T05:37:00+09:00"
+      },
+      {
+        "title": "구자욱 놓친 삼성, 원태인은 잡았다...4년 195억 원에 FA 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5DTS03WlhfaWlteWFwLVN4Z3JTdmM5YTJHV01lZm1DZzVLTDdXb3RYZjZCTWk2NGlIeFcyRjZ1Y2dyVXA0NGY2c18yTVZrY2Q5b0g5TjI5NEMtcE1odnc?oc=5",
+        "source": "YTN",
+        "category": "이적",
+        "team_ids": [
+          "kbo-samsung"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "9시간 전",
+        "published_iso": "2026-12-06T23:23:00+09:00"
+      },
+      {
+        "title": "프로야구 삼성, FA 투수 원태인과 4년 총액 195억원에 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE15R2NTdUJUWEh2ajNfOWV3Rm85aURDU2NHUDNEVXhKMzhTdlRtNzNfVmtLbmhIMDY1NHpoS2dpUUlsYVpjSFZtV2p1cktZUnRoM1RWSDZFRXE1TE3SAWBBVV95cUxOcEhoZGZZaFZKRWRvcnlycnAtUjM0OFZKRFJWSERZNmh0MW9kYndSUWs1cFFGYjh6a0NhZ2dBRVBCN2ItT0hMZWdYTFNybHoyR2FZMFlGS3RvakNhTEItbkM?oc=5",
+        "source": "연합뉴스",
+        "category": "이적",
+        "team_ids": [
+          "kbo-samsung"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "22시간 전",
+        "published_iso": "2026-12-06T10:37:58+09:00"
+      },
+      {
+        "title": "[오피셜] KBO 13승 투수가 스쿠발 팀으로 갔다…1억6000만에 방출→마이너 계약→메이저 재도전",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1kdGhFY2xVOGwzRjNYVUVEbEg2Q2t6OHJxMXh1Z0t5bDhWb3NISFc5blNjSnlraUdsMW1GNDZiaHFSUThfSlN5ZHhzYXA5bGZvZXBqQUNQUmZpb2liQ3VPZ3YybGdsVTBscFZKbDZ6MTI?oc=5",
+        "source": "SPOTV NEWS",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "58분 전",
+        "published_iso": "2026-12-07T07:54:47+09:00"
+      },
+      {
+        "title": "원태인, 삼성과 4년 총액 195억 FA 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBvUHdKLVVFVEFZNk4tVktuNUpOZWZWckxWQzYzbmt4U3NVR1ZIUlcweVlHSTZDMEROWXkyTUlLZEI4OHd4cWRCeEFlcDNGN2lmUWhsUVNZLXYtNnh2MUh4WtIBYEFVX3lxTFBvUHdKLVVFVEFZNk4tVktuNUpOZWZWckxWQzYzbmt4U3NVR1ZIUlcweVlHSTZDMEROWXkyTUlLZEI4OHd4cWRCeEFlcDNGN2lmUWhsUVNZLXYtNnh2MUh4Wg?oc=5",
+        "source": "연합뉴스",
+        "category": "이적",
+        "team_ids": [
+          "kbo-samsung"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "19시간 전",
+        "published_iso": "2026-12-06T13:48:28+09:00"
+      },
+      {
+        "title": "'와' 얼마나 삼성 남고 싶었으면... 절박했던 원태인 \"마지막에 직접 단장님 찾아간 게 가장 잘한 일\"",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5GMmJxSG1KaDc0T2xoY0NJeDZhMFkydjNCZ2UyakF3WWlwUFJHT1FubWRfMUFqVTh5dzhRMDd4Qkp2T01GRkpab2xrRXN2VWtjakhSSVJLV1FGd1NoWkgwdmlELWkwd29mRkHSAW9BVV95cUxOc3ZRR1lzaFpXbkdxOUphOTJyZE1zb3RKVnA1bTRkSENqdXliWFYtb0FnME1YdDNaaHVnYlZQQ09MYVhkQ1g2VThubXFoM2p1d0VjSkFOQk5sb0NTT214eWh2TS1kYTlCT1NhWlhjelU?oc=5",
+        "source": "머니투데이",
+        "category": "오피셜",
+        "team_ids": [
+          "kbo-samsung"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-07T07:01:00+09:00"
+      },
+      {
+        "title": "국제 경쟁력 없는 국내 프로야구, 300억대 계약은 ‘척척’",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiP0FVX3lxTE1XREdkeHJ1cHUwbUdWdmVCeW5VTFhqd3ZWM1pXSUJXanNFc2hYWE1IT3NBZm9GbG9mb09oZjMtUQ?oc=5",
+        "source": "무예신문",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "13시간 전",
+        "published_iso": "2026-12-06T19:45:00+09:00"
       }
     ],
     "MLB": [
       {
-        "title": "이정후, 美 매체 선정 '2027 MLB 최악의 계약' 7위 불명예",
+        "title": "NPB 요미우리 자이언츠, 바비 달벡, 트레이 캐비지와 재계약",
+        "original_title": "NPB’s Yomiuri Giants Re-Sign Bobby Dalbec, Trey Cabbage",
+        "link": "https://www.mlbtraderumors.com/2026/12/npbs-yomiuri-giants-re-sign-bobby-dalbec-trey-cabbage.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [
+          "mlb-sf"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "2시간 전",
+        "published_iso": "2026-12-07T05:55:11+09:00"
+      },
+      {
+        "title": "다이아몬드백스는 Wyatt Mills, Miles Mastrobuoni와 마이너 리그 계약을 체결했습니다.",
+        "original_title": "Diamondbacks Sign Wyatt Mills, Miles Mastrobuoni To Minor League Deals",
+        "link": "https://www.mlbtraderumors.com/2026/12/diamondbacks-sign-wyatt-mills-miles-mastrobuoni-to-minor-league-deals.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [
+          "mlb-az"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "5시간 전",
+        "published_iso": "2026-12-07T03:16:19+09:00"
+      },
+      {
+        "title": "'이럴수가' FA 최악의 계약 7위라니…이정후 이렇게 혹평 받을 정도인가 \"기준치 어디든 못 미쳐\"",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1lTzdMNUhSTGR5Um52VkUyY09RTDhKT3FWYjFmbjkyYXFpblhTaHhrV3ktcTVkOHJ1Y0ZFR1RMXzE0QTBlb09LT2ZhRjJqRGE1ZnVMYUdxdHFmN096OER2RzU4U0V1Q0YtZHJwMnBua3oydkRkZmc2eUtHeEMxUQ?oc=5",
-        "source": "스포츠조선",
-        "category": "주요",
+        "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1waTNFdEp4M3ZlaXM0WF96UDBSTkxINTQya3F6dzNCYmwzTnpENlB2NU9wT1FIMlhPLUgzMXlxVFppQUEwWW5BU1pLbC1sanljc2lLMDEteVJxdjRwb1lsUDhjVEhYdEE?oc=5",
+        "source": "www.mlbkor.com",
+        "category": "이적",
         "team_ids": [
           "mlb-sf"
         ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "8시간 전",
-        "published_iso": "2026-12-06T14:11:28+09:00"
+        "age_label": "12시간 전",
+        "published_iso": "2026-12-06T20:04:31+09:00"
       },
       {
-        "title": "전 LG 에이스 엔스, 뉴욕 메츠와 마이너리그 계약",
-        "original_title": "Mets Sign Dietrich Enns, Matt Canterino To Minor League Deals",
-        "link": "https://www.mlbtraderumors.com/2026/12/mets-sign-dietrich-enns-matt-canterino-to-minor-league-deals.html",
+        "title": "KBO 한화 이글스, 제시 숄텐스 영입",
+        "original_title": "KBO’s Hanwha Eagles Sign Jesse Scholtens",
+        "link": "https://www.mlbtraderumors.com/2026/12/kbos-hanwha-eagles-sign-jesse-scholtens.html",
         "source": "MLBTR",
         "category": "이적",
-        "team_ids": [
-          "mlb-nym"
-        ],
+        "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "18시간 전",
-        "published_iso": "2026-12-06T03:28:57+09:00"
+        "age_label": "19시간 전",
+        "published_iso": "2026-12-06T13:27:59+09:00"
       },
       {
-        "title": "MLB, FA 계약 '5년·연봉 15%' 상한선 도입 추진",
+        "title": "장타력 부족에 시달린 오릭스, MLB 통산 75홈런 거포 내야수 모렐 영입 추진",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBPTmJ4amc0TlBIQ0dmak1fMFJqb2VZQnktd2NrRENJYTE3ZjVjdW1sTzctbUJES1Z2aGNXQmZwb3FCN1k1V1o2U3JjTGU2aDB5emNSSTcwdUU?oc=5",
-        "source": "스포츠서울",
-        "category": "주요",
+        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5pMjFNNVpnMUJaRXFlYmFMZC10VnRsdWlVdFk2dEZVZjlOVUxEMG5PbnVxUl9VMGZEeGpTbmx4bzg0MnNOTVdBLXZJVVRhd29Scm81cmI2cmZaMms2ZWVCNXZKMnNFal9kdnBkcjNodHI0NVAzU01CWmdBNNIBf0FVX3lxTFBDdkZsMElLY3FoRE5RLXg4dWwyMTFMNXhralk2WjVFQ1lLclpDRmw0M3Z4Vnp5VkR4R3lCZzR3dW42RWdzdHJfWDJ4a0czVmpERlNHd05ZWDJUYzZ0TUEzUVh5MFR0dWY2V1plclUxOUU1U3V4MFllS0hxWFFsS3c?oc=5",
+        "source": "데일리스포츠한국",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "22시간 전",
+        "published_iso": "2026-12-06T10:30:16+09:00"
+      },
+      {
+        "title": "[오피셜] KBO 13승 투수가 스쿠발 팀으로 갔다…1억6000만에 방출→마이너 계약→메이저 재도전",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1kdGhFY2xVOGwzRjNYVUVEbEg2Q2t6OHJxMXh1Z0t5bDhWb3NISFc5blNjSnlraUdsMW1GNDZiaHFSUThfSlN5ZHhzYXA5bGZvZXBqQUNQUmZpb2liQ3VPZ3YybGdsVTBscFZKbDZ6MTI?oc=5",
+        "source": "SPOTV NEWS",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "58분 전",
+        "published_iso": "2026-12-07T07:54:47+09:00"
+      },
+      {
+        "title": "오타니 대만 가나? CPBL 회장도 언급했다 \"당연히 환영\"→MLB 직장폐쇄로 日 대표팀 합류 가능성…2027년 3월 타이베이돔 등장할까",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBIaERsLWRsTnZpd0wtZjdTZURQUzhFaDJjZnRLUlNsbDNkM2dJX25WVVlOR2c4WXVrdHdOeXJManZ1dVVTY2FZcWNkMXJYWExPekZzTEh3?oc=5",
+        "source": "네이트",
+        "category": "오피셜",
         "team_ids": [
           "mlb-lad"
         ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "12시간 전",
-        "published_iso": "2026-12-06T09:35:49+09:00"
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-06T21:42:00+09:00"
       },
       {
-        "title": "미네소타, 투수 타지 브래들리와 5년 연장 계약 체결",
-        "original_title": "Twins Sign Taj Bradley To Five-Year Extension",
-        "link": "https://www.mlbtraderumors.com/2026/12/twins-taj-bradley-extension.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-min"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "23시간 전",
-        "published_iso": "2026-12-05T22:26:33+09:00"
-      },
-      {
-        "title": "세인트루이스, 카일 버리스 부단장 선임",
-        "original_title": "Cardinals To Hire Kyle Burris As Assistant GM",
-        "link": "https://www.mlbtraderumors.com/2026/12/cardinals-to-hire-kyle-burris-as-assistant-gm.html",
-        "source": "MLBTR",
+        "title": "각 HOF 현대 시대 후보자의 사례",
+        "original_title": "The case for each HOF Contemporary Era candidate",
+        "link": "https://www.mlb.com/news/case-for-2027-mlb-hall-of-fame-contemporary-era-candidates",
+        "source": "MLB.com",
         "category": "오피셜",
-        "team_ids": [
-          "mlb-stl"
-        ],
+        "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "1일 전",
-        "published_iso": "2026-12-05T11:42:53+09:00"
-      },
-      {
-        "title": "샌디에이고, 日 거포 스즈키에 2050년까지 277억 분할지급",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBRZVMtMDRfRUxtU3hvTXk1RFN6N1U2Tkc5U3BsQzZjVFFTTlZvTUFpelh3V3RXMTBDakVCa0ZyWUZubDlRS3Axc2IxMDkxd2dzZFdBYUNscW5xNWvSAWBBVV95cUxQa1hoOWFwYV9OQWtqN00zbWNEV3lnZE9jaGduQ0Rodk9FUUFnLXpPTHpEN2VPZklyY3paZmMzanJHN1VZR3B4M3VNcE40Q3VVTnhyanpwVmQzOGNLSlYyc3A?oc=5",
-        "source": "연합뉴스",
-        "category": "주요",
-        "team_ids": [
-          "mlb-sd"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "13시간 전",
-        "published_iso": "2026-12-06T08:34:55+09:00"
+        "age_label": "18시간 전",
+        "published_iso": "2026-12-06T14:01:00+09:00"
       }
     ],
     "NPB": [
       {
-        "title": "전 삼성 에이스 페덱, 최소 250만 달러에 지바 롯데 이적",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBHVGFVNzlVbEtsTTFEQUpLSWxnTGtYbXNpTWc0U20xMEVxVW5DNW1JOWI0MXdZVmFwcl9ETHlEQkZXMVVDempUZkZvVzNDdExBSjhWNTNDYmdRZw?oc=5",
-        "source": "파이낸셜뉴스",
+        "title": "나카니치 감독으로부터 트레이드 통고 「정말 외로웠다」 1년 후에 인생 일변… 「지금의 자신은 없다」",
+        "original_title": "中日監督からトレード通告「本当に寂しかった」 1年後に人生一変…「今の自分はない」",
+        "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE85bWc3NGIxbms3LUhoZnVXVmdNUGdjTzI5QkxyUFRBYUNUSW5lQ0hMbFhPSjc5YVhKcmo1U09tSzFsTGx6NjhpX2xvZ0pPMEtOci1iMThOcmY?oc=5",
+        "source": "Full-Count",
         "category": "이적",
         "team_ids": [
-          "npb-marines"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "8시간 전",
-        "published_iso": "2026-12-06T14:04:48+09:00"
-      },
-      {
-        "title": "WS 우승 경력 우르퀴디, 한국 대신 일본 오릭스행",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9sZ3lzYkRjWEtfZzFYTEJKazFmcEptY0FKOHNSOGZ0Y0N5NkhhOEN6VXdSdFUyTGtYd3kzVTNRTXhFMzYwVVJBcnFxMnN3S01pdktWRWZkVktySUNmdDBITXdoVllob0JoVTNSSEJZUdIBb0FVX3lxTE9sZ3lzYkRjWEtfZzFYTEJKazFmcEptY0FKOHNSOGZ0Y0N5NkhhOEN6VXdSdFUyTGtYd3kzVTNRTXhFMzYwVVJBcnFxMnN3S01pdktWRWZkVktySUNmdDBITXdoVllob0JoVTNSSEJZUQ?oc=5",
-        "source": "머니투데이",
-        "category": "이적",
-        "team_ids": [
-          "npb-buffaloes"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "10시간 전",
-        "published_iso": "2026-12-06T11:39:00+09:00"
-      },
-      {
-        "title": "오릭스, MLB 통산 75홈런 거포 크리스토퍼 모렐 영입 급부상",
-        "original_title": "【オリックス】メジャー７５発のクリストファー・モレル移籍先に急浮上　阪神は獲得断念…２３年にカブスで２６発の２７歳長距離砲",
-        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBmZFZLQTM2QWt0Mm9qY19JM29MMlM0dVdlNmNpdmlURGk1RHV5amZMM1hSMG9TM2hpX1lIamdyU0VwdXBjV3Z1VzM1SjN0YnR0WHZaUjNqRXpEQ3fSAVZBVV95cUxNQWpYYnZpT3UzeURpakVpTGtQb1BfWkp1NjZfeWNPem1UaW5vNlQtdW1jQUlmX3J4N0tHRGh5TDB5QnpxMGJwbDUwVVg3ZTluMEpVdWFpQQ?oc=5",
-        "source": "パ・リーグ.com",
-        "category": "이적",
-        "team_ids": [
-          "npb-tigers",
-          "npb-buffaloes"
+          "npb-dragons"
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "20시간 전",
-        "published_iso": "2026-12-06T02:15:09+09:00"
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-07T07:35:00+09:00"
       },
       {
-        "title": "소프트뱅크, 아키히로 유토 등 4명과 육성 선수 계약",
-        "original_title": "ソフトバンク、秋広ら4選手と育成契約",
-        "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPcWNmNnlwMUo5eUY5VHRGa2ZoSDduNlVuWnh5dW1CanppUkdpekVaTHVfd3I0MkJmN29xbGx4U3NoTDRPSUgzRWlxVnlTUGVfVXlWRm9idmx1ekxGQlptLUVrQ3RyTWVhUGZiSE5ybVJ5MklRZVNkMGV5R3BmR3lEMDBzTXZDUE9CSHk5R0lka1RwSU1x?oc=5",
-        "source": "サンスポ",
-        "category": "이적",
-        "team_ids": [
-          "npb-hawks"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "6시간 전",
-        "published_iso": "2026-12-06T15:20:28+09:00"
-      },
-      {
-        "title": "요미우리 아사노 쇼고 육성 계약…외국인 투수 5명 자유계약",
-        "original_title": "巨人・浅野翔吾が育成契約締結！助っ人外国人5投手は自由契約へ｜記事一覧",
-        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBQMHlKN0J5ME1LRFZTdEQ3TFFqZXluc1FKMTh5c2t4VVdrc1FhZ3FhNkhaVmdDaVlEQ2themFZbEVSQ1N6VnhJNkYtcHl6ME0xeWdpUUJFbS1hamc?oc=5",
-        "source": "高校野球ドットコム",
-        "category": "이적",
-        "team_ids": [
-          "npb-giants"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "6시간 전",
-        "published_iso": "2026-12-06T16:10:47+09:00"
-      },
-      {
-        "title": "이이지마 마사미, 제16대 NPB 커미셔너 7일 공식 취임",
-        "original_title": "プロ野球第16代コミッショナーに元三井物産社長の飯島彰己氏 7日正式就任",
-        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB3OXlkZVpZM1MyTExjSnZDcXhkYkxfa2JJMEJjNHBVUnpsdVBRV2I2d2FHeHBxdm4xcXVLdUZlMVBCTWZRcnl0SFpYWEozRlhQUU1pTnUyM09CbTBxQUp0RlhsMklMclpJNlNRSzExWlJnMl8yUXc?oc=5",
-        "source": "サンスポ",
-        "category": "오피셜",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "5시간 전",
-        "published_iso": "2026-12-06T16:28:48+09:00"
-      },
-      {
-        "title": "이구치 사무라이 재팬 감독 \"NPB 피치클록 시범 도입 환영\"",
-        "original_title": "【侍ジャパン】井口監督「合宿で改めてやる手間が省ける」NPBのピッチクロック試験導入を歓迎",
-        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1nZHZhc1A2cE5Cb3Z6UVJQcEZUSHY0NzEwMjZXeEpFcDNoVTB6TlJlNm02N0YxOERUTklFT1dNRzVwRE1JQVhlanVBX25UNjQ5bi15c2JPcldWVFEwaGFHVk9rTHoybmhrU2xjQUREb2hjU2RpZmfSAXhBVV95cUxPV1hlNlc3eGdsMUZzSjVnU3JpTEdET1JLOXVsSmJWVjF5SzVwMHdGcWVPX2VNRHlsdWRsTEFlcVpFbWloTm1XMEUyQTFBOEVTeUNwUXBkUU5wTmNIXzduREJPa1RSZXpQT29tUUZ2Y1RyMk9Ra1lLZ2o?oc=5",
-        "source": "日刊スポーツ",
-        "category": "오피셜",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "4시간 전",
-        "published_iso": "2026-12-06T18:14:05+09:00"
-      },
-      {
-        "title": "NPB 2026 현역 드래프트 12개 구단 후보 및 규정 정리",
+        "title": "【2026 현역 드래프트】12 구단의 후보 선수를 예상 지명 결과·과거의 이적 일람·룰 | 야구 정리 - 주간 베이스볼 ONLINE",
         "original_title": "【2026現役ドラフト】12球団の候補選手を予想　指名結果・過去の移籍一覧・ルール | 野球まとめ - 週刊ベースボールONLINE",
         "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5hdjNDdzJEY2txdENqcjZEZmFXUmp1Qk9ta0dOc2dkYk9HbHE0ZDdpcGtPQzVNUDlWS1hJVW9jNkE5NWlmaGd4dHFvS04tQ2VrRjdQYkNqWThjRFZaTEN3ZjhUSm5jem5NdENPX1RacjlLUmRyRWdWY0Zn0gF_QVVfeXFMTkYyVWYzcG41bkl4UFRHay1xLVZFbWR0dFY4Ul9qZDVKZXlCTGxQR2FlM3MxdHNXQzZPQy1XU0tnc2g2WkJhdjNCZmpicGt5ZURGYVZfcFpCMjZfdUVVMjRSVVZRN1I2UnNlS3dLdDZJdy14ZUFPbnFURFhHVENtNA?oc=5",
         "source": "週刊ベースボールONLINE",
@@ -235,8 +250,82 @@
         "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "3시간 전",
-        "published_iso": "2026-12-06T18:52:49+09:00"
+        "age_label": "4시간 전",
+        "published_iso": "2026-12-07T04:00:34+09:00"
+      },
+      {
+        "title": "국내 FA권 취득 연수 1년 단축에 이르면 내계 개막전에도 결정 가능성 부상 28년 시즌부터 적용 전망",
+        "original_title": "国内FA権取得年数1年短縮へ 早ければ来季開幕前にも決定の可能性浮上 28年シーズンから適用見込み",
+        "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQeW5LT0tHa0ZBR0RKdGlYaDg0OVBLM2d1SVFqN3hxYWlMVFRtTmRtLTJRclQ3b1lqTzRqTmVyeUozWjByNlZYdXo3VG81WEFTMWV3aF9YaUNBd3NLekJ0eHlodW1qejR6TXFmQURYSlNUWURKOEdFZE5PWm5wR1F4RHUzYnpMVW1wZHVJQ1RQYw?oc=5",
+        "source": "スポニチ Sponichi Annex",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "5시간 전",
+        "published_iso": "2026-12-07T03:00:00+09:00"
+      },
+      {
+        "title": "【목록】프로야구 12구단 전력외 은퇴 FA 퇴단 현역 드래프트 트레이드 등",
+        "original_title": "【一覧】プロ野球12球団 戦力外 引退 FA 退団 現役ドラフト トレードなど",
+        "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOYjM0VmxlTGg5d3pLYXJRRmlIcnZmUVdMTkswQThkejI5YUpNdVkyTEk2WmZ3bnRkZ29UMk9ZTTFCNFY0YU5sNkRuVUNmc1dHNXVzZFpzdkxmelFBbk5ibU5aUUJaZjNlUWJKcE1uWnNuQk80V042WlJsMHFsOUh0eGdTMUd6Z1gwUndfdkJQUlI1QXhoXzhIUno4UUJXMEVs?oc=5",
+        "source": "日刊スポーツ",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "21시간 전",
+        "published_iso": "2026-12-06T11:50:02+09:00"
+      },
+      {
+        "title": "장타력 부족에 시달린 오릭스, MLB 통산 75홈런 거포 내야수 모렐 영입 추진",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5pMjFNNVpnMUJaRXFlYmFMZC10VnRsdWlVdFk2dEZVZjlOVUxEMG5PbnVxUl9VMGZEeGpTbmx4bzg0MnNOTVdBLXZJVVRhd29Scm81cmI2cmZaMms2ZWVCNXZKMnNFal9kdnBkcjNodHI0NVAzU01CWmdBNNIBf0FVX3lxTFBDdkZsMElLY3FoRE5RLXg4dWwyMTFMNXhralk2WjVFQ1lLclpDRmw0M3Z4Vnp5VkR4R3lCZzR3dW42RWdzdHJfWDJ4a0czVmpERlNHd05ZWDJUYzZ0TUEzUVh5MFR0dWY2V1plclUxOUU1U3V4MFllS0hxWFFsS3c?oc=5",
+        "source": "데일리스포츠한국",
+        "category": "이적",
+        "team_ids": [
+          "npb-buffaloes"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "22시간 전",
+        "published_iso": "2026-12-06T10:30:16+09:00"
+      },
+      {
+        "title": "원태인, 삼성과 4년 총액 195억 FA 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBvUHdKLVVFVEFZNk4tVktuNUpOZWZWckxWQzYzbmt4U3NVR1ZIUlcweVlHSTZDMEROWXkyTUlLZEI4OHd4cWRCeEFlcDNGN2lmUWhsUVNZLXYtNnh2MUh4WtIBYEFVX3lxTFBvUHdKLVVFVEFZNk4tVktuNUpOZWZWckxWQzYzbmt4U3NVR1ZIUlcweVlHSTZDMEROWXkyTUlLZEI4OHd4cWRCeEFlcDNGN2lmUWhsUVNZLXYtNnh2MUh4Wg?oc=5",
+        "source": "연합뉴스",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "19시간 전",
+        "published_iso": "2026-12-06T13:48:28+09:00"
+      },
+      {
+        "title": "'지바'라는 도시에도 우승 트로피 선물할까…페덱 이적에 롯데 팬들 \"이 전력이면 우승하겠어\" \"보강 수준 지나칠 정도\" 폭풍 흥분 '들썩'",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1MZkZDVk03Qzd5NVJvWUM1ZUM1aWpITk45bFJDUGU0dmY3elNmSVRIQVJYNm1XZVBaOXpIa0RuMlBIU3VyS1N0NkZCR2w5cGpWSGpQSklYM0N0SXcyVC00U1h1ZDBkYnFIRUtsWE5zSlVXYUZYeEpPMnp3WHNQZw?oc=5",
+        "source": "스포츠조선",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "21시간 전",
+        "published_iso": "2026-12-06T11:33:22+09:00"
+      },
+      {
+        "title": "프로야구 삼성, FA 투수 원태인과 4년 총액 195억원에 계약",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5wSGhkZlloVkpFZG9yeXJycC1SMzQ4VkpEUlZIRFk2aHQxb2Rid1JRazVwUUZiOHprQ2FnZ0FFUEI3Yi1PSExlZ1hMU3JsejJHYVkwWUZLdG9qQ2FMQi1uQ9IBYEFVX3lxTE5wSGhkZlloVkpFZG9yeXJycC1SMzQ4VkpEUlZIRFk2aHQxb2Rid1JRazVwUUZiOHprQ2FnZ0FFUEI3Yi1PSExlZ1hMU3JsejJHYVkwWUZLdG9qQ2FMQi1uQw?oc=5",
+        "source": "연합뉴스",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "22시간 전",
+        "published_iso": "2026-12-06T10:37:58+09:00"
       }
     ]
   },
@@ -249,7 +338,7 @@
         "team_id": "kbo-samsung",
         "thumbnail": "https://i.ytimg.com/vi/GVAMEan2nDI/hqdefault.jpg",
         "translated": false,
-        "age_label": "19분 전",
+        "age_label": "10시간 전",
         "published_iso": "2026-12-06T22:00:20+09:00"
       },
       {
@@ -259,7 +348,7 @@
         "team_id": "kbo-lotte",
         "thumbnail": "https://i.ytimg.com/vi/KY_WbcQgAw8/hqdefault.jpg",
         "translated": false,
-        "age_label": "1시간 전",
+        "age_label": "11시간 전",
         "published_iso": "2026-12-06T21:00:26+09:00"
       },
       {
@@ -269,7 +358,7 @@
         "team_id": "kbo-kia",
         "thumbnail": "https://i.ytimg.com/vi/Na9by2TlstA/hqdefault.jpg",
         "translated": false,
-        "age_label": "3시간 전",
+        "age_label": "14시간 전",
         "published_iso": "2026-12-06T18:20:46+09:00"
       },
       {
@@ -279,7 +368,7 @@
         "team_id": "kbo-doosan",
         "thumbnail": "https://i.ytimg.com/vi/eLrhku4Z45g/hqdefault.jpg",
         "translated": false,
-        "age_label": "4시간 전",
+        "age_label": "14시간 전",
         "published_iso": "2026-12-06T18:00:08+09:00"
       },
       {
@@ -345,7 +434,7 @@
     ],
     "MLB": [
       {
-        "title": "MLB 플레이어스 대 크리켓 스타스(MLBx Mumbai ft. Deepak Chahar 및 Radha Yadav)",
+        "title": "MLB 플레이어스 대 크리켓 스타즈(MLBx Mumbai ft. Deepak Chahar 및 Radha Yadav)",
         "link": "https://www.youtube.com/watch?v=KI8TazY9YVw",
         "channel": "MLB 공식",
         "team_id": "",
@@ -371,7 +460,7 @@
         "team_id": "",
         "thumbnail": "https://i.ytimg.com/vi/B76vYHy1-Yw/hqdefault.jpg",
         "translated": true,
-        "age_label": "5일 전",
+        "age_label": "6일 전",
         "published_iso": "2026-12-01T08:00:16+09:00"
       },
       {
@@ -381,11 +470,21 @@
         "team_id": "",
         "thumbnail": "https://i.ytimg.com/vi/wTcwkwXhPcU/hqdefault.jpg",
         "translated": true,
-        "age_label": "5일 전",
+        "age_label": "6일 전",
         "published_iso": "2026-12-01T01:08:00+09:00"
       }
     ],
     "NPB": [
+      {
+        "title": "아이의 질문에 솔직하게 대답해 버리는 기타씨 #야나기 유키 #sbhawks",
+        "link": "https://www.youtube.com/shorts/8-9gBa_Jr48",
+        "channel": "후쿠오카 소프트뱅크 호크스",
+        "team_id": "npb-hawks",
+        "thumbnail": "https://i.ytimg.com/vi/8-9gBa_Jr48/hqdefault.jpg",
+        "translated": true,
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-07T07:00:32+09:00"
+      },
       {
         "title": "신입단 선수 발표 회견의 무대 뒤 📹 유니폼 착용에 접근",
         "link": "https://www.youtube.com/watch?v=5EiS8wUWhkk",
@@ -393,7 +492,7 @@
         "team_id": "npb-dragons",
         "thumbnail": "https://i.ytimg.com/vi/5EiS8wUWhkk/hqdefault.jpg",
         "translated": true,
-        "age_label": "3시간 전",
+        "age_label": "13시간 전",
         "published_iso": "2026-12-06T19:00:07+09:00"
       },
       {
@@ -403,7 +502,7 @@
         "team_id": "npb-fighters",
         "thumbnail": "https://i.ytimg.com/vi/eicOBTbol-w/hqdefault.jpg",
         "translated": true,
-        "age_label": "4시간 전",
+        "age_label": "14시간 전",
         "published_iso": "2026-12-06T18:00:37+09:00"
       },
       {
@@ -413,7 +512,7 @@
         "team_id": "npb-giants",
         "thumbnail": "https://i.ytimg.com/vi/5GF2i3dr_Jw/hqdefault.jpg",
         "translated": true,
-        "age_label": "4시간 전",
+        "age_label": "14시간 전",
         "published_iso": "2026-12-06T18:00:31+09:00"
       },
       {
@@ -423,7 +522,7 @@
         "team_id": "npb-eagles",
         "thumbnail": "https://i.ytimg.com/vi/nLWFd1o1Kxo/hqdefault.jpg",
         "translated": true,
-        "age_label": "4시간 전",
+        "age_label": "14시간 전",
         "published_iso": "2026-12-06T18:00:18+09:00"
       },
       {
@@ -433,7 +532,7 @@
         "team_id": "npb-lions",
         "thumbnail": "https://i.ytimg.com/vi/d9lGBtP9dpk/hqdefault.jpg",
         "translated": true,
-        "age_label": "4시간 전",
+        "age_label": "14시간 전",
         "published_iso": "2026-12-06T18:00:17+09:00"
       },
       {
@@ -443,7 +542,7 @@
         "team_id": "npb-swallows",
         "thumbnail": "https://i.ytimg.com/vi/LcZXj6Hkeoo/hqdefault.jpg",
         "translated": true,
-        "age_label": "10시간 전",
+        "age_label": "20시간 전",
         "published_iso": "2026-12-06T12:00:14+09:00"
       },
       {
@@ -483,18 +582,8 @@
         "team_id": "npb-tigers",
         "thumbnail": "https://i.ytimg.com/vi/qU3XqaLUZCw/hqdefault.jpg",
         "translated": true,
-        "age_label": "2일 전",
+        "age_label": "3일 전",
         "published_iso": "2026-12-03T23:02:18+09:00"
-      },
-      {
-        "title": "새로운 정규 유니폼 촬영의 뒷면",
-        "link": "https://www.youtube.com/watch?v=75aaLQijCho",
-        "channel": "후쿠오카 소프트뱅크 호크스",
-        "team_id": "npb-hawks",
-        "thumbnail": "https://i.ytimg.com/vi/75aaLQijCho/hqdefault.jpg",
-        "translated": true,
-        "age_label": "4일 전",
-        "published_iso": "2026-12-02T16:00:33+09:00"
       },
       {
         "title": "사카쿠라 마사고 선수로부터 팬 여러분에게 메시지",
