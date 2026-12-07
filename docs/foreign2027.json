@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.05 (토) 12:10 KST",
-  "updated_ts": 1796440228,
+  "updated_kst": "2026.12.07 (월) 15:23 KST",
+  "updated_ts": 1796624615,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -98,10 +98,11 @@
         {
           "slot": "외국인 2",
           "role": "투수",
-          "name": "앤더스 톨허스트",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "name": "톨허스트",
+          "status": "재계약",
+          "amount": "$120만",
+          "note": "3년째 동행",
+          "source_url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80c2dvRjFFSU1JcnltWlp1MDdsbHItb2V1M2xCRmpHWGxVNTBJUnBFM1JROHZUdFhER1l2MEV1N1JGZGVxSWJmRkhJUWdDQ2k2MkhWTlBIRXJlTGvSAWBBVV95cUxPNEdtSDFueGJTRmhHWERHVmxjQy1nOVZiTkJ2bzFZajlOdWZCMzlEbEVCbVhMdlpEa3AwZG5yNDJXNUVkM1BRZ2o0Qkc0NkUwSlBSU0dNR3pZTjFOMU5RZkI?oc=5"
         },
         {
           "slot": "외국인 3",
@@ -309,10 +310,11 @@
         {
           "slot": "아시아쿼터",
           "role": "투수",
-          "name": "사토시",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "일본 · 보류권 유지"
+          "name": "잭 오러클린",
+          "status": "신규",
+          "amount": "$20만",
+          "note": "아시아쿼터 재영입",
+          "source_url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBRTlhBd2hQeXlRaG9NaDdIRjJack5BUFF0c1hUVlROVHlESWZVdmRsZFlmY1l3eHlEU0NYZzhscDNGZ1h0OHR1blV3a0FpaFFPQk9pODRESVRFZFBfYjRfMjBtdms5UQ?oc=5"
         }
       ]
     },
