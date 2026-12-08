@@ -1,0 +1,139 @@
+name: TEMP probe linescore, leaders, pitch data
+
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Probe (v6)
+        shell: python
+        run: |
+          import json, re, html, urllib.request, urllib.parse
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          def get(url, data=None, headers=None, timeout=15):
+              h = {"User-Agent": UA, "Accept": "*/*"}
+              h.update(headers or {})
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h), timeout=timeout) as r:
+                      return r.status, r.read().decode("utf-8", "replace")
+              except Exception as e:
+                  return getattr(e, "code", str(e)[:80]), ""
+          def strip(s):
+              return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+          def rows(t):
+              return [strip(m.group(1)) for m in re.finditer(r"<tr[^>]*>(.*?)</tr>", t, re.S) if strip(m.group(1))]
+          def tbl_rows(js):
+              try:
+                  o = json.loads(js) if isinstance(js, str) else js
+              except Exception:
+                  return ["<unparsable>"]
+              out = []
+              for r in o.get("headers", []) + o.get("rows", []):
+                  cells = r.get("row", [])
+                  out.append(" | ".join(strip(str(c.get("Text") or "")) for c in cells))
+              return out
+          kh = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
+                "Referer": "https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx", "Origin": "https://www.koreabaseball.com"}
+          form = urllib.parse.urlencode({"leId": "1", "srId": "0", "seasonId": "2026", "gameId": "20260915LTSS0"}).encode()
+
+          print("################ A. LINESCORE / SUMMARY")
+          st, t = get("https://www.koreabaseball.com/ws/Schedule.asmx/GetScoreBoardScroll", data=form, headers=kh)
+          j = json.loads(t)
+          print("KBO ScoreBoard keys:", [k for k in j.keys()])
+          for k, v in j.items():
+              if isinstance(v, str) and v.strip().startswith("{") and '"rows"' in v:
+                  print(f"  [{k}]")
+                  for r in tbl_rows(v)[:6]:
+                      print("     ", r[:220])
+          st, t = get("https://www.koreabaseball.com/ws/Schedule.asmx/GetBoxScoreScroll", data=form, headers=kh)
+          j = json.loads(t)
+          print("KBO BoxScore keys:", [(k, len(v) if isinstance(v, (str, list)) else v) for k, v in j.items()][:30])
+          print("  [tableEtc]")
+          for r in tbl_rows(j.get("tableEtc", "{}"))[:14]:
+              print("     ", r[:260])
+          for k in ("arrHitter", "arrPitcher"):
+              v = j.get(k)
+              if isinstance(v, list) and v:
+                  print(f"  [{k}] n={len(v)} first keys={list(v[0].keys())[:10]}")
+                  for kk, vv in list(v[0].items())[:6]:
+                      if isinstance(vv, str) and '"rows"' in vv:
+                          print("    ", kk, tbl_rows(vv)[:3])
+
+          st, t = get("https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=2026-09-15&hydrate=linescore,team,decisions,probablePitcher")
+          g = json.loads(t)["dates"][0]["games"][0]
+          print("\nMLB decisions:", {k: v.get("fullName") for k, v in (g.get("decisions") or {}).items()},
+                "probable:", g["teams"]["away"].get("probablePitcher", {}).get("fullName"), g["teams"]["home"].get("probablePitcher", {}).get("fullName"))
+          st, t = get("https://baseball.yahoo.co.jp/npb/game/2021048552/top")
+          i = t.find("本塁打")
+          print("\nYahoo NPB top: status", st, "HR ctx:", strip(t[max(0, i - 200):i + 600])[:500] if i > 0 else None)
+          for kw in ("bb-gameScoreTable", "bb-tableScore", "scoreboard"):
+              print("   has", kw, kw in t)
+          rr = rows(t)
+          print("   rows:", rr[:5])
+
+          print("\n################ B. STANDINGS / LEADERS")
+          for path in ("HitterBasic/Basic1.aspx", "HitterBasic/Basic2.aspx", "PitcherBasic/Basic1.aspx", "PitcherBasic/Basic2.aspx", "Runner/Basic.aspx", "Defense/Basic.aspx"):
+              st, t = get(f"https://www.koreabaseball.com/Record/Player/{path}")
+              codes = sorted(set(re.findall(r"sort\('([A-Z0-9_]+)'\)", t)) | set(re.findall(r"[?&]sort=([A-Z0-9_]+)", t)))
+              print(f"KBO {path}: st={st} sort codes={codes}")
+              print("    header:", (rows(t) or [""])[0][:200])
+          for path, code in (("HitterBasic/Basic1.aspx", "HR_CN"), ("HitterBasic/Basic1.aspx", "RBI_CN"), ("PitcherBasic/Basic1.aspx", "SV_CN"),
+                             ("PitcherBasic/Basic1.aspx", "HOLD_CN"), ("PitcherBasic/Basic1.aspx", "KK_CN"), ("HitterBasic/Basic2.aspx", "OPS_RT"), ("Runner/Basic.aspx", "SB_CN")):
+              st, t = get(f"https://www.koreabaseball.com/Record/Player/{path}?sort={code}")
+              r = rows(t)
+              print(f"KBO {path}?sort={code}: st={st} n={len(r)}")
+              for x in r[:4]:
+                  print("     ", x[:200])
+          st, t = get("https://www.koreabaseball.com/Record/Ranking/Top5.aspx")
+          i = t.find("홈런")
+          print("\nKBO Top5 homerun ctx:", strip(t[max(0, i - 300):i + 900])[:900] if i > 0 else None)
+
+          st, t = get("https://npb.jp/bis/2026/stats/")
+          print("\nNPB stats index links:", sorted(set(re.findall(r'href="([^"#]+\.html)"', t)))[:80])
+          for pg in ("llb_c.html", "lp_era_c.html", "lb_hr_c.html", "lp_sv_c.html"):
+              st, t = get(f"https://npb.jp/bis/2026/stats/{pg}")
+              print(f"NPB {pg}: st={st}", rows(t)[:5])
+          st, t = get("https://baseball.yahoo.co.jp/npb/stats/")
+          print("\nYahoo NPB stats top: st", st)
+          for x in rows(t)[:30]:
+              print("     ", x[:180])
+          print("   links:", sorted(set(re.findall(r'href="(/npb/stats/[^"]+)"', t)))[:40])
+
+          st, t = get("https://statsapi.mlb.com/api/v1/standings?leagueId=103,104&season=2026&standingsTypes=regularSeason")
+          tr = json.loads(t)["records"][0]["teamRecords"][0]
+          print("\nMLB standings teamRecord keys:", list(tr.keys()))
+          print("   streak", tr.get("streak"), "split sample", [(s.get("type"), s.get("wins"), s.get("losses")) for s in tr.get("records", {}).get("splitRecords", [])][:12])
+          for grp, cats in (("hitting", "battingAverage,homeRuns,runsBattedIn,hits,stolenBases,onBasePlusSlugging,runs,onBasePercentage,sluggingPercentage,doubles,walks"),
+                            ("pitching", "earnedRunAverage,wins,strikeouts,saves,holds,walksAndHitsPerInningPitched,inningsPitched,strikeoutsPer9Inn")):
+              st, t = get(f"https://statsapi.mlb.com/api/v1/stats/leaders?leaderCategories={cats}&statGroup={grp}&season=2026&sportId=1&limit=3")
+              for lc in json.loads(t).get("leagueLeaders", []):
+                  print("MLB", grp, lc["leaderCategory"], lc.get("statGroup"), [(x["person"]["fullName"], x.get("team", {}).get("id"), x["value"]) for x in lc["leaders"][:3]])
+
+          print("\n################ C. KBO PITCH TYPE / VELOCITY")
+          for u in ("https://api-gw.sports.naver.com/schedule/games/20260915LTSS02026/relay?inning=1",
+                    "https://m.sports.naver.com/game/20260915LTSS02026/relay",
+                    "https://sports.news.naver.com/ajax/game/relayData.nhn?gameId=20260915LTSS02026"):
+              st, t = get(u, headers={"Referer": "https://m.sports.naver.com/"}, timeout=10)
+              print("NAVER", u, st, len(t), bool(re.search(r"km/h|구속|speed", t)))
+          st, t = get("https://sports.daum.net/prx/hermes/api/game/schedule.json?page=1&leagueCode=kbo&seasonKey=2026&fromDate=20260915&toDate=20260915")
+          print("\nDAUM schedule", st, t[:400])
+          ids = re.findall(r'"gameId"\s*:\s*(\d+)', t)
+          if ids:
+              for detail in ("liveData", "relay", "textRelay"):
+                  st, tt = get(f"https://sports.daum.net/prx/hermes/api/game/get.json?gameId={ids[0]}&detail={detail}")
+                  m = re.search(r".{0,200}(km|speed|pitchType|구속).{0,200}", tt)
+                  print("DAUM get", detail, st, len(tt), m.group(0)[:400] if m else None)
+          st, t = get("https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260915&gameId=20260915LTSS0&section=REVIEW")
+          print("\nKBO GameCenter ws refs:", sorted(set(re.findall(r"/ws/[A-Za-z]+\.asmx/[A-Za-z]+", t)))[:40])
+          print("   section tabs:", sorted(set(re.findall(r"section=([A-Z_]+)", t))))
+          for u in ("https://statiz.sporki.com/", "https://statiz.sporki.com/player/?m=analysis&p_no=10400"):
+              st, t = get(u)
+              print("STATIZ", u, st, len(t), "login-wall" if re.search(r"로그인|login", t, re.I) else "", strip(t)[:200])
