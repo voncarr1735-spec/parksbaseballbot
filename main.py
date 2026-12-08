@@ -25,7 +25,13 @@ from requests.adapters import HTTPAdapter
 from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 KST = timezone(timedelta(hours=9))
-US_ET = timezone(timedelta(hours=-5))
+try:
+    from zoneinfo import ZoneInfo
+
+    # 서머타임(3~11월 UTC-4)을 자동 반영하는 미국 동부 시간대. MLB 일정 날짜 기준입니다.
+    US_ET: Any = ZoneInfo("America/New_York")
+except Exception:  # noqa: BLE001 - tz 데이터가 없는 환경 대비
+    US_ET = timezone(timedelta(hours=-5))
 WEEKDAYS_KO = ("월", "화", "수", "목", "금", "토", "일")
 TELEGRAM_VISIBLE_MAX = 3600
 RSS_TIMEOUT = 9
@@ -357,7 +363,12 @@ def match_teams_in_text(text: str, league_teams: list[dict[str, Any]]) -> list[s
     for team in league_teams:
         for kw in team.get("keywords", []):
             if kw.isascii():
-                if re.search(rf"\b{re.escape(kw.lower())}\b", lowered):
+                # MIN·SEA·DET 같은 대문자 약어는 대소문자까지 일치해야 매칭("min", "sea" 등 일반 단어 제외).
+                if re.fullmatch(r"[A-Z]{2,}", kw):
+                    hit = re.search(rf"(?<![A-Za-z0-9]){re.escape(kw)}(?![A-Za-z0-9])", text)
+                else:
+                    hit = re.search(rf"(?<![a-z0-9]){re.escape(kw.lower())}(?![a-z0-9])", lowered)
+                if hit:
                     matched.append(team["id"])
                     break
             else:
@@ -1515,8 +1526,72 @@ def collect_all_youtube_parallel(
     return final_by_league
 
 
-def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
-    """Fetch official MLB games/scores (Spring Training, Regular, Postseason) via MLB Stats API."""
+# MLB Stats API 팀 ID → docs/teams.json 팀 ID (한글 팀명·응원팀 표시용)
+MLB_STATSAPI_TEAM_IDS: dict[int, str] = {
+    108: "mlb-laa", 109: "mlb-az", 110: "mlb-bal", 111: "mlb-bos", 112: "mlb-chc",
+    113: "mlb-cin", 114: "mlb-cle", 115: "mlb-col", 116: "mlb-det", 117: "mlb-hou",
+    118: "mlb-kc", 119: "mlb-lad", 120: "mlb-wsh", 121: "mlb-nym", 133: "mlb-ath",
+    134: "mlb-pit", 135: "mlb-sd", 136: "mlb-sea", 137: "mlb-sf", 138: "mlb-stl",
+    139: "mlb-tb", 140: "mlb-tex", 141: "mlb-tor", 142: "mlb-min", 143: "mlb-phi",
+    144: "mlb-atl", 145: "mlb-cws", 146: "mlb-mia", 147: "mlb-nyy", 158: "mlb-mil",
+}
+
+# 스코어 카드 정렬: 진행중 → 종료(최근 순) → 예정(빠른 순) → 연기·취소
+SCORE_STATE_ORDER = {"live": 0, "final": 1, "scheduled": 2, "cancelled": 3}
+
+
+def sort_score_games(games: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Order score cards so live and just-finished games come first, then upcoming ones."""
+    def key(g: dict[str, Any]) -> tuple[int, float]:
+        ts = float(g.get("start_ts") or 0)
+        rank = SCORE_STATE_ORDER.get(str(g.get("state")), 2)
+        return (rank, -ts if rank == 1 else ts)
+
+    return sorted(games, key=key)
+
+
+def _mlb_status(g: dict[str, Any]) -> tuple[str, str, str]:
+    """Return (state, Korean status label, detail) for an MLB Stats API game."""
+    status = g.get("status", {}) or {}
+    abstract = str(status.get("abstractGameState") or "")
+    detailed = str(status.get("detailedState") or "")
+    linescore = g.get("linescore", {}) or {}
+    inning = linescore.get("currentInning")
+    half = str(linescore.get("inningState") or linescore.get("inningHalf") or "")
+
+    if detailed.startswith("Postponed"):
+        return "cancelled", "연기", ""
+    if detailed.startswith("Cancelled"):
+        return "cancelled", "취소", ""
+    if detailed.startswith("Suspended"):
+        return "live", "서스펜디드", f"{inning}회" if inning else ""
+    if abstract == "Final":
+        extra = f"{inning}회" if isinstance(inning, int) and inning > 9 else ""
+        return "final", "종료", extra
+    if abstract == "Live":
+        if detailed.startswith(("Warmup", "Pre-Game")):
+            return "scheduled", "경기전", ""
+        half_ko = {"Top": "초", "Middle": "초 종료", "Bottom": "말", "End": "말 종료"}.get(half, "")
+        detail = f"{inning}회{half_ko}" if inning else ""
+        if detailed.startswith("Delayed"):
+            return "live", "지연", detail
+        return "live", "진행중", detail
+    if detailed.startswith("Delayed"):
+        return "scheduled", "지연", ""
+    if detailed.startswith(("Pre-Game", "Warmup")):
+        return "scheduled", "경기전", ""
+    return "scheduled", "예정", ""
+
+
+def fetch_mlb_official_scores(
+    now_utc: datetime, team_short_by_id: dict[str, str] | None = None
+) -> list[dict[str, Any]]:
+    """Fetch official MLB games/scores (Spring Training, Regular, Postseason) via MLB Stats API.
+
+    Covers yesterday and today in US Eastern time (DST-aware), so both last night's finals
+    and today's live/upcoming games are shown. Team names are Korean (docs/teams.json).
+    """
+    team_short_by_id = team_short_by_id or {}
     now_et = now_utc.astimezone(US_ET)
     dates_to_check = [
         (now_et - timedelta(days=1)).strftime("%Y-%m-%d"),
@@ -1525,32 +1600,30 @@ def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
     game_type_labels = {
         "S": "시범",
         "E": "연습",
+        "A": "올스타",
         "R": "정규",
         "F": "WC",
         "D": "DS",
         "L": "CS",
         "W": "WS",
     }
-    status_map = {
-        "Final": "종료",
-        "Game Over": "종료",
-        "Completed Early": "종료",
-        "In Progress": "진행중",
-        "Scheduled": "예정",
-        "Pre-Game": "경기전",
-        "Warmup": "워밍업",
-        "Postponed": "연기",
-        "Cancelled": "취소",
-    }
 
     games: list[dict[str, Any]] = []
     seen_pks: set[int] = set()
+
+    def team_info(side: dict[str, Any]) -> tuple[str, str]:
+        team = side.get("team", {}) or {}
+        team_id = MLB_STATSAPI_TEAM_IDS.get(int(team.get("id") or 0), "")
+        name = team_short_by_id.get(team_id) or str(
+            team.get("teamName") or team.get("shortName") or team.get("name") or "-"
+        )
+        return name, team_id
 
     for date_str in dates_to_check:
         try:
             resp = HTTP_SESSION.get(
                 "https://statsapi.mlb.com/api/v1/schedule",
-                params={"sportId": 1, "date": date_str},
+                params={"sportId": 1, "date": date_str, "hydrate": "linescore,team"},
                 headers={"User-Agent": USER_AGENT},
                 timeout=8,
             )
@@ -1570,23 +1643,336 @@ def fetch_mlb_official_scores(now_utc: datetime) -> list[dict[str, Any]]:
 
                 away = g.get("teams", {}).get("away", {})
                 home = g.get("teams", {}).get("home", {})
-                away_name = away.get("team", {}).get("name", "AWAY")
-                home_name = home.get("team", {}).get("name", "HOME")
-                raw_status = g.get("status", {}).get("detailedState", "")
+                away_name, away_id = team_info(away)
+                home_name, home_id = team_info(home)
+                state, status_label, detail = _mlb_status(g)
+
+                start_dt = parse_iso_utc(g.get("gameDate"))
+                start_kst = start_dt.astimezone(KST) if start_dt else None
+                show_score = state in ("live", "final")
 
                 games.append(
                     {
                         "date": date_str,
                         "game_type": game_type_labels.get(g.get("gameType", ""), ""),
-                        "away_team": away_name.split()[-1],
-                        "home_team": home_name.split()[-1],
-                        "away_score": away.get("score"),
-                        "home_score": home.get("score"),
-                        "status": status_map.get(raw_status, raw_status or "예정"),
+                        "away_team": away_name,
+                        "home_team": home_name,
+                        "away_id": away_id,
+                        "home_id": home_id,
+                        "away_score": away.get("score") if show_score else None,
+                        "home_score": home.get("score") if show_score else None,
+                        "status": status_label,
+                        "state": state,
+                        "detail": detail,
+                        "start_kst": start_kst.strftime("%m-%d %H:%M") if start_kst else "",
+                        "start_ts": int(start_dt.timestamp()) if start_dt else 0,
                     }
                 )
 
-    return games[:12]
+    return sort_score_games(games)[:40]
+
+
+# KBO 공식 홈페이지·스포츠나비는 봇 UA를 막을 수 있어 일반 브라우저 UA로 요청합니다(수집 1회당 각 2건).
+SCORE_BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+)
+
+# KBO 공식 홈페이지 구단 코드 → docs/teams.json 팀 ID
+KBO_TEAM_CODES: dict[str, str] = {
+    "HT": "kbo-kia", "LG": "kbo-lg", "SS": "kbo-samsung", "OB": "kbo-doosan", "KT": "kbo-kt",
+    "SK": "kbo-ssg", "LT": "kbo-lotte", "HH": "kbo-hanwha", "NC": "kbo-nc", "WO": "kbo-kiwoom",
+}
+
+# 스포츠나비(Yahoo! JAPAN) 팀 표기 → docs/teams.json 팀 ID
+NPB_YAHOO_TEAMS: dict[str, str] = {
+    "巨人": "npb-giants", "ヤクルト": "npb-swallows", "DeNA": "npb-baystars", "中日": "npb-dragons",
+    "阪神": "npb-tigers", "広島": "npb-carp", "西武": "npb-lions", "日本ハム": "npb-fighters",
+    "ロッテ": "npb-marines", "オリックス": "npb-buffaloes", "ソフトバンク": "npb-hawks", "楽天": "npb-eagles",
+}
+
+# 스포츠나비 섹션 제목 → 경기 구분 라벨 (앞에서부터 먼저 일치하는 항목 사용)
+NPB_SECTION_TYPES: list[tuple[str, str]] = [
+    ("交流戦", "교류전"), ("オープン戦", "시범"), ("クライマックス", "CS"), ("日本シリーズ", "일본S"),
+    ("オールスター", "올스타"), ("セ・リーグ", "정규"), ("パ・リーグ", "정규"),
+]
+
+
+def _to_int(value: Any) -> int | None:
+    text = str(value if value is not None else "").strip()
+    return int(text) if text.isdigit() else None
+
+
+def _kbo_game_to_card(g: dict[str, Any], team_short_by_id: dict[str, str]) -> dict[str, Any] | None:
+    """Convert one KBO official GetKboGameList row into a dashboard score card."""
+    away_code, home_code = str(g.get("AWAY_ID") or ""), str(g.get("HOME_ID") or "")
+    away_id, home_id = KBO_TEAM_CODES.get(away_code, ""), KBO_TEAM_CODES.get(home_code, "")
+    away_name = team_short_by_id.get(away_id) or str(g.get("AWAY_NM") or away_code).strip()
+    home_name = team_short_by_id.get(home_id) or str(g.get("HOME_NM") or home_code).strip()
+    if not away_name or not home_name:
+        return None
+
+    game_state = str(g.get("GAME_STATE_SC") or "").strip()
+    cancel_id = str(g.get("CANCEL_SC_ID") or "0").strip()
+    cancel_name = str(g.get("CANCEL_SC_NM") or "").strip()
+    inning = _to_int(g.get("GAME_INN_NO"))
+    half = "초" if str(g.get("GAME_TB_SC") or "") == "T" else "말"
+
+    if game_state == "3":
+        state, status = "final", "종료"
+        if cancel_id not in ("", "0") and cancel_name and cancel_name != "정상경기":
+            detail = cancel_name
+        else:
+            detail = f"{inning}회" if inning and inning > 9 else ""
+    elif game_state == "4" or cancel_id not in ("", "0"):
+        state, status, detail = "cancelled", (cancel_name or "취소"), ""
+    elif game_state == "2":
+        state, status, detail = "live", "진행중", (f"{inning}회{half}" if inning else "")
+    else:
+        state, status, detail = "scheduled", "예정", ""
+
+    sc_id = _to_int(g.get("GAME_SC_ID"))
+    sc_name = str(g.get("GAME_SC_NM") or "").strip()
+    game_type = {0: "정규", 4: "시범"}.get(sc_id if sc_id is not None else -1) or sc_name.replace("경기", "")
+    header_no = _to_int(g.get("HEADER_NO")) or 0
+    if header_no > 0:
+        game_type = f"{game_type} DH{header_no}".strip()
+
+    start_dt = None
+    try:
+        start_dt = datetime.strptime(f"{g.get('G_DT')} {g.get('G_TM')}", "%Y%m%d %H:%M").replace(tzinfo=KST)
+    except (TypeError, ValueError):
+        pass
+
+    def nm(key: str) -> str:
+        return str(g.get(key) or "").strip()
+
+    note = ""
+    if state == "final":
+        parts = [f"승 {nm('W_PIT_P_NM')}" if nm("W_PIT_P_NM") else "", f"패 {nm('L_PIT_P_NM')}" if nm("L_PIT_P_NM") else "",
+                 f"S {nm('SV_PIT_P_NM')}" if nm("SV_PIT_P_NM") else ""]
+        note = " · ".join(x for x in parts if x)
+    elif state == "scheduled" and nm("T_PIT_P_NM") and nm("B_PIT_P_NM"):
+        note = f"선발 {nm('T_PIT_P_NM')} vs {nm('B_PIT_P_NM')}"
+    venue = nm("S_NM")
+    if venue and state in ("scheduled", "live"):
+        note = f"{note} · {venue}" if note else venue
+
+    show_score = state in ("live", "final")
+    return {
+        "date": start_dt.strftime("%Y-%m-%d") if start_dt else str(g.get("G_DT") or ""),
+        "game_type": game_type,
+        "away_team": away_name,
+        "home_team": home_name,
+        "away_id": away_id,
+        "home_id": home_id,
+        "away_score": _to_int(g.get("T_SCORE_CN")) if show_score else None,
+        "home_score": _to_int(g.get("B_SCORE_CN")) if show_score else None,
+        "status": status,
+        "state": state,
+        "detail": detail,
+        "note": note,
+        "start_kst": start_dt.strftime("%m-%d %H:%M") if start_dt else "",
+        "start_ts": int(start_dt.timestamp()) if start_dt else 0,
+    }
+
+
+def fetch_kbo_scores(
+    now_utc: datetime, team_short_by_id: dict[str, str] | None = None
+) -> list[dict[str, Any]]:
+    """Fetch yesterday/today KBO games (시범·정규·포스트시즌) from the KBO official site.
+
+    Returns [] in the off-season or on any failure, so the dashboard falls back to its guide banner.
+    """
+    team_short_by_id = team_short_by_id or {}
+    now_kst = now_utc.astimezone(KST)
+    games: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for day in (now_kst - timedelta(days=1), now_kst):
+        date_key = day.strftime("%Y%m%d")
+        try:
+            resp = HTTP_SESSION.post(
+                "https://www.koreabaseball.com/ws/Main.asmx/GetKboGameList",
+                data={"leId": "1", "srId": "0,1,3,4,5,6,7,8,9", "date": date_key},
+                headers={
+                    "User-Agent": SCORE_BROWSER_UA,
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Referer": "https://www.koreabaseball.com/Schedule/Schedule.aspx",
+                    "Origin": "https://www.koreabaseball.com",
+                },
+                timeout=8,
+            )
+            if not resp.ok:
+                print(f"[WARN] KBO score fetch HTTP {resp.status_code} ({date_key})", file=sys.stderr)
+                continue
+            rows = json.loads(resp.content.decode("utf-8", "replace")).get("game") or []
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] KBO score fetch failed ({date_key}): {exc}", file=sys.stderr)
+            continue
+        for g in rows:
+            if not isinstance(g, dict):
+                continue
+            gid = str(g.get("G_ID") or "")
+            if gid and gid in seen:
+                continue
+            seen.add(gid)
+            card = _kbo_game_to_card(g, team_short_by_id)
+            if card:
+                games.append(card)
+    return sort_score_games(games)
+
+
+def _strip_tags(fragment: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment))).strip()
+
+
+def parse_npb_yahoo_schedule(page: str, day: datetime, team_short_by_id: dict[str, str]) -> list[dict[str, Any]]:
+    """Parse the score cards (#gm_card) of a スポーツナビ NPB daily schedule page."""
+    start = page.find('id="gm_card"')
+    if start < 0:
+        return []
+    module = page[start:]
+    end = module.find('id="gm_sch"')
+    if end > 0:
+        module = module[:end]
+
+    games: list[dict[str, Any]] = []
+    sections = re.split(r'<h1 class="bb-score__title">', module)[1:]
+    for sec_idx, section in enumerate(sections):
+        section = section.split("</section>", 1)[0]
+        title = _strip_tags(section.split("</h1>", 1)[0])
+        game_type = next((label for key, label in NPB_SECTION_TYPES if key in title), "")
+        if "ファーム" in title:
+            continue
+        for card_idx, chunk in enumerate(section.split('<li class="bb-score__item">')[1:]):
+            def grab(pattern: str) -> str:
+                m = re.search(pattern, chunk, re.S)
+                return _strip_tags(m.group(1)) if m else ""
+
+            home_jp = grab(r'bb-score__homeLogo[^"]*">(.*?)</p>')
+            away_jp = grab(r'bb-score__awayLogo[^"]*">(.*?)</p>')
+            if not home_jp or not away_jp:
+                continue
+            home_score = _to_int(grab(r'bb-score__score--left"\s*>(.*?)</span>'))
+            away_score = _to_int(grab(r'bb-score__score--right"\s*>(.*?)</span>'))
+            status_jp = grab(r'bb-score__link">(.*?)</p>')
+            venue = grab(r'bb-score__venue">(.*?)</span>')
+            players = [_strip_tags(x) for x in re.findall(r'bb-score__player">(.*?)</li>', chunk, re.S)]
+
+            start_dt = day.replace(hour=0, minute=0, second=0, microsecond=0)
+            inning_m = re.search(r"(\d+)回(表|裏)", status_jp)
+            time_m = re.fullmatch(r"(\d{1,2}):(\d{2})", status_jp)
+            detail = ""
+            if "試合終了" in status_jp:
+                state, status = "final", "종료"
+                ext = re.search(r"延長(\d+)回", status_jp)
+                detail = f"{ext.group(1)}회" if ext else ""
+            elif "中止" in status_jp or "ノーゲーム" in status_jp:
+                state, status = "cancelled", ("노게임" if "ノーゲーム" in status_jp else "취소")
+            elif "サスペンデッド" in status_jp:
+                state, status = "live", "서스펜디드"
+            elif inning_m:
+                state, status = "live", "진행중"
+                detail = f"{inning_m.group(1)}회{'초' if inning_m.group(2) == '表' else '말'}"
+            elif "試合中" in status_jp:
+                state, status = "live", "진행중"
+            elif time_m:
+                state, status = "scheduled", "예정"
+                start_dt = start_dt.replace(hour=int(time_m.group(1)), minute=int(time_m.group(2)))
+            elif home_score is not None and away_score is not None and status_jp and "前" not in status_jp:
+                state, status = "live", "진행중"
+            else:
+                state, status = "scheduled", "예정"
+
+            home_id, away_id = NPB_YAHOO_TEAMS.get(home_jp, ""), NPB_YAHOO_TEAMS.get(away_jp, "")
+            note = ""
+            if state == "final":
+                marks = {"(勝)": "승", "(敗)": "패", "(Ｓ)": "S", "(S)": "S"}
+                picked: dict[str, str] = {}
+                for ptxt in players:
+                    for mark, label in marks.items():
+                        if ptxt.startswith(mark) and label not in picked:
+                            picked[label] = ptxt[len(mark):].strip()
+                note = " · ".join(f"{k} {picked[k]}" for k in ("승", "패", "S") if picked.get(k))
+            elif venue and state in ("scheduled", "live"):
+                note = venue
+
+            show_score = state in ("live", "final")
+            games.append(
+                {
+                    "date": day.strftime("%Y-%m-%d"),
+                    "game_type": game_type,
+                    "away_team": team_short_by_id.get(away_id) or away_jp,
+                    "home_team": team_short_by_id.get(home_id) or home_jp,
+                    "away_id": away_id,
+                    "home_id": home_id,
+                    "away_score": away_score if show_score else None,
+                    "home_score": home_score if show_score else None,
+                    "status": status,
+                    "state": state,
+                    "detail": detail,
+                    "note": note,
+                    "start_kst": start_dt.strftime("%m-%d %H:%M") if time_m else start_dt.strftime("%m-%d"),
+                    # 시작 시각을 모르는 카드는 날짜 + 페이지 순서로 정렬되도록 초 단위 오프셋을 둡니다.
+                    "start_ts": int(start_dt.timestamp()) + (0 if time_m else sec_idx * 100 + card_idx),
+                }
+            )
+    return games
+
+
+def fetch_npb_scores(
+    now_utc: datetime, team_short_by_id: dict[str, str] | None = None
+) -> list[dict[str, Any]]:
+    """Fetch yesterday/today NPB 1군 games (오픈전·정규·교류전·CS·일본시리즈) from スポーツナビ.
+
+    Japan time equals KST. Returns [] in the off-season or on any failure.
+    """
+    team_short_by_id = team_short_by_id or {}
+    now_kst = now_utc.astimezone(KST)
+    games: list[dict[str, Any]] = []
+    for day in (now_kst - timedelta(days=1), now_kst):
+        url = f"https://baseball.yahoo.co.jp/npb/schedule/?date={day.strftime('%Y-%m-%d')}"
+        try:
+            resp = HTTP_SESSION.get(url, headers={"User-Agent": SCORE_BROWSER_UA}, timeout=8)
+            if not resp.ok:
+                print(f"[WARN] NPB score fetch HTTP {resp.status_code} ({day:%Y-%m-%d})", file=sys.stderr)
+                continue
+            games.extend(
+                parse_npb_yahoo_schedule(resp.content.decode("utf-8", "replace"), day, team_short_by_id)
+            )
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] NPB score fetch failed ({day:%Y-%m-%d}): {exc}", file=sys.stderr)
+    return sort_score_games(games)
+
+
+def fetch_all_scores(now_utc: datetime, catalog: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
+    """Fetch MLB/KBO/NPB score cards in parallel; a failing league just returns []."""
+    shorts = {
+        lg: {t["id"]: t.get("short") or t.get("name", "") for t in catalog.get(lg, [])}
+        for lg in ("MLB", "KBO", "NPB")
+    }
+    jobs = {"MLB": fetch_mlb_official_scores, "KBO": fetch_kbo_scores, "NPB": fetch_npb_scores}
+    result: dict[str, list[dict[str, Any]]] = {lg: [] for lg in jobs}
+    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+        futures = {pool.submit(fn, now_utc, shorts[lg]): lg for lg, fn in jobs.items()}
+        for fut in as_completed(futures):
+            lg = futures[fut]
+            try:
+                result[lg] = fut.result()
+            except Exception as exc:  # noqa: BLE001
+                print(f"[WARN] {lg} score fetch crashed: {exc}", file=sys.stderr)
+    return result
+
+
+def parse_iso_utc(value: Any) -> datetime | None:
+    """Parse an ISO-8601 timestamp such as '2026-09-15T23:05:00Z' into an aware datetime."""
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def shorten_for_telegram(title: str, max_chars: int = 58) -> str:
@@ -1699,14 +2085,14 @@ def build_dashboard_sections_from_payload(
         if yt_card:
             sections.append(yt_card)
 
-    sections.append("<i>※ 각 카드를 탭하면 전체 목록이 펼쳐집니다 (매일 아침 7시 전 자동 발송)</i>")
+    sections.append("<i>※ 각 카드를 탭하면 전체 목록이 펼쳐집니다 (수동 발송본)</i>")
     return sections
 
 
 def export_web_dashboard_data(
     news_by_league: dict[str, list[dict[str, Any]]],
     videos_by_league: dict[str, list[dict[str, Any]]],
-    mlb_scores: list[dict[str, Any]],
+    scores_by_league: dict[str, list[dict[str, Any]]],
     ai_briefing: list[str],
     favorite_ids: list[str],
     now_kst: datetime,
@@ -1775,11 +2161,7 @@ def export_web_dashboard_data(
         "counts": {lg: len(leagues_payload[lg]) for lg in ("KBO", "MLB", "NPB")},
         "leagues": leagues_payload,
         "youtube": youtube_payload,
-        "scores": {
-            "MLB": mlb_scores,
-            "KBO": [],
-            "NPB": [],
-        },
+        "scores": {lg: list((scores_by_league or {}).get(lg, [])) for lg in ("KBO", "MLB", "NPB")},
         "fa2027": fa2027,
         "foreign2027": foreign2027,
         "portals": PORTAL_LINKS,
@@ -2049,7 +2431,7 @@ def main() -> int:
         yt_fut = stage_pool.submit(
             collect_all_youtube_parallel, catalog, favorite_set, now_utc
         )
-        mlb_fut = stage_pool.submit(fetch_mlb_official_scores, now_utc)
+        scores_fut = stage_pool.submit(fetch_all_scores, now_utc, catalog)
 
         candidates_by_league = news_fut.result()
         news_sec = time.monotonic() - t_fetch
@@ -2079,7 +2461,7 @@ def main() -> int:
 
         quick_news = quick_fut.result()
         videos_by_league = yt_fut.result()
-        mlb_scores = mlb_fut.result()
+        scores_by_league = scores_fut.result()
     fetch_sec = time.monotonic() - t_fetch
 
     # If Gemini already finished while YouTube/quick ran, skip the intermediate quick push!
@@ -2116,7 +2498,7 @@ def main() -> int:
         payload = export_web_dashboard_data(
             news_by_league,
             videos_by_league,
-            mlb_scores,
+            scores_by_league,
             ai_briefing=ai_briefing,
             favorite_ids=favorite_ids,
             now_kst=now_kst,
@@ -2131,7 +2513,7 @@ def main() -> int:
         payload = export_web_dashboard_data(
             quick_news,
             videos_by_league,
-            mlb_scores,
+            scores_by_league,
             ai_briefing=[],
             favorite_ids=favorite_ids,
             now_kst=now_kst,
@@ -2179,7 +2561,7 @@ def main() -> int:
             payload = export_web_dashboard_data(
                 news_by_league,
                 videos_by_league,
-                mlb_scores,
+                scores_by_league,
                 ai_briefing=ai_briefing,
                 favorite_ids=favorite_ids,
                 now_kst=now_kst,
@@ -2193,6 +2575,7 @@ def main() -> int:
 
     counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
     yt_counts = ", ".join(f"{lg}={len(v)}" for lg, v in videos_by_league.items())
+    yt_counts += "; scores: " + ", ".join(f"{lg}={len(v)}" for lg, v in scores_by_league.items())
     print(
         f"[TIMING] news={news_sec:.1f}s, fetch_all={fetch_sec:.1f}s, quick_ready={quick_at:.1f}s, "
         f"ai_wait={ai_wait_sec:.1f}s, total={time.monotonic() - t0:.1f}s ({counts}; yt: {yt_counts}; ai={ai_status})"

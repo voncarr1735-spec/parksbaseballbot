@@ -684,6 +684,16 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .score-card.is-fav {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 1px var(--gold-soft);
+    }
+
+    .score-status.is-live { color: #f87171; }
+    .score-status.is-off { color: var(--text-muted); }
+    .score-line.is-lose { color: var(--text-muted); font-weight: 600; }
+    .score-line.is-lose .score-num { color: var(--text-muted); }
+
     .status-banner {
       width: 100%;
       background: var(--surface);
@@ -1230,7 +1240,7 @@
       <a class="portal-btn" href="https://baseball.yahoo.co.jp/npb/" target="_blank" rel="noopener">🇯🇵 스포츠나비</a>
     </section>
 
-    <p class="footer-note">매일 아침 7시 전 자동 업데이트 · 공식 RSS &amp; MLB Stats API</p>
+    <p class="footer-note">⚡ 지금 수집을 누를 때만 업데이트 · 공식 RSS &amp; MLB Stats API</p>
   </main>
 
   <!-- Favorite Teams Modal (KBO 10 + MLB 30 + NPB 12) -->
@@ -1239,7 +1249,7 @@
       <h3 id="fav-modal-title">⭐ 내 응원 구단 선택 (KBO·MLB·NPB 52개 팀)</h3>
       <p>
         <strong>저장 (즉시 필터)</strong>을 누르면 재수집 없이 화면에서 바로 응원 구단 하이라이트 및 필터링이 적용됩니다.<br />
-        <em>※ 텔레그램 아침 알림에도 반영하고 싶을 때만 <strong>텔레그램 반영(재수집)</strong>을 눌러주세요.</em>
+        <em>※ 응원 구단 맞춤 기사를 추가로 모으려면 <strong>저장 + 맞춤 재수집</strong>을 눌러주세요.</em>
       </p>
       <div class="team-tabs" id="modal-team-tabs">
         <button class="team-tab active" data-league="KBO" type="button">🇰🇷 KBO (10)</button>
@@ -1250,7 +1260,7 @@
       <div class="modal-actions">
         <button class="btn-danger" id="clear-favs-btn" type="button">초기화</button>
         <button class="btn-secondary" id="close-fav-btn" type="button">닫기</button>
-        <button class="btn-secondary" id="save-fav-sync-btn" type="button">텔레그램 반영(재수집)</button>
+        <button class="btn-secondary" id="save-fav-sync-btn" type="button">저장 + 맞춤 재수집</button>
         <button class="btn-primary" id="save-fav-local-btn" type="button">저장 (즉시 필터)</button>
       </div>
     </div>
@@ -1259,7 +1269,7 @@
   <!-- One-time PAT Setup Modal -->
   <div class="modal-backdrop" id="pat-modal" role="dialog" aria-modal="true" aria-labelledby="pat-modal-title">
     <div class="modal">
-      <h3 id="pat-modal-title">⚙️ 원터치 즉시 수집 &amp; 텔레그램 동기화 설정</h3>
+      <h3 id="pat-modal-title">⚙️ 원터치 즉시 수집 설정</h3>
       <p>
         GitHub에 들어가지 않고 바로 <strong>⚡ 지금 수집</strong>을 실행하려면,
         GitHub <strong>Fine-grained 토큰(PAT)</strong>을 본인 기기 브라우저에 1번만 저장해 주세요.<br />
@@ -1427,19 +1437,34 @@
       localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(ids));
     }
 
-    function itemMatchesTeam(item, teamId) {
-      if (Array.isArray(item.team_ids) && item.team_ids.includes(teamId)) return true;
+    // 영문 키워드는 단어 단위로만 매칭합니다("baseball"의 bal → 볼티모어, "pitcher"의 pit → 피츠버그 오표시 방지).
+    // MIN·SEA·DET 같은 대문자 약어는 대소문자까지 일치해야 합니다("min", "sea" 같은 일반 단어 제외).
+    const keywordRegexCache = new Map();
+    function asciiKeywordRegex(kw) {
+      let re = keywordRegexCache.get(kw);
+      if (!re) {
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const caseSensitive = /^[A-Z]{2,}$/.test(kw);
+        re = new RegExp(`(^|[^A-Za-z0-9])${escaped}(?![A-Za-z0-9])`, caseSensitive ? "" : "i");
+        keywordRegexCache.set(kw, re);
+      }
+      return re;
+    }
+
+    // league: 기사가 속한 리그 탭. 다른 리그 팀(예: 롯데 ↔ SF·요미우리 자이언츠, LG ↔ 미네소타 트윈스)은 매칭하지 않습니다.
+    function itemMatchesTeam(item, teamId, league) {
       const team = state.teamById[teamId];
       if (!team) return false;
+      if (league && team.league !== league) return false;
+      if (Array.isArray(item.team_ids) && item.team_ids.includes(teamId)) return true;
       const text = `${item.title || ""} ${item.original_title || ""}`;
-      const lower = text.toLowerCase();
       return (team.keywords || []).some((kw) =>
-        /^[a-zA-Z0-9\s-]+$/.test(kw) ? lower.includes(kw.toLowerCase()) : text.includes(kw)
+        /^[\x20-\x7E]+$/.test(kw) ? asciiKeywordRegex(kw).test(text) : text.includes(kw)
       );
     }
 
-    function getMatchingFavoriteTeams(item) {
-      return state.favorites.filter((tid) => itemMatchesTeam(item, tid));
+    function getMatchingFavoriteTeams(item, league = state.league) {
+      return state.favorites.filter((tid) => itemMatchesTeam(item, tid, league));
     }
 
     function renderFavBar() {
@@ -1464,25 +1489,49 @@
 
     function renderScores() {
       const strip = document.getElementById("score-strip");
-      const scores = (state.data?.scores && state.data.scores[state.league]) || [];
+      const rawScores = (state.data?.scores && state.data.scores[state.league]) || [];
 
-      if (scores.length > 0) {
+      if (rawScores.length > 0) {
+        // 응원 구단 경기를 맨 앞으로(나머지는 서버 정렬: 진행중 → 종료 → 예정 순서 유지)
+        const favSet = new Set(state.favorites);
+        const scores = rawScores
+          .map((g, i) => ({ g, i, fav: favSet.has(g.away_id) || favSet.has(g.home_id) }))
+          .sort((a, b) => Number(b.fav) - Number(a.fav) || a.i - b.i);
+
         strip.innerHTML = scores
-          .map((g) => {
-            const awayScore = g.away_score ?? "-";
-            const homeScore = g.home_score ?? "-";
+          .map(({ g, fav }) => {
+            const hasScore = g.state ? g.state === "live" || g.state === "final" : true;
+            const awayScore = hasScore ? String(g.away_score ?? "-") : "";
+            const homeScore = hasScore ? String(g.home_score ?? "-") : "";
             const typeTag = g.game_type ? `[${escapeHtml(g.game_type)}] ` : "";
+            // 예정 경기는 한국시간 시작 시각, 나머지는 한국시간 날짜(구버전 데이터는 현지 날짜)
+            const when =
+              g.state === "scheduled" && g.start_kst
+                ? g.start_kst
+                : g.start_kst
+                  ? g.start_kst.slice(0, 5)
+                  : String(g.date || "").slice(5);
+            let statusText = g.status || "";
+            if (g.state === "live" && g.detail) statusText = g.status === "진행중" ? g.detail : `${g.status} ${g.detail}`;
+            else if (g.state === "final" && g.detail) statusText = `${g.status}(${g.detail})`;
+            const statusCls = g.state === "live" ? "is-live" : g.state === "cancelled" ? "is-off" : "";
+            let awayCls = "";
+            let homeCls = "";
+            if (g.state === "final" && typeof g.away_score === "number" && typeof g.home_score === "number") {
+              if (g.away_score > g.home_score) homeCls = "is-lose";
+              else if (g.home_score > g.away_score) awayCls = "is-lose";
+            }
             return `
-              <div class="score-card">
+              <div class="score-card ${fav ? "is-fav" : ""}">
                 <div class="score-top">
-                  <span>${typeTag}${escapeHtml(g.date.slice(5))}</span>
-                  <span class="score-status">${escapeHtml(g.status)}</span>
+                  <span>${typeTag}${escapeHtml(when)}</span>
+                  <span class="score-status ${statusCls}">${escapeHtml(statusText)}</span>
                 </div>
-                <div class="score-line">
+                <div class="score-line ${awayCls}">
                   <span>${escapeHtml(g.away_team)}</span>
                   <span class="score-num">${escapeHtml(awayScore)}</span>
                 </div>
-                <div class="score-line">
+                <div class="score-line ${homeCls}">
                   <span>${escapeHtml(g.home_team)}</span>
                   <span class="score-num">${escapeHtml(homeScore)}</span>
                 </div>
@@ -1586,7 +1635,7 @@
         list.innerHTML = q
           ? `<div class="empty-state">'${escapeHtml(state.query.trim())}' 검색 결과가 없습니다.</div>`
           : state.onlyFavorites
-            ? `<div class="empty-state">현재 수집된 기사 중 선택한 응원 구단 기사가 없습니다.<br /><strong>⭐ 응원구단 → 텔레그램 반영(재수집)</strong>을 누르면 해당 구단 맞춤 뉴스를 추가로 수집합니다.</div>`
+            ? `<div class="empty-state">현재 수집된 기사 중 선택한 응원 구단 기사가 없습니다.<br /><strong>⭐ 응원구단 → 저장 + 맞춤 재수집</strong>을 누르면 해당 구단 맞춤 뉴스를 추가로 수집합니다.</div>`
             : `<div class="empty-state">해당 조건의 주요 뉴스가 없습니다.</div>`;
         return;
       }

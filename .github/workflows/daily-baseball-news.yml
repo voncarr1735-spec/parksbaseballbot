@@ -1,10 +1,7 @@
 name: Daily Baseball News (KBO/MLB/NPB)
 
+# 자동(예약) 수집 없음: 대시보드의 ⚡ 지금 수집 버튼(또는 Actions 화면의 Run workflow)으로만 실행합니다.
 on:
-  schedule:
-    # 매일 한국시간(KST, UTC+9) 오전 6:53 = UTC 21:53
-    # 정시(:00)는 GitHub 스케줄러가 가장 붐비는 시각이라 수 시간 지연·누락이 잦아 정시를 피해 설정합니다.
-    - cron: "53 21 * * *"
   workflow_dispatch:
     inputs:
       favorite_teams:
@@ -49,14 +46,12 @@ jobs:
           python -m venv .venv
           .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
 
-      # 단일 Python 실행으로 수집 → 1차/AI 대시보드 푸시 → 텔레그램 발송까지 처리 (중복 기동 제거).
-      - name: Collect news & YouTube, publish dashboard data, and notify Telegram
+      # 수집 → 1차/AI 대시보드 푸시까지만 처리합니다(텔레그램 발송 없음).
+      - name: Collect news & YouTube and publish dashboard data
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DISPATCH_FAVORITE_TEAMS: ${{ github.event.inputs.favorite_teams }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          .venv/bin/python main.py --publish
+          .venv/bin/python main.py --collect-only --publish
