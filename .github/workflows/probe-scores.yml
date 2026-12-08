@@ -1,0 +1,86 @@
+name: TEMP probe score sources
+
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        shell: python
+        run: |
+          import json, urllib.request, urllib.parse, re
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          def get(url, data=None, headers=None):
+              h = {"User-Agent": UA, "Accept": "*/*"}
+              h.update(headers or {})
+              req = urllib.request.Request(url, data=data, headers=h)
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as r:
+                      body = r.read()
+                      return r.status, r.headers.get("Content-Type", ""), body
+              except Exception as e:
+                  code = getattr(e, "code", None)
+                  body = b""
+                  try:
+                      body = e.read()
+                  except Exception:
+                      pass
+                  return code, str(e), body
+
+          def show(tag, res, n=700):
+              st, ct, body = res
+              txt = body.decode("utf-8", "replace")
+              print(f"\n===== {tag}: status={st} ctype={ct} len={len(body)}")
+              print(txt[:n])
+              return txt
+
+          # ---------- MLB Stats API ----------
+          for d in ("2026-09-15", "2026-03-01"):
+              st, ct, body = get(f"https://statsapi.mlb.com/api/v1/schedule?sportId=1&date={d}&hydrate=linescore,team")
+              print(f"\n===== MLB {d}: status={st}")
+              try:
+                  j = json.loads(body)
+                  games = [g for b in j.get("dates", []) for g in b.get("games", [])]
+                  print("games:", len(games))
+                  for g in games[:40]:
+                      a, h = g["teams"]["away"], g["teams"]["home"]
+                      ls = g.get("linescore", {})
+                      print(g.get("gameType"), g["status"].get("abstractGameState"), "|", g["status"].get("detailedState"), "|",
+                            a["team"].get("id"), a["team"].get("abbreviation"), a["team"].get("teamName"), a.get("score"), "@",
+                            h["team"].get("id"), h["team"].get("abbreviation"), h["team"].get("teamName"), h.get("score"),
+                            "| inn", ls.get("currentInning"), ls.get("inningHalf"), "| gameDate", g.get("gameDate"),
+                            "| doubleHeader", g.get("doubleHeader"), g.get("gameNumber"))
+              except Exception as e:
+                  print("parse error", e, body[:300])
+
+          # ---------- KBO ----------
+          kbo_d = "20260915"
+          show("KBO official GetKboGameList", get(
+              "https://www.koreabaseball.com/ws/Main.asmx/GetKboGameList",
+              data=urllib.parse.urlencode({"leId": "1", "srId": "0,1,3,4,5,7,9", "date": kbo_d}).encode(),
+              headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
+                       "Referer": "https://www.koreabaseball.com/Schedule/Schedule.aspx", "Origin": "https://www.koreabaseball.com"}), 2500)
+          naver = "https://api-gw.sports.naver.com/schedule/games?fields=basic%2CstatusNum%2CstatusInfo&upperCategoryId={u}&categoryId={c}&fromDate={d}&toDate={d}&size=100"
+          nh = {"Referer": "https://m.sports.naver.com/", "Origin": "https://m.sports.naver.com"}
+          show("Naver KBO", get(naver.format(u="kbaseball", c="kbo", d="2026-09-15"), headers=nh), 2500)
+          show("Naver KBO no-referer", get(naver.format(u="kbaseball", c="kbo", d="2026-09-15")), 300)
+
+          # ---------- NPB ----------
+          show("Naver NPB (wbaseball/npb)", get(naver.format(u="wbaseball", c="npb", d="2026-09-15"), headers=nh), 2500)
+          show("Naver MLB (wbaseball/mlb)", get(naver.format(u="wbaseball", c="mlb", d="2026-09-15"), headers=nh), 400)
+          t = show("NPB official schedule_09_detail", get("https://npb.jp/games/2026/schedule_09_detail.html"), 300)
+          m = re.search(r"9/15.{0,3000}", t, re.S)
+          print("NPB 9/15 snippet:", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(0)))[:1200] if m else None)
+          t = show("NPB official scores day page", get("https://npb.jp/games/2026/0915/"), 300)
+          t = show("Yahoo NPB schedule", get("https://baseball.yahoo.co.jp/npb/schedule/?date=2026-09-15"), 200)
+          for mm in re.finditer(r'bb-score__(?:homeLogo|awayLogo|score|link|state)[^>]*>([^<]{0,40})', t):
+              pass
+          print("Yahoo text:", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))[:1500])
