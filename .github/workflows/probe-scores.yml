@@ -1,4 +1,4 @@
-name: TEMP probe NPB game page + records v9
+name: TEMP probe final verification v10
 
 on:
   push:
@@ -18,34 +18,53 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
-      - name: NPB game HTML + records (v9)
+      - name: Final verification (v10)
         shell: python
         run: |
-          import json, os, re, sys, time
+          import json, os, sys, time
           from datetime import datetime, timezone
           sys.path.insert(0, os.getcwd())
           import main
           cat = json.load(open("docs/teams.json", encoding="utf-8"))
           shorts = {lg: {t["id"]: t.get("short") or t.get("name") for t in cat[lg]} for lg in cat}
-          page = main._get_page("https://baseball.yahoo.co.jp/npb/game/2021039424/top")
-          flat = re.sub(r"\s+", " ", page)
-          print("len", len(page))
-          for kw, before, after, limit in (("bb-gameScoreTable", 400, 3200, 3), ("本塁打", 300, 700, 8), ("勝利投手", 300, 700, 2)):
-              idx = [m.start() for m in re.finditer(kw, flat)]
-              print(f"\n##### {kw}: {len(idx)} hits")
-              for i in idx[:limit]:
-                  print("-----", i)
-                  print(flat[max(0, i - before):i + after])
-          print("\n##### parse_npb_yahoo_game:", json.dumps(main.parse_npb_yahoo_game(page), ensure_ascii=False))
+          def show_cards(lg, cards):
+              print(f"  {lg}: {len(cards)} cards; states={sorted({c.get('state') for c in cards})}")
+              done = [c for c in cards if c.get("state") in ("final", "live")]
+              for c in done[:2]:
+                  print("   ", c["away_team"], c.get("away_score"), ":", c.get("home_score"), c["home_team"], "|", c.get("status"), c.get("detail"), "| note:", c.get("note"))
+                  print("     box:", json.dumps(c.get("box"), ensure_ascii=False)[:900])
+              miss = [c for c in done if not (c.get("box") or {}).get("line")]
+              print(f"    final/live without line score: {len(miss)} / {len(done)}")
+              sched = [c for c in cards if c.get("state") == "scheduled"][:1]
+              for c in sched:
+                  print("    sched box:", json.dumps(c.get("box"), ensure_ascii=False)[:300])
+          for label, now in (("2026-09-16 03:00 KST", datetime(2026, 9, 15, 18, 0, tzinfo=timezone.utc)),
+                             ("2026-03-15 23:00 KST", datetime(2026, 3, 15, 14, 0, tzinfo=timezone.utc)),
+                             ("2026-10-28 23:30 KST (WS/JS)", datetime(2026, 10, 28, 14, 30, tzinfo=timezone.utc))):
+              print("=" * 20, label)
+              for lg, fn in (("KBO", main.fetch_kbo_scores), ("NPB", main.fetch_npb_scores), ("MLB", main.fetch_mlb_official_scores)):
+                  t0 = time.monotonic()
+                  try:
+                      cards = fn(now, shorts[lg])
+                  except Exception as e:
+                      print("  CRASH", lg, repr(e)); continue
+                  show_cards(lg, cards)
+                  print(f"    ({time.monotonic() - t0:.1f}s)")
+
+          print("\n" + "=" * 20, "RECORDS (now)")
           t0 = time.monotonic()
-          rec = main.fetch_npb_records(shorts["NPB"])
-          print(f"\n##### NPB records {time.monotonic() - t0:.1f}s season={rec.get('season')}")
-          for g in rec.get("standings", []):
-              print(f"  [{g['name']}] {g['columns']}")
-              for row in g["rows"]:
-                  print("     ", row["rank"], row["team"], row["team_id"], row["cells"])
-          for sec in rec.get("leaders", []):
-              for grp in ("hitting", "pitching"):
-                  print(f"  <{sec['name']}/{grp}> {len(sec[grp])} cats")
-                  for c in sec[grp]:
-                      print(f"     {c['cat']}: " + " | ".join(f"{x['rank']} {x['name']}({x['team']}{'' if x['team_id'] else '?'}) {x['value']}" for x in c["rows"]))
+          rec = main.fetch_league_records(datetime.now(timezone.utc), cat)
+          print(f"records fetched in {time.monotonic() - t0:.1f}s; json size={len(json.dumps(rec, ensure_ascii=False))}")
+          for lg, r in rec.items():
+              print(f"--- {lg} season={r.get('season')}")
+              for g in r.get("standings", []):
+                  print(f"  [{g['name']}] cols={g['columns']} note={g.get('note')}")
+                  for row in g["rows"][:1]:
+                      print("     ", row["rank"], row["team"], row["team_id"], row["cells"])
+                  print(f"      ... {len(g['rows'])} rows, unmapped={[x['team'] for x in g['rows'] if not x['team_id']]}")
+              for sec in r.get("leaders", []):
+                  for grp in ("hitting", "pitching"):
+                      print(f"  <{sec['name'] or '-'}/{grp}> {len(sec[grp])} cats")
+                      print("     " + ", ".join(f"{c['cat']}={len(c['rows'])}" for c in sec[grp]))
+                      bad = [x for c in sec[grp] for x in c["rows"] if not x["team_id"]]
+                      print("     unmapped:", bad[:3])

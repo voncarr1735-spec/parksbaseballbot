@@ -1901,10 +1901,12 @@ def attach_kbo_box(card: dict[str, Any]) -> None:
                 default=0,
             )
             played = max(played, 9 if card.get("state") == "final" else played)
-            box["line"] = {
-                "away": [("" if v == "-" else v) for v in inn[0][:played]],
-                "home": [("" if v == "-" else v) for v in inn[1][:played]],
-            }
+            away_line = [("" if v == "-" else v) for v in inn[0][:played]]
+            home_line = [("" if v == "-" else v) for v in inn[1][:played]]
+            # Home side didn't bat in the last inning of a finished game → "X", like the official sheet.
+            if card.get("state") == "final" and home_line and home_line[-1] == "" and away_line and away_line[-1] != "":
+                home_line[-1] = "X"
+            box["line"] = {"away": away_line, "home": home_line}
         if len(rhe) >= 2:
             box["rhe"] = {"away": rhe[0][:3], "home": rhe[1][:3]}
             if len(rhe[0]) >= 4 and len(rhe[1]) >= 4:
@@ -2098,44 +2100,56 @@ def _html_table_rows(table_html: str) -> list[list[str]]:
     return rows
 
 
-def parse_npb_yahoo_game(page: str) -> dict[str, Any]:
-    """Line score (away first), H/E and W/L/S + home runs from a スポーツナビ game top page."""
+def parse_npb_yahoo_game(page: str, team_short_by_id: dict[str, str] | None = None) -> dict[str, Any]:
+    """Line score (away first), H/E, W/L/S and home runs from a スポーツナビ game top page."""
+    team_short_by_id = team_short_by_id or {}
     box: dict[str, Any] = {"notes": []}
-    i = page.find("bb-gameScoreTable")
-    if i >= 0:
-        t_start = page.rfind("<table", 0, i)
-        t_end = page.find("</table>", i)
-        if t_start >= 0 and t_end > 0:
-            rows = _html_table_rows(page[t_start:t_end])
-            header = next((r for r in rows if "計" in r), None)
-            teams = [r for r in rows if r is not header and len(r) >= 4]
-            if header and len(teams) >= 2:
-                k = header.index("計")
-                n_inn = sum(1 for c in header[:k] if c.isdigit())
-                def split(r: list[str]) -> tuple[list[str], list[str]]:
-                    vals = r[-(n_inn + 3):]
-                    return vals[:n_inn], vals[n_inn:n_inn + 3]
-                a_line, a_rhe = split(teams[0])
-                h_line, h_rhe = split(teams[1])
-                box["line"] = {"away": a_line, "home": h_line}
-                if len(a_rhe) == 3 and len(h_rhe) == 3:
-                    box["rhe"] = {"away": a_rhe, "home": h_rhe}
-    text_rows = [_strip_tags(tr) for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S)]
+    table = re.search(r'<table[^>]*id="ing_brd"[^>]*>(.*?)</table>', page, re.S) or re.search(
+        r'<table[^>]*class="(?:[^"]*\s)?bb-gameScoreTable[\s"][^>]*>(.*?)</table>', page, re.S
+    )
+    if table:
+        rows = _html_table_rows(table.group(1))
+        header = next((r for r in rows if "計" in r), None)
+        teams = [r for r in rows if r is not header and len(r) >= 4]
+        if header and len(teams) >= 2:
+            n_inn = sum(1 for c in header[: header.index("計")] if c.isdigit())
+
+            def split(r: list[str]) -> tuple[list[str], list[str]]:
+                vals = r[-(n_inn + 3):]
+                return vals[:n_inn], vals[n_inn:n_inn + 3]
+
+            a_line, a_rhe = split(teams[0])
+            h_line, h_rhe = split(teams[1])
+            box["line"] = {"away": a_line, "home": h_line}
+            if len(a_rhe) == 3 and len(h_rhe) == 3:
+                box["rhe"] = {"away": a_rhe, "home": h_rhe}
+
+    def section_rows(section_id: str) -> list[list[str]]:
+        m = re.search(rf'<section[^>]*id="{section_id}"[^>]*>(.*?)</section>', page, re.S)
+        return _html_table_rows(m.group(1)) if m else []
+
     dec = []
-    for label, key in (("승", "勝利投手"), ("패", "敗戦投手"), ("세", "セーブ")):
-        row = next((r for r in text_rows if r.startswith(key)), "")
-        m = re.match(rf"{key}\s+\S+\s+(.+?)(?:\s*\(|$)", row)
-        if m and m.group(1).strip():
+    labels = {"勝利投手": "승", "敗戦投手": "패", "セーブ": "세"}
+    for r in section_rows("pit_rec"):
+        label = labels.get(r[0].strip()) if r else None
+        text = " ".join(r[1:]).strip()
+        m = re.match(r"\S+\s+(.+?)(?:\s*\(|$)", text)  # "<team> <pitcher> (1勝2敗0S)"
+        if label and m and m.group(1).strip():
             dec.append(f"{label} {m.group(1).strip()}")
     if dec:
         box["notes"].append(["승·패·세", " · ".join(dec)])
-    hr = next((r for r in text_rows if r.startswith("本塁打")), "")
-    if hr and hr.replace("本塁打", "").strip():
-        box["notes"].append(["홈런", hr.replace("本塁打", "", 1).strip()[:160]])
+
+    homers = []
+    for r in section_rows("homerun"):
+        if len(r) >= 2 and r[1].strip():
+            team = team_short_by_id.get(NPB_YAHOO_TEAMS.get(r[0].strip(), ""), r[0].strip())
+            homers.append(f"{team}: {r[1].strip()}")
+    if homers:
+        box["notes"].append(["홈런", " / ".join(homers)[:200]])
     return box
 
 
-def attach_npb_box(card: dict[str, Any]) -> None:
+def attach_npb_box(card: dict[str, Any], team_short_by_id: dict[str, str] | None = None) -> None:
     gid = card.get("game_id") or ""
     if not gid or card.get("state") not in ("live", "final"):
         return
@@ -2147,7 +2161,7 @@ def attach_npb_box(card: dict[str, Any]) -> None:
         )
         if not resp.ok:
             return
-        parsed = parse_npb_yahoo_game(resp.content.decode("utf-8", "replace"))
+        parsed = parse_npb_yahoo_game(resp.content.decode("utf-8", "replace"), team_short_by_id)
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] NPB game box fetch failed ({gid}): {exc}", file=sys.stderr)
         return
@@ -2155,6 +2169,9 @@ def attach_npb_box(card: dict[str, Any]) -> None:
     for key in ("line", "rhe"):
         if parsed.get(key):
             box[key] = parsed[key]
+    innings = len((parsed.get("line") or {}).get("away") or [])
+    if card.get("state") == "final" and innings > 9 and not card.get("detail"):
+        card["detail"] = f"{innings}회"
     box["notes"] = parsed.get("notes", []) + box.get("notes", [])
 
 
@@ -2187,7 +2204,7 @@ def fetch_npb_scores(
     targets = [c for c in games if c.get("state") in ("live", "final")]
     if targets:
         with ThreadPoolExecutor(max_workers=min(6, len(targets))) as pool:
-            list(pool.map(attach_npb_box, targets))
+            list(pool.map(lambda c: attach_npb_box(c, team_short_by_id), targets))
     return sort_score_games(games)
 
 
@@ -2214,6 +2231,12 @@ def fetch_all_scores(now_utc: datetime, catalog: dict[str, list[dict[str, Any]]]
 # Standings + individual leaderboards (📊 순위·기록)
 # ---------------------------------------------------------------------------
 RECORD_TOP_N = 5
+
+
+def _default_record_season() -> str:
+    """Season label when a page doesn't say: Jan–Feb still shows last year's final records."""
+    now = datetime.now(KST)
+    return str(now.year if now.month >= 3 else now.year - 1)
 
 
 def _get_page(url: str, timeout: int = 10) -> str:
@@ -2337,7 +2360,7 @@ def fetch_kbo_records(team_short_by_id: dict[str, str]) -> dict[str, Any]:
         opt = re.search(r"<option[^>]*selected[^>]*>", season_block.group(0))
         val = re.search(r'value="(\d{4})"', opt.group(0)) if opt else None
         season = val.group(1) if val else ""
-    result: dict[str, Any] = {"season": season, "standings": [], "leaders": []}
+    result: dict[str, Any] = {"season": season or _default_record_season(), "standings": [], "leaders": []}
 
     # Team standings (+ team AVG/HR and ERA when the team record pages parse).
     header, body = _table_after_header(pages.get(("TeamRank/TeamRankDaily.aspx", ""), ""), "팀명")
@@ -2626,7 +2649,7 @@ def fetch_npb_records(team_short_by_id: dict[str, str]) -> dict[str, Any]:
     page0 = pages.get(("standings", "", ""), "")
     season_m = re.search(r"(20\d\d)年", page0)
     result: dict[str, Any] = {
-        "season": season_m.group(1) if season_m else "",
+        "season": season_m.group(1) if season_m else _default_record_season(),
         "standings": _npb_standings(page0, team_short_by_id),
         "leaders": [],
     }

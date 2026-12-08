@@ -723,6 +723,112 @@
     }
     .score-more { font-size: 0.66rem; color: #60a5fa; flex-shrink: 0; margin-left: auto; }
 
+    /* Standings & leaders panel */
+    .records {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .records-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .records-toggle .records-sub { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; margin-left: 6px; }
+    .records-caret { color: var(--text-muted); transition: transform 0.15s ease; }
+    .records.open .records-caret { transform: rotate(180deg); }
+    .records-body { padding: 0 12px 12px; }
+    .records-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .records-tab {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .records-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .records-tab:disabled { opacity: 0.4; cursor: default; }
+    .records-groups.filters { margin-bottom: 9px; }
+    .records-groups:empty { display: none; }
+    .records-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .records-table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .records-table th,
+    .records-table td {
+      padding: 6px 7px;
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .records-table tbody tr:last-child td { border-bottom: 0; }
+    .records-table th { color: var(--text-muted); font-weight: 600; background: var(--surface-soft); }
+    .records-table .rk { color: var(--text-muted); width: 28px; }
+    .records-table .tm {
+      text-align: left;
+      font-weight: 700;
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+    .records-table th.tm { background: var(--surface-soft); }
+    .records-table .key { color: var(--text); font-weight: 700; }
+    .records-table tr.is-fav td { background: rgba(251, 191, 36, 0.08); }
+    .records-table tr.is-fav .tm { color: var(--gold); background: #2d2f2e; background: color-mix(in srgb, var(--surface) 88%, #fbbf24); }
+    .leader-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+      gap: 8px;
+    }
+    .leader-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+      min-width: 0;
+    }
+    .leader-cat { font-size: 0.74rem; font-weight: 800; color: #93c5fd; margin-bottom: 5px; }
+    .leader-row {
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr) auto;
+      gap: 5px;
+      align-items: baseline;
+      font-size: 0.73rem;
+      padding: 2px 0;
+    }
+    .leader-row .lr-rank { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .leader-row .lr-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+    .leader-row .lr-team { color: var(--text-muted); font-size: 0.66rem; margin-left: 3px; }
+    .leader-row .lr-val { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+    .leader-row.top .lr-val { color: #fbbf24; }
+    .leader-row.is-fav .lr-name,
+    .leader-row.is-fav .lr-team { color: var(--gold); }
+    .records-foot { margin: 9px 2px 0; font-size: 0.68rem; color: #64748b; line-height: 1.45; }
+
     /* Box score modal */
     .box-modal { max-width: 560px; }
     .box-modal h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -775,7 +881,8 @@
     }
     .box-notes dt { color: var(--text-muted); font-weight: 700; white-space: nowrap; }
     .box-notes dd { margin: 0; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
-    .box-empty { font-size: 0.78rem; color: var(--text-muted); margin: 0 0 12px; }
+    .box-empty { grid-column: 1 / -1; font-size: 0.78rem; color: var(--text-muted); }
+    .box-notes:empty { display: none; }
     .modal a.btn-primary { color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
 
     .status-banner {
@@ -1303,6 +1410,22 @@
     </nav>
 
     <section class="strip" id="score-strip" aria-label="경기 및 캠프 현황"></section>
+    <section class="records hidden" id="records-panel" aria-label="팀 순위 및 개인 기록">
+      <button type="button" class="records-toggle" id="records-toggle" aria-expanded="false" aria-controls="records-body">
+        <span><span id="records-title">📊 순위 · 기록</span><span class="records-sub" id="records-sub"></span></span>
+        <span class="records-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="records-body hidden" id="records-body">
+        <div class="records-tabs" id="records-tabs">
+          <button class="records-tab active" data-rtab="standings" type="button">팀 순위</button>
+          <button class="records-tab" data-rtab="hitting" type="button">타자 기록</button>
+          <button class="records-tab" data-rtab="pitching" type="button">투수 기록</button>
+        </div>
+        <div class="filters records-groups" id="records-groups"></div>
+        <div id="records-content"></div>
+        <p class="records-foot" id="records-foot"></p>
+      </div>
+    </section>
     <div class="search-wrap">
       <input
         type="search"
@@ -1490,6 +1613,9 @@
       query: "",
       onlyFavorites: false,
       onlyNew: false,
+      recordsOpen: false,
+      recordsTab: "standings",
+      recordsGroup: {},
       seenBaseline: null,
       hiddenAt: 0,
       tokenCanReadContents: true,
@@ -1712,6 +1838,117 @@
         .join("");
       bar.innerHTML = `<span style="color:var(--gold);font-weight:700;">내 응원 구단:</span> ${tags}`;
       bar.className = "fav-bar show";
+    }
+
+    const RECORDS_OPEN_KEY = "baseball_dashboard_records_open_v1";
+    const RECORDS_SOURCES = {
+      KBO: "KBO 공식 기록실 · 비율 기록(타율·출루율·평균자책 등)은 규정타석·규정이닝 충족 선수 기준",
+      MLB: "MLB Stats API · 비율 기록은 규정타석·규정이닝 충족 선수 기준",
+      NPB: "스포츠나비(Yahoo! JAPAN) · 선수명은 일본어 표기 · 비율 기록은 규정타석·규정이닝 충족 선수 기준",
+    };
+
+    function getRecords(league = state.league) {
+      const rec = state.data?.records?.[league];
+      if (!rec || typeof rec !== "object") return null;
+      const standings = Array.isArray(rec.standings) ? rec.standings : [];
+      const leaders = Array.isArray(rec.leaders) ? rec.leaders : [];
+      const hasHit = leaders.some((s) => Array.isArray(s.hitting) && s.hitting.length);
+      const hasPit = leaders.some((s) => Array.isArray(s.pitching) && s.pitching.length);
+      if (!standings.length && !hasHit && !hasPit) return null;
+      return { season: rec.season || "", standings, leaders, hasHit, hasPit };
+    }
+
+    function pickRecordGroup(key, names, groupsTeams) {
+      const saved = state.recordsGroup[key];
+      if (saved && names.includes(saved)) return saved;
+      const favSet = new Set(state.favorites);
+      const favIdx = groupsTeams.findIndex((ids) => ids.some((id) => favSet.has(id)));
+      return names[favIdx >= 0 ? favIdx : 0];
+    }
+
+    function renderRecords() {
+      const panel = document.getElementById("records-panel");
+      const rec = state.league === "FA2027" ? null : getRecords();
+      panel.classList.toggle("hidden", !rec);
+      if (!rec) return;
+
+      panel.classList.toggle("open", state.recordsOpen);
+      document.getElementById("records-toggle").setAttribute("aria-expanded", String(state.recordsOpen));
+      document.getElementById("records-body").classList.toggle("hidden", !state.recordsOpen);
+      document.getElementById("records-title").textContent = `📊 ${rec.season ? `${rec.season} ` : ""}${state.league} 순위 · 기록`;
+      document.getElementById("records-sub").textContent = state.recordsOpen ? "" : "팀 순위 · 타자 · 투수 부문별 TOP 5";
+      if (!state.recordsOpen) return;
+
+      const available = { standings: rec.standings.length > 0, hitting: rec.hasHit, pitching: rec.hasPit };
+      if (!available[state.recordsTab]) state.recordsTab = ["standings", "hitting", "pitching"].find((t) => available[t]);
+      document.querySelectorAll("#records-tabs .records-tab").forEach((btn) => {
+        const tab = btn.dataset.rtab;
+        btn.disabled = !available[tab];
+        btn.classList.toggle("active", tab === state.recordsTab);
+      });
+
+      const favSet = new Set(state.favorites);
+      const groupsEl = document.getElementById("records-groups");
+      const content = document.getElementById("records-content");
+      const key = `${state.league}:${state.recordsTab}`;
+
+      if (state.recordsTab === "standings") {
+        const names = rec.standings.map((g) => g.name || "");
+        const current = pickRecordGroup(key, names, rec.standings.map((g) => (g.rows || []).map((r) => r.team_id)));
+        groupsEl.innerHTML =
+          names.length > 1
+            ? names
+                .map((n) => `<button class="filter-chip ${n === current ? "active" : ""}" data-rgroup="${escapeHtml(n)}" type="button">${escapeHtml(n)}</button>`)
+                .join("")
+            : "";
+        const group = rec.standings[Math.max(0, names.indexOf(current))];
+        const cols = Array.isArray(group.columns) ? group.columns : [];
+        const keyCols = new Set(["승률", "게임차"]);
+        const head = `<tr><th class="rk">#</th><th class="tm">팀</th>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr>`;
+        const body = (group.rows || [])
+          .map((r) => {
+            const cells = (r.cells || []).map((v, i) => `<td class="${keyCols.has(cols[i]) ? "key" : ""}">${escapeHtml(String(v ?? ""))}</td>`).join("");
+            return `<tr class="${favSet.has(r.team_id) ? "is-fav" : ""}"><td class="rk">${escapeHtml(String(r.rank ?? ""))}</td><td class="tm">${favSet.has(r.team_id) ? "⭐ " : ""}${escapeHtml(r.team || "")}</td>${cells}</tr>`;
+          })
+          .join("");
+        content.innerHTML = `<div class="records-table-wrap"><table class="records-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+        document.getElementById("records-foot").textContent = [group.note, RECORDS_SOURCES[state.league]].filter(Boolean).join(" · ");
+        return;
+      }
+
+      const sections = rec.leaders.filter((s) => Array.isArray(s[state.recordsTab]) && s[state.recordsTab].length);
+      const names = sections.map((s) => s.name || "");
+      const current = pickRecordGroup(
+        key,
+        names,
+        sections.map((s) => s[state.recordsTab].flatMap((c) => (c.rows || []).map((r) => r.team_id)))
+      );
+      groupsEl.innerHTML =
+        names.length > 1
+          ? names
+              .map((n) => `<button class="filter-chip ${n === current ? "active" : ""}" data-rgroup="${escapeHtml(n)}" type="button">${escapeHtml(n)}</button>`)
+              .join("")
+          : "";
+      const section = sections[Math.max(0, names.indexOf(current))] || { [state.recordsTab]: [] };
+      content.innerHTML = `<div class="leader-grid">${section[state.recordsTab]
+        .map(
+          (c) => `
+          <div class="leader-card">
+            <div class="leader-cat">${escapeHtml(c.cat)}</div>
+            ${(c.rows || [])
+              .map(
+                (r) => `
+              <div class="leader-row ${Number(r.rank) === 1 ? "top" : ""} ${favSet.has(r.team_id) ? "is-fav" : ""}">
+                <span class="lr-rank">${escapeHtml(String(r.rank ?? ""))}</span>
+                <span class="lr-name" title="${escapeHtml(`${r.name} (${r.team})`)}">${escapeHtml(r.name)}<span class="lr-team">${escapeHtml(r.team || "")}</span></span>
+                <span class="lr-val">${escapeHtml(String(r.value ?? ""))}</span>
+              </div>`
+              )
+              .join("")}
+          </div>`
+        )
+        .join("")}</div>`;
+      document.getElementById("records-foot").textContent = RECORDS_SOURCES[state.league] || "";
     }
 
     function renderScores() {
@@ -2379,6 +2616,7 @@
       document.getElementById("league-view").classList.toggle("hidden", isFaTab);
       document.getElementById("fa-view").classList.toggle("hidden", !isFaTab);
 
+      renderRecords();
       if (isFaTab) {
         renderStoveView();
       } else if (state.data) {
@@ -2496,10 +2734,12 @@
       const notesEl = document.getElementById("box-notes");
       if (notes.length) {
         notesEl.innerHTML = notes.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("");
+      } else if (lineHtml) {
+        notesEl.innerHTML = "";
       } else {
-        notesEl.innerHTML = `<p class="box-empty">${
+        notesEl.innerHTML = `<div class="box-empty">${
           hasScore ? "이닝별 기록을 아직 불러오지 못했습니다. 공식 기록지에서 확인해 주세요." : "경기 시작 후 이닝별 점수와 주요 기록이 표시됩니다."
-        }</p>`;
+        }</div>`;
       }
 
       const link = document.getElementById("box-link");
@@ -2916,6 +3156,29 @@
     });
 
     // Favorite modal listeners
+    state.recordsOpen = localStorage.getItem(RECORDS_OPEN_KEY) === "1";
+    document.getElementById("records-toggle").addEventListener("click", () => {
+      state.recordsOpen = !state.recordsOpen;
+      try {
+        localStorage.setItem(RECORDS_OPEN_KEY, state.recordsOpen ? "1" : "0");
+      } catch {
+        /* storage unavailable */
+      }
+      renderRecords();
+    });
+    document.getElementById("records-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".records-tab");
+      if (!btn || btn.disabled) return;
+      state.recordsTab = btn.dataset.rtab;
+      renderRecords();
+    });
+    document.getElementById("records-groups").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-rgroup]");
+      if (!btn) return;
+      state.recordsGroup[`${state.league}:${state.recordsTab}`] = btn.dataset.rgroup;
+      renderRecords();
+    });
+
     const scoreStrip = document.getElementById("score-strip");
     const openBoxFromEvent = (e) => {
       const card = e.target.closest(".score-card[data-idx]");
