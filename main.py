@@ -1801,7 +1801,7 @@ def _kbo_game_to_card(g: dict[str, Any], team_short_by_id: dict[str, str]) -> di
     note = ""
     if state == "final":
         parts = [f"승 {nm('W_PIT_P_NM')}" if nm("W_PIT_P_NM") else "", f"패 {nm('L_PIT_P_NM')}" if nm("L_PIT_P_NM") else "",
-                 f"S {nm('SV_PIT_P_NM')}" if nm("SV_PIT_P_NM") else ""]
+                 f"세 {nm('SV_PIT_P_NM')}" if nm("SV_PIT_P_NM") else ""]
         note = " · ".join(x for x in parts if x)
     elif state == "scheduled" and nm("T_PIT_P_NM") and nm("B_PIT_P_NM"):
         note = f"선발 {nm('T_PIT_P_NM')} vs {nm('B_PIT_P_NM')}"
@@ -2048,13 +2048,13 @@ def parse_npb_yahoo_schedule(page: str, day: datetime, team_short_by_id: dict[st
             home_id, away_id = NPB_YAHOO_TEAMS.get(home_jp, ""), NPB_YAHOO_TEAMS.get(away_jp, "")
             note = ""
             if state == "final":
-                marks = {"(勝)": "승", "(敗)": "패", "(Ｓ)": "S", "(S)": "S"}
+                marks = {"(勝)": "승", "(敗)": "패", "(Ｓ)": "세", "(S)": "세"}
                 picked: dict[str, str] = {}
                 for ptxt in players:
                     for mark, label in marks.items():
                         if ptxt.startswith(mark) and label not in picked:
                             picked[label] = ptxt[len(mark):].strip()
-                note = " · ".join(f"{k} {picked[k]}" for k in ("승", "패", "S") if picked.get(k))
+                note = " · ".join(f"{k} {picked[k]}" for k in ("승", "패", "세") if picked.get(k))
             elif venue and state in ("scheduled", "live"):
                 note = venue
 
@@ -2246,7 +2246,7 @@ def _rank_rows(rows: list[dict[str, Any]], key: str, ascending: bool = False, to
         if val != prev:
             rank = i + 1
             prev = val
-        if rank > top:
+        if rank > top or len(out) >= top + 2:
             break
         out.append({"rank": rank, "name": r["name"], "team": r["team"], "team_id": r["team_id"], "value": str(r.get(key))})
     return out
@@ -2542,7 +2542,7 @@ NPB_PITCHING_CATS = (
 )
 
 
-def _npb_player_rows(page: str) -> list[dict[str, Any]]:
+def _npb_player_rows(page: str, team_short_by_id: dict[str, str]) -> list[dict[str, Any]]:
     for table in re.findall(r"<table[^>]*>(.*?)</table>", page, re.S):
         rows = _html_table_rows(table)
         if not rows:
@@ -2558,7 +2558,13 @@ def _npb_player_rows(page: str) -> list[dict[str, Any]]:
             m = re.match(r"(.+?)\s*\(\s*(\S)\s*\)\s*$", row.get("選手名", ""))
             if not m:
                 continue
-            row.update({"name": m.group(1).strip(), "team_char": m.group(2), "team_id": NPB_TEAM_CHARS.get(m.group(2), "")})
+            tid = NPB_TEAM_CHARS.get(m.group(2), "")
+            row.update({
+                "name": m.group(1).strip(),
+                "team_char": m.group(2),
+                "team_id": tid,
+                "team": team_short_by_id.get(tid, m.group(2)),
+            })
             out.append(row)
         return out
     return []
@@ -2627,13 +2633,15 @@ def fetch_npb_records(team_short_by_id: dict[str, str]) -> dict[str, Any]:
     for kind, name in (("1", "센트럴"), ("2", "퍼시픽")):
         section: dict[str, Any] = {"name": name, "hitting": [], "pitching": []}
         for group, cats, page in (("hitting", NPB_HITTING_CATS, "batter"), ("pitching", NPB_PITCHING_CATS, "pitcher")):
-            parsed = {sort: _npb_player_rows(text) for (k, p, sort), text in pages.items() if k == kind and p == page}
+            parsed = {
+                sort: _npb_player_rows(text, team_short_by_id)
+                for (k, p, sort), text in pages.items()
+                if k == kind and p == page
+            }
             union: dict[tuple[str, str], dict[str, Any]] = {}
             for rows in parsed.values():
                 for r in rows:
                     union.setdefault((r["name"], r["team_char"]), r)
-            for r in union.values():
-                r["team"] = team_short_by_id.get(r["team_id"], r["team_char"])
             for label, _, sort, col, asc in cats:
                 pool_rows = parsed.get(sort, []) if sort != "*" else list(union.values())
                 ranked = _rank_rows(pool_rows, col, ascending=asc)
