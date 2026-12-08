@@ -21,7 +21,8 @@ jobs:
       - name: Run real score fetchers on past dates (v4)
         shell: python
         run: |
-          import json, time
+          import json, os, sys, time
+          sys.path.insert(0, os.getcwd())
           from datetime import datetime, timezone
           import main as m
           cat = m.load_teams_catalog()

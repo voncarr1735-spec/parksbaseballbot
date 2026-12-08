@@ -690,6 +690,14 @@
     }
 
     .score-status.is-live { color: #f87171; }
+    .score-note {
+      max-width: 210px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .score-status.is-off { color: var(--text-muted); }
     .score-line.is-lose { color: var(--text-muted); font-weight: 600; }
     .score-line.is-lose .score-num { color: var(--text-muted); }
@@ -1535,6 +1543,7 @@
                   <span>${escapeHtml(g.home_team)}</span>
                   <span class="score-num">${escapeHtml(homeScore)}</span>
                 </div>
+                ${g.note ? `<div class="score-note" title="${escapeHtml(g.note)}">${escapeHtml(g.note)}</div>` : ""}
               </div>
             `;
           })
