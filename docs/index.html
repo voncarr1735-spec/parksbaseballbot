@@ -285,6 +285,15 @@
       box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
     }
 
+    .tab-new-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+      flex: 0 0 auto;
+    }
+
     .tab-count {
       font-size: 0.68rem;
       padding: 1px 5px;
@@ -809,6 +818,17 @@
       border-color: #e2e8f0;
     }
 
+    .filter-chip.new-chip {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #f87171;
+    }
+
+    .filter-chip.new-chip.active {
+      background: #ef4444;
+      color: #fff;
+      border-color: #ef4444;
+    }
+
     .filter-chip.fav-chip.active {
       background: var(--gold);
       color: #0f172a;
@@ -870,6 +890,7 @@
     }
 
     .badge-fav { background: var(--gold-soft); color: var(--gold); }
+    .badge-new { background: #ef4444; color: #fff; letter-spacing: 0.02em; }
     .badge-이적 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .badge-캠프 { background: rgba(16, 185, 129, 0.18); color: #34d399; }
     .badge-로스터 { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
@@ -947,7 +968,21 @@
 
     .yt-strip::-webkit-scrollbar { display: none; }
 
+    .yt-new {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      z-index: 1;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #ef4444;
+      color: #fff;
+    }
+
     .yt-card {
+      position: relative;
       flex: 0 0 220px;
       text-decoration: none;
       color: inherit;
@@ -1187,13 +1222,13 @@
 
     <nav class="tabs" id="main-tabs" role="tablist" aria-label="리그 선택">
       <button class="tab-btn active" data-league="KBO" type="button">
-        🇰🇷 KBO <span class="tab-count" id="count-KBO">0</span>
+        🇰🇷 KBO <span class="tab-count" id="count-KBO">0</span><span class="tab-new-dot hidden" id="new-KBO" title="새 기사 있음"></span>
       </button>
       <button class="tab-btn" data-league="MLB" type="button">
-        🇺🇸 MLB <span class="tab-count" id="count-MLB">0</span>
+        🇺🇸 MLB <span class="tab-count" id="count-MLB">0</span><span class="tab-new-dot hidden" id="new-MLB" title="새 기사 있음"></span>
       </button>
       <button class="tab-btn" data-league="NPB" type="button">
-        🇯🇵 NPB <span class="tab-count" id="count-NPB">0</span>
+        🇯🇵 NPB <span class="tab-count" id="count-NPB">0</span><span class="tab-new-dot hidden" id="new-NPB" title="새 기사 있음"></span>
       </button>
       <button class="tab-btn fa-tab" id="fa-tab-btn" data-league="FA2027" type="button">
         🔥 스토브 <span class="tab-count" id="count-FA2027">22</span>
@@ -1373,6 +1408,9 @@
       foreignFilter: "전체 10구단",
       query: "",
       onlyFavorites: false,
+      onlyNew: false,
+      seenBaseline: null,
+      hiddenAt: 0,
       tokenCanReadContents: true,
       pollingTimer: null,
       pollSeq: 0,
@@ -1443,6 +1481,106 @@
 
     function saveLocalFavorites(ids) {
       localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(ids));
+    }
+
+    // NEW 표시: 지난 방문 때 이미 화면에 있던 기사·영상(링크 기준)은 NEW에서 제외합니다.
+    // 마지막 사용 후 30분 안에 다시 열거나 새로고침하면 같은 방문으로 보고 NEW 표시를 유지합니다.
+    const SEEN_STORAGE_KEY = "baseball_dashboard_seen_v1";
+    const VISIT_STORAGE_KEY = "baseball_dashboard_visit_v1";
+    const SEEN_MAX = 2000;
+    const NEW_VISIT_GAP_MS = 30 * 60 * 1000;
+
+    // 링크 원문 대신 짧은 해시로 저장해 브라우저 저장공간을 적게 씁니다.
+    function linkKey(str) {
+      let h1 = 0xdeadbeef ^ str.length;
+      let h2 = 0x41c6ce57 ^ str.length;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    }
+
+    function readJsonStorage(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || "null");
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeJsonStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    function loadSeenKeys() {
+      const arr = readJsonStorage(SEEN_STORAGE_KEY);
+      return Array.isArray(arr) ? arr : null;
+    }
+
+    function saveVisit() {
+      writeJsonStorage(VISIT_STORAGE_KEY, {
+        baseline: state.seenBaseline ? Array.from(state.seenBaseline) : null,
+        last_active: Date.now(),
+      });
+    }
+
+    // 방문 시작: 같은 방문(30분 이내)이면 기준을 이어받고, 아니면 지금까지 본 목록을 새 기준으로 고정합니다.
+    // 처음 쓰는 브라우저는 기준이 없으므로(null) 기존 기사를 전부 NEW로 띄우지 않습니다.
+    function startNewVisit(force = false) {
+      const visit = readJsonStorage(VISIT_STORAGE_KEY);
+      if (
+        !force &&
+        visit &&
+        Array.isArray(visit.baseline) &&
+        Date.now() - (Number(visit.last_active) || 0) < NEW_VISIT_GAP_MS
+      ) {
+        state.seenBaseline = new Set(visit.baseline);
+        return;
+      }
+      const stored = loadSeenKeys();
+      state.seenBaseline = stored ? new Set(stored) : null;
+      saveVisit();
+    }
+
+    function isNewLink(link) {
+      return Boolean(link) && state.seenBaseline !== null && !state.seenBaseline.has(linkKey(link));
+    }
+
+    function currentLinkKeys() {
+      const keys = [];
+      ["KBO", "MLB", "NPB"].forEach((lg) => {
+        (state.data?.leagues?.[lg] || []).forEach((it) => it.link && keys.push(linkKey(it.link)));
+        (state.data?.youtube?.[lg] || []).forEach((v) => v.link && keys.push(linkKey(v.link)));
+      });
+      return keys;
+    }
+
+    function countNewItems(lg) {
+      return (state.data?.leagues?.[lg] || []).filter((it) => isNewLink(it.link)).length;
+    }
+
+    // 현재 화면의 기사·영상을 '본 것'으로 저장합니다(다음 방문의 기준). 이번 방문의 NEW 표시는 그대로 유지됩니다.
+    function rememberSeen() {
+      if (!state.data) return;
+      const stored = loadSeenKeys() || [];
+      const known = new Set(stored);
+      const added = [];
+      currentLinkKeys().forEach((k) => {
+        if (!known.has(k)) {
+          known.add(k);
+          added.push(k);
+        }
+      });
+      const merged = stored.concat(added).slice(-SEEN_MAX);
+      if (added.length > 0 || stored.length === 0) writeJsonStorage(SEEN_STORAGE_KEY, merged);
+      if (state.seenBaseline === null) state.seenBaseline = new Set(merged);
+      saveVisit();
     }
 
     // 영문 키워드는 단어 단위로만 매칭합니다("baseball"의 bal → 볼티모어, "pitcher"의 pit → 피츠버그 오표시 방지).
@@ -1572,6 +1710,17 @@
       );
 
       let chipsHtml = "";
+      const leagueNew = countNewItems(state.league);
+      if (state.onlyNew && leagueNew === 0) state.onlyNew = false;
+      if (leagueNew > 0) {
+        chipsHtml += `
+          <button
+            class="filter-chip new-chip ${state.onlyNew ? "active" : ""}"
+            id="new-only-chip"
+            type="button"
+          >🆕 NEW ${leagueNew}</button>
+        `;
+      }
       if (hasLeagueFavs) {
         chipsHtml += `
           <button
@@ -1586,7 +1735,7 @@
         .map(
           (cat) => `
           <button
-            class="filter-chip ${!state.onlyFavorites && state.category === cat ? "active" : ""}"
+            class="filter-chip ${!state.onlyFavorites && !state.onlyNew && state.category === cat ? "active" : ""}"
             data-cat="${cat}"
             type="button"
           >${cat}</button>
@@ -1600,6 +1749,17 @@
       if (favOnlyBtn) {
         favOnlyBtn.addEventListener("click", () => {
           state.onlyFavorites = !state.onlyFavorites;
+          state.onlyNew = false;
+          renderFilters();
+          renderNews();
+        });
+      }
+
+      const newOnlyBtn = document.getElementById("new-only-chip");
+      if (newOnlyBtn) {
+        newOnlyBtn.addEventListener("click", () => {
+          state.onlyNew = !state.onlyNew;
+          state.onlyFavorites = false;
           renderFilters();
           renderNews();
         });
@@ -1608,6 +1768,7 @@
       bar.querySelectorAll("[data-cat]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.onlyFavorites = false;
+          state.onlyNew = false;
           state.category = btn.dataset.cat;
           renderFilters();
           renderNews();
@@ -1622,11 +1783,13 @@
       // Enrich with client-side favorite matches and sort favorite items first.
       let items = rawItems.map((item) => {
         const matchedFavs = getMatchingFavoriteTeams(item);
-        return { ...item, matchedFavs };
+        return { ...item, matchedFavs, isNew: isNewLink(item.link) };
       });
       items.sort((a, b) => (b.matchedFavs.length > 0 ? 1 : 0) - (a.matchedFavs.length > 0 ? 1 : 0));
 
-      if (state.onlyFavorites) {
+      if (state.onlyNew) {
+        items = items.filter((item) => item.isNew);
+      } else if (state.onlyFavorites) {
         items = items.filter((item) => item.matchedFavs.length > 0);
       } else if (state.category !== "전체") {
         items = items.filter((item) => item.category === state.category);
@@ -1643,6 +1806,8 @@
       if (items.length === 0) {
         list.innerHTML = q
           ? `<div class="empty-state">'${escapeHtml(state.query.trim())}' 검색 결과가 없습니다.</div>`
+          : state.onlyNew
+            ? `<div class="empty-state">지난 방문 이후 새로 들어온 기사가 없습니다.</div>`
           : state.onlyFavorites
             ? `<div class="empty-state">현재 수집된 기사 중 선택한 응원 구단 기사가 없습니다.<br /><strong>⭐ 응원구단 → 저장 + 맞춤 재수집</strong>을 누르면 해당 구단 맞춤 뉴스를 추가로 수집합니다.</div>`
             : `<div class="empty-state">해당 조건의 주요 뉴스가 없습니다.</div>`;
@@ -1672,6 +1837,7 @@
             <a class="news-card ${isFav ? "is-fav" : ""}" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">
               <div class="card-top">
                 <div class="card-badges">
+                  ${item.isNew ? `<span class="badge badge-new">NEW</span>` : ""}
                   ${favBadges}
                   <span class="badge badge-${cat}">${cat}</span>
                 </div>
@@ -1751,6 +1917,7 @@
         .map(
           (v) => `
           <a class="yt-card" href="${escapeHtml(v.link)}" target="_blank" rel="noopener">
+            ${isNewLink(v.link) ? `<span class="yt-new">NEW</span>` : ""}
             ${v.thumbnail ? `<img class="yt-thumb" src="${escapeHtml(v.thumbnail)}" alt="" loading="lazy" />` : ""}
             <div class="yt-body">
               <div class="yt-title">${escapeHtml(v.title)}</div>
@@ -2107,12 +2274,15 @@
           .replace(/\s*\((.)\)\s*/, "($1) ")
           .replace(/\s*KST$/, "");
         const aiPending = state.data.ai_status === "pending" ? " · 🧠AI정리중" : "";
+        const newTotal = ["KBO", "MLB", "NPB"].reduce((sum, lg) => sum + countNewItems(lg), 0);
+        const newMeta = newTotal > 0 ? ` · 🆕${newTotal}` : "";
         document.getElementById("updated-meta").textContent =
-          `${compactTime} · ${total}건${aiPending}`;
+          `${compactTime} · ${total}건${newMeta}${aiPending}`;
 
         ["KBO", "MLB", "NPB"].forEach((lg) => {
           document.getElementById(`count-${lg}`).textContent =
             state.data.counts?.[lg] ?? 0;
+          document.getElementById(`new-${lg}`).classList.toggle("hidden", countNewItems(lg) === 0);
         });
       }
 
@@ -2129,6 +2299,7 @@
         renderNews();
         renderYouTube();
       }
+      rememberSeen();
     }
 
     function renderTeamGrid() {
@@ -2683,6 +2854,18 @@
 
     // Returning to the tab/app (e.g. Telegram in-app browser): refresh silently.
     document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "hidden") {
+        state.hiddenAt = Date.now();
+        if (state.seenBaseline !== null) saveVisit();
+        return;
+      }
+      // 30분 이상 떠나 있다가 돌아오면 새 방문으로 보고, 이미 본 기사의 NEW 표시를 정리합니다.
+      if (state.hiddenAt && Date.now() - state.hiddenAt > NEW_VISIT_GAP_MS) {
+        startNewVisit(true);
+        state.onlyNew = false;
+        if (state.data) renderAll();
+      }
+      state.hiddenAt = 0;
       if (document.visibilityState !== "visible" || state.pollingTimer) return;
       if (Date.now() - state.lastLoadAt < 20000) return;
       const [changed, trackerUpdated] = await Promise.all([loadData(), loadFaFallback()]);
@@ -2700,6 +2883,7 @@
 
     (async () => {
       updateTokenBadge();
+      startNewVisit();
       hydrateCachedData();
       const [, trackerUpdated, dataUpdated] = await Promise.all([
         loadTeamsCatalog(),
