@@ -1858,6 +1858,7 @@ def parse_npb_yahoo_schedule(page: str, day: datetime, team_short_by_id: dict[st
             status_jp = grab(r'bb-score__link">(.*?)</p>')
             venue = grab(r'bb-score__venue">(.*?)</span>')
             players = [_strip_tags(x) for x in re.findall(r'bb-score__player">(.*?)</li>', chunk, re.S)]
+            gid_m = re.search(r"/npb/game/(\d+)/", chunk)
 
             start_dt = day.replace(hour=0, minute=0, second=0, microsecond=0)
             inning_m = re.search(r"(\d+)回(表|裏)", status_jp)
@@ -1900,6 +1901,7 @@ def parse_npb_yahoo_schedule(page: str, day: datetime, team_short_by_id: dict[st
             show_score = state in ("live", "final")
             games.append(
                 {
+                    "game_id": gid_m.group(1) if gid_m else "",
                     "date": day.strftime("%Y-%m-%d"),
                     "game_type": game_type,
                     "away_team": team_short_by_id.get(away_id) or away_jp,
@@ -1930,6 +1932,7 @@ def fetch_npb_scores(
     team_short_by_id = team_short_by_id or {}
     now_kst = now_utc.astimezone(KST)
     games: list[dict[str, Any]] = []
+    seen: set[str] = set()
     for day in (now_kst - timedelta(days=1), now_kst):
         url = f"https://baseball.yahoo.co.jp/npb/schedule/?date={day.strftime('%Y-%m-%d')}"
         try:
@@ -1937,9 +1940,12 @@ def fetch_npb_scores(
             if not resp.ok:
                 print(f"[WARN] NPB score fetch HTTP {resp.status_code} ({day:%Y-%m-%d})", file=sys.stderr)
                 continue
-            games.extend(
-                parse_npb_yahoo_schedule(resp.content.decode("utf-8", "replace"), day, team_short_by_id)
-            )
+            for card in parse_npb_yahoo_schedule(resp.content.decode("utf-8", "replace"), day, team_short_by_id):
+                key = card.get("game_id") or f"{card['date']}|{card['away_team']}|{card['home_team']}"
+                if key in seen:
+                    continue
+                seen.add(key)
+                games.append(card)
         except Exception as exc:  # noqa: BLE001
             print(f"[WARN] NPB score fetch failed ({day:%Y-%m-%d}): {exc}", file=sys.stderr)
     return sort_score_games(games)
