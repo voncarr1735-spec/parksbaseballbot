@@ -1,0 +1,96 @@
+name: TEMP probe boxscore and leaderboard sources
+
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Probe (v5)
+        shell: python
+        run: |
+          import json, re, html, urllib.request, urllib.parse
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          def get(url, data=None, headers=None):
+              h = {"User-Agent": UA, "Accept": "*/*"}
+              h.update(headers or {})
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h), timeout=15) as r:
+                      return r.status, r.read().decode("utf-8", "replace")
+              except Exception as e:
+                  return getattr(e, "code", str(e)), ""
+          def strip(s):
+              return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+          def rows(t, n=8, start=0):
+              out = []
+              for m in re.finditer(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+                  s = strip(m.group(1))
+                  if s:
+                      out.append(s[:160])
+              return out[start:start + n], len(out)
+          def show(tag, url, n=8, start=0, data=None, headers=None, raw=0):
+              st, t = get(url, data, headers)
+              r, total = rows(t, n, start)
+              print(f"\n===== {tag}  status={st} len={len(t)} tr={total}")
+              for x in r:
+                  print("   ", x)
+              if raw:
+                  print("   RAW:", t[:raw].replace("\n", " "))
+              return t
+          kh = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
+                "Referer": "https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx", "Origin": "https://www.koreabaseball.com"}
+
+          print("################ 1. BOX SCORE")
+          # MLB
+          st, t = get("https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=2026-09-15")
+          pk = json.loads(t)["dates"][0]["games"][0]["gamePk"]
+          st, t = get(f"https://statsapi.mlb.com/api/v1/game/{pk}/boxscore")
+          b = json.loads(t)
+          away = b["teams"]["away"]
+          print("MLB boxscore", st, "pk", pk, "batters", len(away["batters"]), "pitchers", len(away["pitchers"]))
+          pid = away["batters"][0]
+          pl = away["players"][f"ID{pid}"]
+          print("   sample batter:", pl["person"]["fullName"], pl["stats"]["batting"])
+          st, t = get(f"https://statsapi.mlb.com/api/v1/game/{pk}/linescore")
+          ls = json.loads(t)
+          print("   linescore innings:", [(i["num"], i["away"].get("runs"), i["home"].get("runs")) for i in ls["innings"]], ls["teams"])
+          # KBO official ws
+          for meth in ("GetScoreBoardScroll", "GetBoxScoreScroll"):
+              st, t = get(f"https://www.koreabaseball.com/ws/Schedule.asmx/{meth}",
+                          data=urllib.parse.urlencode({"leId": "1", "srId": "0", "seasonId": "2026", "gameId": "20260915LTSS0"}).encode(), headers=kh)
+              print(f"\n===== KBO {meth} status={st} len={len(t)}")
+              print("   ", t[:1500].replace("\n", " "))
+          show("KBO GameCenter page", "https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260915&gameId=20260915LTSS0&section=REVIEW", 4)
+          # NPB
+          show("NPB official box", "https://npb.jp/scores/2026/0915/db-g-24/box.html", 12)
+          show("NPB official score index", "https://npb.jp/scores/2026/0915/db-g-24/", 12)
+          show("Yahoo NPB game stats", "https://baseball.yahoo.co.jp/npb/game/2021048552/stats", 12)
+          show("Yahoo NPB game top", "https://baseball.yahoo.co.jp/npb/game/2021048552/top", 6)
+
+          print("\n################ 2. STANDINGS / LEADERS")
+          st, t = get("https://statsapi.mlb.com/api/v1/standings?leagueId=103,104&season=2026&standingsTypes=regularSeason")
+          j = json.loads(t)
+          print("MLB standings", st, [(r["division"]["id"], [(tr["team"]["id"], tr["wins"], tr["losses"]) for tr in r["teamRecords"][:2]]) for r in j["records"]][:6])
+          st, t = get("https://statsapi.mlb.com/api/v1/stats/leaders?leaderCategories=homeRuns,battingAverage,earnedRunAverage,strikeouts&season=2026&sportId=1&limit=3")
+          j = json.loads(t)
+          for lc in j.get("leagueLeaders", []):
+              print("MLB leaders", lc["leaderCategory"], lc.get("statGroup"), [(x["person"]["fullName"], x["value"]) for x in lc["leaders"][:3]])
+          show("KBO TeamRankDaily", "https://www.koreabaseball.com/Record/TeamRank/TeamRankDaily.aspx", 12)
+          show("KBO Hitter Basic1", "https://www.koreabaseball.com/Record/Player/HitterBasic/Basic1.aspx", 6)
+          show("KBO Pitcher Basic1", "https://www.koreabaseball.com/Record/Player/PitcherBasic/Basic1.aspx", 6)
+          t = show("KBO TOP5", "https://www.koreabaseball.com/Record/Ranking/Top5.aspx", 12)
+          print("   TOP5 text:", strip(t)[:1500] if t else "")
+          t = show("NPB bis stats index", "https://npb.jp/bis/2026/stats/", 3)
+          links = sorted(set(re.findall(r'href="([^"]*(?:std|lb_|ld)[^"]*)"', t)))
+          print("   NPB stats links:", links[:40])
+          show("NPB std_c", "https://npb.jp/bis/2026/stats/std_c.html", 8)
+          show("NPB lb_avg_c", "https://npb.jp/bis/2026/stats/lb_avg_c.html", 6)
+          show("Yahoo NPB standings", "https://baseball.yahoo.co.jp/npb/standings/", 8)
+          show("Yahoo NPB batter stats", "https://baseball.yahoo.co.jp/npb/stats/batter?gameKindId=1&type=avg", 6)
