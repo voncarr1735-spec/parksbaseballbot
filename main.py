@@ -14,6 +14,7 @@ import subprocess
 import sys
 import threading
 import time
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -1583,6 +1584,53 @@ def _mlb_status(g: dict[str, Any]) -> tuple[str, str, str]:
     return "scheduled", "예정", ""
 
 
+def _mlb_note_and_box(g: dict[str, Any], state: str, pk: Any) -> tuple[str, dict[str, Any]]:
+    """Build the card note (W/L/S or probable starters) and the tap-to-open box (line score)."""
+    decisions = g.get("decisions") or {}
+    dec = [
+        (label, str((decisions.get(key) or {}).get("fullName") or "").strip())
+        for key, label in (("winner", "승"), ("loser", "패"), ("save", "세"))
+    ]
+    dec = [(label, name) for label, name in dec if name]
+    teams = g.get("teams", {}) or {}
+    away_sp = str((teams.get("away", {}).get("probablePitcher") or {}).get("fullName") or "").strip()
+    home_sp = str((teams.get("home", {}).get("probablePitcher") or {}).get("fullName") or "").strip()
+
+    note = ""
+    if state == "final" and dec:
+        note = " · ".join(f"{label} {name}" for label, name in dec)
+    elif state == "scheduled" and away_sp and home_sp:
+        note = f"선발 {away_sp} vs {home_sp}"
+
+    box: dict[str, Any] = {"url": f"https://www.mlb.com/gameday/{pk}" if pk else "", "notes": []}
+    linescore = g.get("linescore") or {}
+    innings = linescore.get("innings") or []
+    if state in ("live", "final") and innings:
+        def runs(side: str, inn: dict[str, Any]) -> str:
+            val = (inn.get(side) or {}).get("runs")
+            if val is None:
+                return "X" if side == "home" and state == "final" else ""
+            return str(val)
+
+        box["line"] = {
+            "away": [runs("away", inn) for inn in innings],
+            "home": [runs("home", inn) for inn in innings],
+        }
+        lt = linescore.get("teams") or {}
+        box["rhe"] = {
+            side: [str((lt.get(side) or {}).get(k, "")) for k in ("runs", "hits", "errors")]
+            for side in ("away", "home")
+        }
+    if dec:
+        box["notes"].append(["승·패·세", " · ".join(f"{label} {name}" for label, name in dec)])
+    if away_sp and home_sp:
+        box["notes"].append(["선발", f"{away_sp} vs {home_sp}"])
+    venue = str((g.get("venue") or {}).get("name") or "").strip()
+    if venue:
+        box["notes"].append(["구장", venue])
+    return note, box
+
+
 def fetch_mlb_official_scores(
     now_utc: datetime, team_short_by_id: dict[str, str] | None = None
 ) -> list[dict[str, Any]]:
@@ -1623,7 +1671,7 @@ def fetch_mlb_official_scores(
         try:
             resp = HTTP_SESSION.get(
                 "https://statsapi.mlb.com/api/v1/schedule",
-                params={"sportId": 1, "date": date_str, "hydrate": "linescore,team"},
+                params={"sportId": 1, "date": date_str, "hydrate": "linescore,team,decisions,probablePitcher"},
                 headers={"User-Agent": USER_AGENT},
                 timeout=8,
             )
@@ -1650,6 +1698,7 @@ def fetch_mlb_official_scores(
                 start_dt = parse_iso_utc(g.get("gameDate"))
                 start_kst = start_dt.astimezone(KST) if start_dt else None
                 show_score = state in ("live", "final")
+                note, box = _mlb_note_and_box(g, state, pk)
 
                 games.append(
                     {
@@ -1664,6 +1713,8 @@ def fetch_mlb_official_scores(
                         "status": status_label,
                         "state": state,
                         "detail": detail,
+                        "note": note,
+                        "box": box,
                         "start_kst": start_kst.strftime("%m-%d %H:%M") if start_kst else "",
                         "start_ts": int(start_dt.timestamp()) if start_dt else 0,
                     }
@@ -1759,8 +1810,24 @@ def _kbo_game_to_card(g: dict[str, Any], team_short_by_id: dict[str, str]) -> di
         note = f"{note} · {venue}" if note else venue
 
     show_score = state in ("live", "final")
+    gid = str(g.get("G_ID") or "").strip()
+    gdt = str(g.get("G_DT") or "").strip()
+    box: dict[str, Any] = {
+        "url": (
+            f"https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate={gdt}&gameId={gid}"
+            + ("&section=REVIEW" if state == "final" else "")
+        ) if gid and gdt else "",
+        "notes": [],
+    }
+    if state == "scheduled" and nm("T_PIT_P_NM") and nm("B_PIT_P_NM"):
+        box["notes"].append(["선발", f"{nm('T_PIT_P_NM')} vs {nm('B_PIT_P_NM')}"])
+    if venue:
+        box["notes"].append(["구장", venue + (f" · {nm('TV_IF')}" if nm("TV_IF") and state != "final" else "")])
     return {
-        "date": start_dt.strftime("%Y-%m-%d") if start_dt else str(g.get("G_DT") or ""),
+        "_kbo_gid": gid,
+        "_kbo_sr": str(g.get("SR_ID") if g.get("SR_ID") is not None else "0"),
+        "box": box,
+        "date": start_dt.strftime("%Y-%m-%d") if start_dt else gdt,
         "game_type": game_type,
         "away_team": away_name,
         "home_team": home_name,
@@ -1775,6 +1842,92 @@ def _kbo_game_to_card(g: dict[str, Any], team_short_by_id: dict[str, str]) -> di
         "start_kst": start_dt.strftime("%m-%d %H:%M") if start_dt else "",
         "start_ts": int(start_dt.timestamp()) if start_dt else 0,
     }
+
+
+KBO_BOX_NOTE_LABELS = ("결승타", "홈런", "3루타", "2루타", "도루", "실책", "폭투")
+
+
+def _kbo_ws_post(method: str, form: dict[str, str]) -> dict[str, Any] | None:
+    resp = HTTP_SESSION.post(
+        f"https://www.koreabaseball.com/ws/Schedule.asmx/{method}",
+        data=form,
+        headers={
+            "User-Agent": SCORE_BROWSER_UA,
+            "X-Requested-With": "XMLHttpRequest",
+            "Referer": "https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx",
+            "Origin": "https://www.koreabaseball.com",
+        },
+        timeout=8,
+    )
+    if not resp.ok:
+        return None
+    data = json.loads(resp.content.decode("utf-8", "replace"))
+    return data if isinstance(data, dict) else None
+
+
+def _kbo_table_rows(raw: Any) -> list[list[str]]:
+    """Rows of a KBO GameCenter table JSON ({"rows":[{"row":[{"Text":...}]}]}) as plain text."""
+    try:
+        obj = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return []
+    out: list[list[str]] = []
+    for r in (obj or {}).get("rows", []) or []:
+        cells = [_strip_tags(str(c.get("Text") or "")) for c in (r.get("row") or []) if isinstance(c, dict)]
+        if cells:
+            out.append(cells)
+    return out
+
+
+def attach_kbo_box(card: dict[str, Any]) -> None:
+    """Add line score, R/H/E/B and game notes (결승타·홈런·실책…) to a live/final KBO card."""
+    gid = card.get("_kbo_gid") or ""
+    if not gid or card.get("state") not in ("live", "final"):
+        return
+    form = {"leId": "1", "srId": card.get("_kbo_sr") or "0", "seasonId": gid[:4], "gameId": gid}
+    box = card.setdefault("box", {"notes": []})
+    try:
+        sb = _kbo_ws_post("GetScoreBoardScroll", form)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] KBO scoreboard fetch failed ({gid}): {exc}", file=sys.stderr)
+        sb = None
+    if sb:
+        inn = _kbo_table_rows(sb.get("table2"))
+        rhe = _kbo_table_rows(sb.get("table3"))
+        if len(inn) >= 2:
+            played = max(
+                (i + 1 for i in range(max(len(inn[0]), len(inn[1])))
+                 if any(i < len(r) and r[i] not in ("-", "") for r in inn[:2])),
+                default=0,
+            )
+            played = max(played, 9 if card.get("state") == "final" else played)
+            box["line"] = {
+                "away": [("" if v == "-" else v) for v in inn[0][:played]],
+                "home": [("" if v == "-" else v) for v in inn[1][:played]],
+            }
+        if len(rhe) >= 2:
+            box["rhe"] = {"away": rhe[0][:3], "home": rhe[1][:3]}
+            if len(rhe[0]) >= 4 and len(rhe[1]) >= 4:
+                box["rhe_b"] = {"away": rhe[0][3], "home": rhe[1][3]}
+        extra = []
+        if str(sb.get("CROWD_CN") or "").strip():
+            extra.append(f"관중 {str(sb.get('CROWD_CN')).strip()}명")
+        if str(sb.get("USE_TM") or "").strip():
+            extra.append(f"경기시간 {str(sb.get('USE_TM')).strip()}")
+        if extra:
+            box["notes"].append(["경기정보", " · ".join(extra)])
+    if card.get("state") == "final" or sb:
+        try:
+            bx = _kbo_ws_post("GetBoxScoreScroll", form)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] KBO boxscore fetch failed ({gid}): {exc}", file=sys.stderr)
+            bx = None
+        if bx:
+            for row in _kbo_table_rows(bx.get("tableEtc")):
+                if len(row) >= 2 and row[0] in KBO_BOX_NOTE_LABELS and row[1]:
+                    box["notes"].append([row[0], row[1][:160]])
+    if card.get("note") and card.get("state") == "final":
+        box["notes"].insert(0, ["승·패·세", card["note"]])
 
 
 def fetch_kbo_scores(
@@ -1819,6 +1972,13 @@ def fetch_kbo_scores(
             card = _kbo_game_to_card(g, team_short_by_id)
             if card:
                 games.append(card)
+    targets = [c for c in games if c.get("state") in ("live", "final")]
+    if targets:
+        with ThreadPoolExecutor(max_workers=min(6, len(targets))) as pool:
+            list(pool.map(attach_kbo_box, targets))
+    for c in games:
+        c.pop("_kbo_gid", None)
+        c.pop("_kbo_sr", None)
     return sort_score_games(games)
 
 
@@ -1902,6 +2062,13 @@ def parse_npb_yahoo_schedule(page: str, day: datetime, team_short_by_id: dict[st
             games.append(
                 {
                     "game_id": gid_m.group(1) if gid_m else "",
+                    "box": {
+                        "url": (
+                            f"https://baseball.yahoo.co.jp/npb/game/{gid_m.group(1)}/"
+                            + ("stats" if state in ("live", "final") else "top")
+                        ) if gid_m else "",
+                        "notes": [["구장", venue]] if venue else [],
+                    },
                     "date": day.strftime("%Y-%m-%d"),
                     "game_type": game_type,
                     "away_team": team_short_by_id.get(away_id) or away_jp,
@@ -1920,6 +2087,75 @@ def parse_npb_yahoo_schedule(page: str, day: datetime, team_short_by_id: dict[st
                 }
             )
     return games
+
+
+def _html_table_rows(table_html: str) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", table_html, re.S):
+        cells = [_strip_tags(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
+        if any(cells):
+            rows.append(cells)
+    return rows
+
+
+def parse_npb_yahoo_game(page: str) -> dict[str, Any]:
+    """Line score (away first), H/E and W/L/S + home runs from a スポーツナビ game top page."""
+    box: dict[str, Any] = {"notes": []}
+    i = page.find("bb-gameScoreTable")
+    if i >= 0:
+        t_start = page.rfind("<table", 0, i)
+        t_end = page.find("</table>", i)
+        if t_start >= 0 and t_end > 0:
+            rows = _html_table_rows(page[t_start:t_end])
+            header = next((r for r in rows if "計" in r), None)
+            teams = [r for r in rows if r is not header and len(r) >= 4]
+            if header and len(teams) >= 2:
+                k = header.index("計")
+                n_inn = sum(1 for c in header[:k] if c.isdigit())
+                def split(r: list[str]) -> tuple[list[str], list[str]]:
+                    vals = r[-(n_inn + 3):]
+                    return vals[:n_inn], vals[n_inn:n_inn + 3]
+                a_line, a_rhe = split(teams[0])
+                h_line, h_rhe = split(teams[1])
+                box["line"] = {"away": a_line, "home": h_line}
+                if len(a_rhe) == 3 and len(h_rhe) == 3:
+                    box["rhe"] = {"away": a_rhe, "home": h_rhe}
+    text_rows = [_strip_tags(tr) for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S)]
+    dec = []
+    for label, key in (("승", "勝利投手"), ("패", "敗戦投手"), ("세", "セーブ")):
+        row = next((r for r in text_rows if r.startswith(key)), "")
+        m = re.match(rf"{key}\s+\S+\s+(.+?)(?:\s*\(|$)", row)
+        if m and m.group(1).strip():
+            dec.append(f"{label} {m.group(1).strip()}")
+    if dec:
+        box["notes"].append(["승·패·세", " · ".join(dec)])
+    hr = next((r for r in text_rows if r.startswith("本塁打")), "")
+    if hr and hr.replace("本塁打", "").strip():
+        box["notes"].append(["홈런", hr.replace("本塁打", "", 1).strip()[:160]])
+    return box
+
+
+def attach_npb_box(card: dict[str, Any]) -> None:
+    gid = card.get("game_id") or ""
+    if not gid or card.get("state") not in ("live", "final"):
+        return
+    try:
+        resp = HTTP_SESSION.get(
+            f"https://baseball.yahoo.co.jp/npb/game/{gid}/top",
+            headers={"User-Agent": SCORE_BROWSER_UA},
+            timeout=8,
+        )
+        if not resp.ok:
+            return
+        parsed = parse_npb_yahoo_game(resp.content.decode("utf-8", "replace"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] NPB game box fetch failed ({gid}): {exc}", file=sys.stderr)
+        return
+    box = card.setdefault("box", {"notes": []})
+    for key in ("line", "rhe"):
+        if parsed.get(key):
+            box[key] = parsed[key]
+    box["notes"] = parsed.get("notes", []) + box.get("notes", [])
 
 
 def fetch_npb_scores(
@@ -1948,6 +2184,10 @@ def fetch_npb_scores(
                 games.append(card)
         except Exception as exc:  # noqa: BLE001
             print(f"[WARN] NPB score fetch failed ({day:%Y-%m-%d}): {exc}", file=sys.stderr)
+    targets = [c for c in games if c.get("state") in ("live", "final")]
+    if targets:
+        with ThreadPoolExecutor(max_workers=min(6, len(targets))) as pool:
+            list(pool.map(attach_npb_box, targets))
     return sort_score_games(games)
 
 
@@ -1967,6 +2207,463 @@ def fetch_all_scores(now_utc: datetime, catalog: dict[str, list[dict[str, Any]]]
                 result[lg] = fut.result()
             except Exception as exc:  # noqa: BLE001
                 print(f"[WARN] {lg} score fetch crashed: {exc}", file=sys.stderr)
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Standings + individual leaderboards (📊 순위·기록)
+# ---------------------------------------------------------------------------
+RECORD_TOP_N = 5
+
+
+def _get_page(url: str, timeout: int = 10) -> str:
+    resp = HTTP_SESSION.get(url, headers={"User-Agent": SCORE_BROWSER_UA}, timeout=timeout)
+    if not resp.ok:
+        raise RuntimeError(f"HTTP {resp.status_code}")
+    return resp.content.decode("utf-8", "replace")
+
+
+def _num(value: Any) -> float | None:
+    text = str(value or "").strip().replace(",", "")
+    m = re.fullmatch(r"(-?\d+)\s+(\d)/3", text)  # KBO innings "146 1/3"
+    if m:
+        return int(m.group(1)) + int(m.group(2)) / 3
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def _rank_rows(rows: list[dict[str, Any]], key: str, ascending: bool = False, top: int = RECORD_TOP_N) -> list[dict[str, Any]]:
+    """Sort player dicts by a numeric key and give competition ranks (1, 2, 2, 4)."""
+    usable = [r for r in rows if _num(r.get(key)) is not None]
+    usable.sort(key=lambda r: _num(r.get(key)) or 0.0, reverse=not ascending)
+    out: list[dict[str, Any]] = []
+    prev = None
+    rank = 0
+    for i, r in enumerate(usable):
+        val = _num(r.get(key))
+        if val != prev:
+            rank = i + 1
+            prev = val
+        if rank > top:
+            break
+        out.append({"rank": rank, "name": r["name"], "team": r["team"], "team_id": r["team_id"], "value": str(r.get(key))})
+    return out
+
+
+def _table_after_header(page: str, must_have: str) -> tuple[list[str], list[list[str]]]:
+    """First HTML table whose header row contains `must_have`: (header, data rows of the same width)."""
+    for table in re.findall(r"<table[^>]*>(.*?)</table>", page, re.S):
+        rows = _html_table_rows(table)
+        for i, r in enumerate(rows):
+            norm = [re.sub(r"\s+", "", c) for c in r]
+            if must_have in norm:
+                body = [x for x in rows[i + 1:] if len(x) == len(r)]
+                return norm, body
+    return [], []
+
+
+# ---- KBO -------------------------------------------------------------------
+KBO_RECORD_BASE = "https://www.koreabaseball.com/Record"
+# (label, page, sort code or "" for the official qualified default, column, ascending)
+KBO_HITTING_CATS = (
+    ("타율", "Player/HitterBasic/Basic1.aspx", "", "AVG", False),
+    ("홈런", "Player/HitterBasic/Basic1.aspx", "HR_CN", "HR", False),
+    ("타점", "Player/HitterBasic/Basic1.aspx", "RBI_CN", "RBI", False),
+    ("안타", "Player/HitterBasic/Basic1.aspx", "HIT_CN", "H", False),
+    ("득점", "Player/HitterBasic/Basic1.aspx", "RUN_CN", "R", False),
+    ("도루", "Player/Runner/Basic.aspx", "SB_CN", "SB", False),
+    ("출루율", "Player/HitterBasic/Basic2.aspx", "OBP_RT", "OBP", False),
+    ("장타율", "Player/HitterBasic/Basic2.aspx", "SLG_RT", "SLG", False),
+    ("OPS", "Player/HitterBasic/Basic2.aspx", "OPS_RT", "OPS", False),
+    ("루타", "Player/HitterBasic/Basic1.aspx", "TB_CN", "TB", False),
+    ("2루타", "Player/HitterBasic/Basic1.aspx", "H2_CN", "2B", False),
+    ("볼넷", "Player/HitterBasic/Basic2.aspx", "BB_CN", "BB", False),
+)
+KBO_PITCHING_CATS = (
+    ("평균자책", "Player/PitcherBasic/Basic1.aspx", "", "ERA", True),
+    ("승리", "Player/PitcherBasic/Basic1.aspx", "W_CN", "W", False),
+    ("세이브", "Player/PitcherBasic/Basic1.aspx", "SV_CN", "SV", False),
+    ("홀드", "Player/PitcherBasic/Basic1.aspx", "HOLD_CN", "HLD", False),
+    ("탈삼진", "Player/PitcherBasic/Basic1.aspx", "KK_CN", "SO", False),
+    # The site sorts WHIP the wrong way round, so rank the qualified default list locally.
+    ("WHIP", "Player/PitcherBasic/Basic1.aspx", "", "WHIP", True),
+    ("승률", "Player/PitcherBasic/Basic1.aspx", "WRA_RT", "WPCT", False),
+    ("이닝", "Player/PitcherBasic/Basic1.aspx", "INN2_CN", "IP", False),
+    ("QS", "Player/PitcherBasic/Basic2.aspx", "QS_CN", "QS", False),
+    ("피안타율", "Player/PitcherBasic/Basic2.aspx", "OAVG_RT", "AVG", True),
+)
+
+
+def _kbo_player_rows(page: str, team_ids: dict[str, str]) -> list[dict[str, Any]]:
+    header, body = _table_after_header(page, "선수명")
+    if not header:
+        return []
+    out = []
+    for r in body:
+        row = dict(zip(header, r))
+        name = row.get("선수명", "")
+        team = row.get("팀명", "")
+        if not name:
+            continue
+        row.update({"name": name, "team": team, "team_id": team_ids.get(team, "")})
+        out.append(row)
+    return out
+
+
+def fetch_kbo_records(team_short_by_id: dict[str, str]) -> dict[str, Any]:
+    team_ids = {short: tid for tid, short in team_short_by_id.items()}
+    pages: dict[tuple[str, str], str] = {}
+    wanted = sorted({(page, code) for cats in (KBO_HITTING_CATS, KBO_PITCHING_CATS) for _, page, code, _, _ in cats})
+    wanted += [("TeamRank/TeamRankDaily.aspx", ""), ("Team/Hitter/Basic1.aspx", ""), ("Team/Pitcher/Basic1.aspx", "")]
+
+    def load(key: tuple[str, str]) -> tuple[tuple[str, str], str]:
+        page, code = key
+        url = f"{KBO_RECORD_BASE}/{page}" + (f"?sort={code}" if code else "")
+        try:
+            return key, _get_page(url)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] KBO record page failed ({page} {code}): {exc}", file=sys.stderr)
+            return key, ""
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for key, text in pool.map(load, wanted):
+            pages[key] = text
+
+    season = ""
+    season_block = re.search(r"ddlSeason.*?</select>", pages.get(("Player/HitterBasic/Basic1.aspx", ""), ""), re.S)
+    if season_block:
+        opt = re.search(r"<option[^>]*selected[^>]*>", season_block.group(0))
+        val = re.search(r'value="(\d{4})"', opt.group(0)) if opt else None
+        season = val.group(1) if val else ""
+    result: dict[str, Any] = {"season": season, "standings": [], "leaders": []}
+
+    # Team standings (+ team AVG/HR and ERA when the team record pages parse).
+    header, body = _table_after_header(pages.get(("TeamRank/TeamRankDaily.aspx", ""), ""), "팀명")
+    if header and "승률" in header:
+        def team_table(key: str) -> dict[str, dict[str, str]]:
+            h, b = _table_after_header(pages.get((key, ""), ""), "팀명")
+            return {row.get("팀명", ""): row for row in (dict(zip(h, x)) for x in b)}
+
+        t_hit = team_table("Team/Hitter/Basic1.aspx")
+        t_pit = team_table("Team/Pitcher/Basic1.aspx")
+        extra = [("타율", t_hit, "AVG"), ("홈런", t_hit, "HR"), ("득점", t_hit, "R"), ("평자", t_pit, "ERA")]
+        extra = [e for e in extra if any(e[2] in v for v in e[1].values())]
+
+        def compact_l10(text: str) -> str:
+            m = re.fullmatch(r"(\d+)승(\d+)무(\d+)패", text)
+            if not m:
+                return text
+            w, d, l = m.groups()
+            return f"{w}승{l}패" if d == "0" else f"{w}승{d}무{l}패"
+
+        rows = []
+        for r in body:
+            row = dict(zip(header, r))
+            team = row.get("팀명", "")
+            if not team or team not in team_ids:
+                continue
+            cells = [row.get("경기", ""), row.get("승", ""), row.get("패", ""), row.get("무", ""), row.get("승률", ""),
+                     row.get("게임차", ""), compact_l10(row.get("최근10경기", "")), row.get("연속", ""),
+                     row.get("홈", ""), row.get("방문", "")]
+            cells += [(src.get(team) or {}).get(col, "") for _, src, col in extra]
+            rows.append({"rank": row.get("순위", ""), "team": team, "team_id": team_ids.get(team, ""), "cells": cells})
+        if rows:
+            result["standings"].append({
+                "name": "KBO 리그",
+                "columns": ["경기", "승", "패", "무", "승률", "게임차", "최근10", "연속", "홈", "원정"] + [e[0] for e in extra],
+                "rows": rows,
+            })
+
+    section: dict[str, Any] = {"name": "", "hitting": [], "pitching": []}
+    for group, cats in (("hitting", KBO_HITTING_CATS), ("pitching", KBO_PITCHING_CATS)):
+        for label, page, code, col, asc in cats:
+            players = _kbo_player_rows(pages.get((page, code), ""), team_ids)
+            ranked = _rank_rows(players, col, ascending=asc)
+            if ranked:
+                section[group].append({"cat": label, "rows": ranked})
+    if section["hitting"] or section["pitching"]:
+        result["leaders"].append(section)
+    return result
+
+
+# ---- MLB -------------------------------------------------------------------
+MLB_DIVISIONS = ((201, "AL 동부"), (202, "AL 중부"), (200, "AL 서부"), (204, "NL 동부"), (205, "NL 중부"), (203, "NL 서부"))
+MLB_HITTING_CATS = (
+    ("battingAverage", "타율"), ("homeRuns", "홈런"), ("runsBattedIn", "타점"), ("hits", "안타"), ("runs", "득점"),
+    ("stolenBases", "도루"), ("onBasePercentage", "출루율"), ("sluggingPercentage", "장타율"),
+    ("onBasePlusSlugging", "OPS"), ("doubles", "2루타"), ("triples", "3루타"), ("walks", "볼넷"), ("totalBases", "루타"),
+)
+MLB_PITCHING_CATS = (
+    ("earnedRunAverage", "평균자책"), ("wins", "승리"), ("saves", "세이브"), ("holds", "홀드"), ("strikeouts", "탈삼진"),
+    ("walksAndHitsPerInningPitched", "WHIP"), ("inningsPitched", "이닝"), ("strikeoutsPer9Inn", "9이닝당 탈삼진"),
+    ("strikeoutWalkRatio", "K/BB"), ("winPercentage", "승률"),
+)
+MLB_VERIFIED_CATS = {
+    "battingAverage", "homeRuns", "runsBattedIn", "hits", "runs", "stolenBases", "onBasePercentage",
+    "sluggingPercentage", "onBasePlusSlugging", "doubles", "walks", "earnedRunAverage", "wins", "saves", "holds",
+    "strikeouts", "walksAndHitsPerInningPitched", "inningsPitched", "strikeoutsPer9Inn",
+}
+
+
+def _mlb_json(url: str) -> dict[str, Any]:
+    resp = HTTP_SESSION.get(url, timeout=10)
+    if not resp.ok:
+        raise RuntimeError(f"HTTP {resp.status_code}")
+    data = resp.json()
+    return data if isinstance(data, dict) else {}
+
+
+def _mlb_streak(streak: dict[str, Any]) -> str:
+    num = streak.get("streakNumber")
+    kind = {"wins": "승", "losses": "패"}.get(str(streak.get("streakType") or ""))
+    return f"{num}{kind}" if num and kind else ""
+
+
+def _mlb_standings(season: int, team_short_by_id: dict[str, str]) -> list[dict[str, Any]]:
+    data = _mlb_json(
+        "https://statsapi.mlb.com/api/v1/standings?leagueId=103,104"
+        f"&season={season}&standingsTypes=regularSeason"
+    )
+    by_div = {(r.get("division") or {}).get("id"): r.get("teamRecords") or [] for r in data.get("records", [])}
+    groups = []
+    for div_id, name in MLB_DIVISIONS:
+        rows = []
+        for tr in by_div.get(div_id, []):
+            tid = MLB_STATSAPI_TEAM_IDS.get((tr.get("team") or {}).get("id"), "")
+            splits = {s.get("type"): s for s in (tr.get("records") or {}).get("splitRecords", []) if isinstance(s, dict)}
+            wl = lambda key: f"{splits[key].get('wins', 0)}-{splits[key].get('losses', 0)}" if key in splits else ""  # noqa: E731
+            diff = tr.get("runDifferential")
+            rows.append({
+                "rank": str(tr.get("divisionRank") or len(rows) + 1),
+                "team": team_short_by_id.get(tid) or (tr.get("team") or {}).get("name", ""),
+                "team_id": tid,
+                "cells": [
+                    str(tr.get("wins", "")), str(tr.get("losses", "")), str(tr.get("winningPercentage", "")),
+                    str(tr.get("gamesBack", "")), str(tr.get("wildCardGamesBack", "")), wl("lastTen"),
+                    _mlb_streak(tr.get("streak") or {}),
+                    wl("home"), wl("away"), str(tr.get("runsScored", "")), str(tr.get("runsAllowed", "")),
+                    (f"+{diff}" if isinstance(diff, int) and diff > 0 else str(diff if diff is not None else "")),
+                ],
+            })
+        if rows:
+            groups.append({
+                "name": name,
+                "columns": ["승", "패", "승률", "게임차", "WC차", "최근10", "연속", "홈", "원정", "득점", "실점", "득실"],
+                "rows": rows,
+            })
+    return groups
+
+
+def _mlb_leaders(season: int, group: str, cats: tuple[tuple[str, str], ...], team_short_by_id: dict[str, str]) -> list[dict[str, Any]]:
+    def call(keys: list[str]) -> list[dict[str, Any]]:
+        data = _mlb_json(
+            "https://statsapi.mlb.com/api/v1/stats/leaders?leaderCategories=" + ",".join(keys)
+            + f"&statGroup={group}&season={season}&sportId=1&limit={RECORD_TOP_N}"
+        )
+        return data.get("leagueLeaders") or []
+
+    keys = [k for k, _ in cats]
+    try:
+        found = call(keys)
+    except Exception:  # noqa: BLE001
+        found = call([k for k in keys if k in MLB_VERIFIED_CATS])
+    by_cat = {lc.get("leaderCategory"): lc.get("leaders") or [] for lc in found if isinstance(lc, dict)}
+    out = []
+    for key, label in cats:
+        rows = []
+        for x in by_cat.get(key, [])[:RECORD_TOP_N]:
+            tid = MLB_STATSAPI_TEAM_IDS.get((x.get("team") or {}).get("id"), "")
+            rows.append({
+                "rank": x.get("rank", len(rows) + 1),
+                "name": (x.get("person") or {}).get("fullName", ""),
+                "team": team_short_by_id.get(tid) or (x.get("team") or {}).get("name", ""),
+                "team_id": tid,
+                "value": str(x.get("value", "")),
+            })
+        if rows:
+            out.append({"cat": label, "rows": rows})
+    return out
+
+
+def fetch_mlb_records(now_utc: datetime, team_short_by_id: dict[str, str]) -> dict[str, Any]:
+    season = now_utc.astimezone(US_ET).year
+    standings = _mlb_standings(season, team_short_by_id)
+    played = sum(int(r["cells"][0] or 0) + int(r["cells"][1] or 0) for g in standings for r in g["rows"])
+    if not played:  # off-season / before Opening Day: show last season's final table
+        season -= 1
+        standings = _mlb_standings(season, team_short_by_id)
+    section = {
+        "name": "",
+        "hitting": _mlb_leaders(season, "hitting", MLB_HITTING_CATS, team_short_by_id),
+        "pitching": _mlb_leaders(season, "pitching", MLB_PITCHING_CATS, team_short_by_id),
+    }
+    return {
+        "season": str(season),
+        "standings": standings,
+        "leaders": [section] if section["hitting"] or section["pitching"] else [],
+    }
+
+
+# ---- NPB (スポーツナビ) -------------------------------------------------------
+NPB_TEAM_CHARS = {
+    "神": "npb-tigers", "巨": "npb-giants", "デ": "npb-baystars", "広": "npb-carp", "ヤ": "npb-swallows", "中": "npb-dragons",
+    "日": "npb-fighters", "ソ": "npb-hawks", "オ": "npb-buffaloes", "ロ": "npb-marines", "楽": "npb-eagles", "西": "npb-lions",
+}
+NPB_CENTRAL_IDS = {"npb-tigers", "npb-giants", "npb-baystars", "npb-carp", "npb-swallows", "npb-dragons"}
+# (label, page kind, Yahoo sort type or "" for the qualified default list, column, ascending)
+NPB_HITTING_CATS = (
+    ("타율", "batter", "", "打率", False),
+    ("홈런", "batter", "hr", "本塁打", False),
+    ("타점", "batter", "rbi", "打点", False),
+    ("안타", "batter", "*", "安打", False),
+    ("득점", "batter", "*", "得点", False),
+    ("도루", "batter", "sb", "盗塁", False),
+    ("출루율", "batter", "", "出塁率", False),
+    ("장타율", "batter", "", "長打率", False),
+    ("OPS", "batter", "", "OPS", False),
+    ("2루타", "batter", "*", "二塁打", False),
+    ("볼넷", "batter", "*", "四球", False),
+    ("득점권 타율", "batter", "", "得点圏", False),
+)
+NPB_PITCHING_CATS = (
+    ("평균자책", "pitcher", "", "防御率", True),
+    ("승리", "pitcher", "w", "勝利", False),
+    ("세이브", "pitcher", "sv", "セーブ", False),
+    ("홀드", "pitcher", "hld", "ホールド", False),
+    ("HP", "pitcher", "*", "HP", False),
+    ("탈삼진", "pitcher", "*", "奪三振", False),
+    ("WHIP", "pitcher", "", "WHIP", True),
+    ("이닝", "pitcher", "*", "投球回", False),
+    ("QS", "pitcher", "*", "QS", False),
+    ("피안타율", "pitcher", "", "被打率", True),
+    ("9이닝당 탈삼진", "pitcher", "", "奪三振率", False),
+)
+
+
+def _npb_player_rows(page: str) -> list[dict[str, Any]]:
+    for table in re.findall(r"<table[^>]*>(.*?)</table>", page, re.S):
+        rows = _html_table_rows(table)
+        if not rows:
+            continue
+        header = [re.sub(r"\s+", "", unicodedata.normalize("NFKC", c)) for c in rows[0]]
+        if "選手名" not in header:
+            continue
+        out = []
+        for r in rows[1:]:
+            if len(r) != len(header):
+                continue
+            row = dict(zip(header, r))
+            m = re.match(r"(.+?)\s*\(\s*(\S)\s*\)\s*$", row.get("選手名", ""))
+            if not m:
+                continue
+            row.update({"name": m.group(1).strip(), "team_char": m.group(2), "team_id": NPB_TEAM_CHARS.get(m.group(2), "")})
+            out.append(row)
+        return out
+    return []
+
+
+def _npb_standings(page: str, team_short_by_id: dict[str, str]) -> list[dict[str, Any]]:
+    groups = []
+    for table in re.findall(r"<table[^>]*>(.*?)</table>", page, re.S):
+        rows = _html_table_rows(table)
+        header = [re.sub(r"\s+", "", c) for c in rows[0]] if rows else []
+        if "チーム名" not in header or "勝率" not in header:
+            continue
+        out = []
+        for r in rows[1:]:
+            if len(r) != len(header):
+                continue
+            row = dict(zip(header, r))
+            tid = NPB_YAHOO_TEAMS.get(row.get("チーム名", ""), "")
+            if not tid:
+                continue
+            cells = [row.get(k, "") for k in ("試合", "勝利", "敗戦", "引分", "勝率", "勝差", "残試合", "得点", "失点", "本塁打", "盗塁", "打率", "防御率", "失策")]
+            out.append({"rank": row.get("順位", "").replace("優勝", "1"), "team": team_short_by_id.get(tid, row.get("チーム名", "")), "team_id": tid, "cells": cells})
+        if not out:
+            continue
+        ids = {r["team_id"] for r in out}
+        name = "센트럴" if ids <= NPB_CENTRAL_IDS else "퍼시픽" if not ids & NPB_CENTRAL_IDS else "교류전"
+        if any(g["name"] == name for g in groups):
+            continue
+        groups.append({
+            "name": name,
+            "columns": ["경기", "승", "패", "무", "승률", "게임차", "잔여", "득점", "실점", "홈런", "도루", "타율", "평자", "실책"],
+            "rows": out,
+            "note": "게임차는 바로 위 순위 팀과의 차이",
+        })
+    return groups
+
+
+def fetch_npb_records(team_short_by_id: dict[str, str]) -> dict[str, Any]:
+    base = "https://baseball.yahoo.co.jp/npb"
+    wanted: list[tuple[str, str, str]] = [("standings", "", "")]
+    for kind in ("1", "2"):
+        for cats in (NPB_HITTING_CATS, NPB_PITCHING_CATS):
+            for _, page, sort, _, _ in cats:
+                if sort != "*" and (kind, page, sort) not in wanted:
+                    wanted.append((kind, page, sort))
+
+    def load(key: tuple[str, str, str]) -> tuple[tuple[str, str, str], str]:
+        kind, page, sort = key
+        url = f"{base}/standings/" if kind == "standings" else f"{base}/stats/{page}?gameKindId={kind}" + (f"&type={sort}" if sort else "")
+        try:
+            return key, _get_page(url)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] NPB record page failed ({url}): {exc}", file=sys.stderr)
+            return key, ""
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        pages = dict(pool.map(load, wanted))
+
+    page0 = pages.get(("standings", "", ""), "")
+    season_m = re.search(r"(20\d\d)年", page0)
+    result: dict[str, Any] = {
+        "season": season_m.group(1) if season_m else "",
+        "standings": _npb_standings(page0, team_short_by_id),
+        "leaders": [],
+    }
+    for kind, name in (("1", "센트럴"), ("2", "퍼시픽")):
+        section: dict[str, Any] = {"name": name, "hitting": [], "pitching": []}
+        for group, cats, page in (("hitting", NPB_HITTING_CATS, "batter"), ("pitching", NPB_PITCHING_CATS, "pitcher")):
+            parsed = {sort: _npb_player_rows(text) for (k, p, sort), text in pages.items() if k == kind and p == page}
+            union: dict[tuple[str, str], dict[str, Any]] = {}
+            for rows in parsed.values():
+                for r in rows:
+                    union.setdefault((r["name"], r["team_char"]), r)
+            for r in union.values():
+                r["team"] = team_short_by_id.get(r["team_id"], r["team_char"])
+            for label, _, sort, col, asc in cats:
+                pool_rows = parsed.get(sort, []) if sort != "*" else list(union.values())
+                ranked = _rank_rows(pool_rows, col, ascending=asc)
+                if ranked:
+                    section[group].append({"cat": label, "rows": ranked})
+        if section["hitting"] or section["pitching"]:
+            result["leaders"].append(section)
+    return result
+
+
+def fetch_league_records(now_utc: datetime, catalog: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, Any]]:
+    """Team standings + individual leaders per league for the dashboard (a failing league returns {})."""
+    shorts = {
+        lg: {t["id"]: t.get("short") or t.get("name", "") for t in catalog.get(lg, [])}
+        for lg in ("MLB", "KBO", "NPB")
+    }
+    jobs = {
+        "KBO": lambda: fetch_kbo_records(shorts["KBO"]),
+        "MLB": lambda: fetch_mlb_records(now_utc, shorts["MLB"]),
+        "NPB": lambda: fetch_npb_records(shorts["NPB"]),
+    }
+    result: dict[str, dict[str, Any]] = {lg: {} for lg in jobs}
+    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+        futures = {pool.submit(fn): lg for lg, fn in jobs.items()}
+        for fut in as_completed(futures):
+            lg = futures[fut]
+            try:
+                result[lg] = fut.result()
+            except Exception as exc:  # noqa: BLE001
+                print(f"[WARN] {lg} records fetch crashed: {exc}", file=sys.stderr)
     return result
 
 
@@ -2106,6 +2803,7 @@ def export_web_dashboard_data(
     ai_status: str = "off",
     fa2027: dict[str, Any] | None = None,
     foreign2027: dict[str, Any] | None = None,
+    records: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Export collected news, AI briefing, official YouTube videos, and scores for GitHub Pages.
 
@@ -2168,6 +2866,7 @@ def export_web_dashboard_data(
         "leagues": leagues_payload,
         "youtube": youtube_payload,
         "scores": {lg: list((scores_by_league or {}).get(lg, [])) for lg in ("KBO", "MLB", "NPB")},
+        "records": {lg: (records or {}).get(lg) or {} for lg in ("KBO", "MLB", "NPB")},
         "fa2027": fa2027,
         "foreign2027": foreign2027,
         "portals": PORTAL_LINKS,
@@ -2430,7 +3129,7 @@ def main() -> int:
     )
 
     ai_call: BackgroundCall | None = None
-    with ThreadPoolExecutor(max_workers=4) as stage_pool:
+    with ThreadPoolExecutor(max_workers=5) as stage_pool:
         news_fut = stage_pool.submit(
             collect_all_candidates_parallel, catalog, favorite_set, now_utc, 22, 2
         )
@@ -2438,6 +3137,7 @@ def main() -> int:
             collect_all_youtube_parallel, catalog, favorite_set, now_utc
         )
         scores_fut = stage_pool.submit(fetch_all_scores, now_utc, catalog)
+        records_fut = stage_pool.submit(fetch_league_records, now_utc, catalog)
 
         candidates_by_league = news_fut.result()
         news_sec = time.monotonic() - t_fetch
@@ -2468,6 +3168,7 @@ def main() -> int:
         quick_news = quick_fut.result()
         videos_by_league = yt_fut.result()
         scores_by_league = scores_fut.result()
+        records_by_league = records_fut.result()
     fetch_sec = time.monotonic() - t_fetch
 
     # If Gemini already finished while YouTube/quick ran, skip the intermediate quick push!
@@ -2509,6 +3210,7 @@ def main() -> int:
             favorite_ids=favorite_ids,
             now_kst=now_kst,
             ai_status=ai_status,
+            records=records_by_league,
             fa2027=fa2027_data,
             foreign2027=foreign2027_data,
         )
@@ -2524,6 +3226,7 @@ def main() -> int:
             favorite_ids=favorite_ids,
             now_kst=now_kst,
             ai_status=ai_status,
+            records=records_by_league,
             fa2027=fa2027_data,
             foreign2027=foreign2027_data,
         )
@@ -2572,6 +3275,7 @@ def main() -> int:
                 favorite_ids=favorite_ids,
                 now_kst=now_kst,
                 ai_status=ai_status,
+                records=records_by_league,
                 fa2027=fa2027_data,
                 foreign2027=foreign2027_data,
             )
@@ -2582,6 +3286,11 @@ def main() -> int:
     counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
     yt_counts = ", ".join(f"{lg}={len(v)}" for lg, v in videos_by_league.items())
     yt_counts += "; scores: " + ", ".join(f"{lg}={len(v)}" for lg, v in scores_by_league.items())
+    yt_counts += "; records: " + ", ".join(
+        f"{lg}={len(v.get('standings', []))}t/"
+        f"{sum(len(sec.get('hitting', [])) + len(sec.get('pitching', [])) for sec in v.get('leaders', []))}c"
+        for lg, v in records_by_league.items()
+    )
     print(
         f"[TIMING] news={news_sec:.1f}s, fetch_all={fetch_sec:.1f}s, quick_ready={quick_at:.1f}s, "
         f"ai_wait={ai_wait_sec:.1f}s, total={time.monotonic() - t0:.1f}s ({counts}; yt: {yt_counts}; ai={ai_status})"

@@ -710,6 +710,73 @@
     .score-status.is-off { color: var(--text-muted); }
     .score-line.is-lose { color: var(--text-muted); font-weight: 600; }
     .score-line.is-lose .score-num { color: var(--text-muted); }
+    .score-card.has-box { cursor: pointer; transition: border-color 0.15s ease; }
+    .score-card.has-box:hover,
+    .score-card.has-box:focus-visible { border-color: var(--accent); outline: none; }
+    .score-card.is-fav.has-box:hover { border-color: var(--gold); }
+    .score-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 14px;
+    }
+    .score-more { font-size: 0.66rem; color: #60a5fa; flex-shrink: 0; margin-left: auto; }
+
+    /* Box score modal */
+    .box-modal { max-width: 560px; }
+    .box-modal h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .box-modal .box-status { font-size: 0.72rem; font-weight: 700; color: #38bdf8; }
+    .box-modal .box-status.is-live { color: #f87171; }
+    .box-modal .box-status.is-off { color: var(--text-muted); }
+    .box-sub { margin: 0 0 10px; font-size: 0.74rem; color: var(--text-muted); }
+    .box-line-wrap {
+      overflow-x: auto;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .box-line {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .box-line th,
+    .box-line td {
+      padding: 6px 7px;
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .box-line tr:last-child td { border-bottom: 0; }
+    .box-line th { color: var(--text-muted); font-weight: 600; background: var(--surface-soft); }
+    .box-line .team {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .box-line th.team { background: var(--surface-soft); }
+    .box-line .scored { color: #fbbf24; font-weight: 700; }
+    .box-line .rhe { font-weight: 700; color: var(--text); background: rgba(59, 130, 246, 0.08); }
+    .box-line .rhe-first { border-left: 1px solid var(--border); }
+    .box-line tr.is-fav .team { color: var(--gold); }
+    .box-notes {
+      margin: 0 0 12px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 7px 12px;
+      font-size: 0.78rem;
+      overflow-y: auto;
+    }
+    .box-notes dt { color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+    .box-notes dd { margin: 0; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
+    .box-empty { font-size: 0.78rem; color: var(--text-muted); margin: 0 0 12px; }
+    .modal a.btn-primary { color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
 
     .status-banner {
       width: 100%;
@@ -1331,6 +1398,20 @@
     </div>
   </div>
 
+  <!-- Box score modal (score card tap) -->
+  <div class="modal-backdrop" id="box-modal" role="dialog" aria-modal="true" aria-labelledby="box-modal-title">
+    <div class="modal box-modal">
+      <h3 id="box-modal-title"></h3>
+      <p class="box-sub" id="box-modal-sub"></p>
+      <div class="box-line-wrap" id="box-line"></div>
+      <dl class="box-notes" id="box-notes"></dl>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="close-box-btn" type="button">닫기</button>
+        <a class="btn-primary" id="box-link" href="#" target="_blank" rel="noopener">공식 기록지 ↗</a>
+      </div>
+    </div>
+  </div>
+
   <script>
     const GITHUB_OWNER = "voncarr1735-spec";
     const GITHUB_REPO = "parksbaseballbot";
@@ -1645,7 +1726,7 @@
           .sort((a, b) => Number(b.fav) - Number(a.fav) || a.i - b.i);
 
         strip.innerHTML = scores
-          .map(({ g, fav }) => {
+          .map(({ g, i, fav }) => {
             const hasScore = g.state ? g.state === "live" || g.state === "final" : true;
             const awayScore = hasScore ? String(g.away_score ?? "-") : "";
             const homeScore = hasScore ? String(g.home_score ?? "-") : "";
@@ -1657,9 +1738,7 @@
                 : g.start_kst
                   ? g.start_kst.slice(0, 5)
                   : String(g.date || "").slice(5);
-            let statusText = g.status || "";
-            if (g.state === "live" && g.detail) statusText = g.status === "진행중" ? g.detail : `${g.status} ${g.detail}`;
-            else if (g.state === "final" && g.detail) statusText = `${g.status}(${g.detail})`;
+            const statusText = scoreStatusText(g);
             const statusCls = g.state === "live" ? "is-live" : g.state === "cancelled" ? "is-off" : "";
             let awayCls = "";
             let homeCls = "";
@@ -1667,8 +1746,13 @@
               if (g.away_score > g.home_score) homeCls = "is-lose";
               else if (g.home_score > g.away_score) awayCls = "is-lose";
             }
+            const hasBox = Boolean(g.box);
+            const boxAttrs = hasBox
+              ? ` data-idx="${i}" role="button" tabindex="0" aria-label="${escapeHtml(`${g.away_team} 대 ${g.home_team} 경기 기록 보기`)}"`
+              : "";
+            const moreText = g.state === "live" || g.state === "final" ? "기록 ›" : "정보 ›";
             return `
-              <div class="score-card ${fav ? "is-fav" : ""}">
+              <div class="score-card ${fav ? "is-fav" : ""} ${hasBox ? "has-box" : ""}"${boxAttrs}>
                 <div class="score-top">
                   <span>${typeTag}${escapeHtml(when)}</span>
                   <span class="score-status ${statusCls}">${escapeHtml(statusText)}</span>
@@ -1681,7 +1765,11 @@
                   <span>${escapeHtml(g.home_team)}</span>
                   <span class="score-num">${escapeHtml(homeScore)}</span>
                 </div>
-                ${g.note ? `<div class="score-note" title="${escapeHtml(g.note)}">${escapeHtml(g.note)}</div>` : ""}
+                ${
+                  g.note || hasBox
+                    ? `<div class="score-foot">${g.note ? `<span class="score-note" title="${escapeHtml(g.note)}">${escapeHtml(g.note)}</span>` : ""}${hasBox ? `<span class="score-more">${moreText}</span>` : ""}</div>`
+                    : ""
+                }
               </div>
             `;
           })
@@ -2327,6 +2415,107 @@
       });
     }
 
+    const BOX_LINK_LABELS = { KBO: "KBO 게임센터 ↗", MLB: "MLB Gameday ↗", NPB: "스포츠나비 기록 ↗" };
+
+    function safeHttpsUrl(value) {
+      try {
+        const url = new URL(String(value || ""));
+        return url.protocol === "https:" ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function scoreStatusText(g) {
+      let text = g.status || "";
+      if (g.state === "live" && g.detail) text = g.status === "진행중" ? g.detail : `${g.status} ${g.detail}`;
+      else if (g.state === "final" && g.detail) text = `${g.status}(${g.detail})`;
+      return text;
+    }
+
+    function renderLineScore(g, box) {
+      const line = box.line || {};
+      const away = Array.isArray(line.away) ? line.away : [];
+      const home = Array.isArray(line.home) ? line.home : [];
+      const innings = Math.max(away.length, home.length);
+      const rhe = box.rhe || {};
+      const hasRhe = Array.isArray(rhe.away) && Array.isArray(rhe.home);
+      const hasB = Boolean(box.rhe_b && box.rhe_b.away !== undefined);
+      if (!innings && !hasRhe) return "";
+      const favSet = new Set(state.favorites);
+      const head = [`<th class="team">팀</th>`];
+      for (let n = 1; n <= innings; n += 1) head.push(`<th>${n}</th>`);
+      if (hasRhe) {
+        head.push(`<th class="rhe rhe-first">R</th><th class="rhe">H</th><th class="rhe">E</th>`);
+        if (hasB) head.push(`<th class="rhe">B</th>`);
+      }
+      const row = (side, name, teamId) => {
+        const runs = side === "away" ? away : home;
+        const cells = [];
+        for (let n = 0; n < innings; n += 1) {
+          const v = runs[n] === undefined || runs[n] === null ? "" : String(runs[n]);
+          const scored = /^[1-9]\d*$/.test(v);
+          cells.push(`<td class="${scored ? "scored" : ""}">${escapeHtml(v)}</td>`);
+        }
+        if (hasRhe) {
+          const vals = rhe[side] || [];
+          cells.push(
+            `<td class="rhe rhe-first">${escapeHtml(String(vals[0] ?? ""))}</td>` +
+              `<td class="rhe">${escapeHtml(String(vals[1] ?? ""))}</td>` +
+              `<td class="rhe">${escapeHtml(String(vals[2] ?? ""))}</td>`
+          );
+          if (hasB) cells.push(`<td class="rhe">${escapeHtml(String(box.rhe_b[side] ?? ""))}</td>`);
+        }
+        return `<tr class="${favSet.has(teamId) ? "is-fav" : ""}"><td class="team">${escapeHtml(name)}</td>${cells.join("")}</tr>`;
+      };
+      return `<table class="box-line"><thead><tr>${head.join("")}</tr></thead><tbody>${row("away", g.away_team, g.away_id)}${row("home", g.home_team, g.home_id)}</tbody></table>`;
+    }
+
+    function openBoxModal(g, league) {
+      if (!g) return;
+      const box = g.box || {};
+      const hasScore = g.state === "live" || g.state === "final";
+      const status = scoreStatusText(g);
+      const statusCls = g.state === "live" ? "is-live" : g.state === "cancelled" ? "is-off" : "";
+      const matchup = hasScore
+        ? `${g.away_team} ${g.away_score ?? "-"} : ${g.home_score ?? "-"} ${g.home_team}`
+        : `${g.away_team} vs ${g.home_team}`;
+      document.getElementById("box-modal-title").innerHTML =
+        `<span>${escapeHtml(matchup)}</span>${status ? `<span class="box-status ${statusCls}">${escapeHtml(status)}</span>` : ""}`;
+      const when = g.start_kst ? `${g.start_kst} (한국시간)` : String(g.date || "");
+      document.getElementById("box-modal-sub").textContent = [g.game_type ? `[${g.game_type}]` : "", when, "원정 · 홈 순"]
+        .filter(Boolean)
+        .join(" ");
+
+      const lineWrap = document.getElementById("box-line");
+      const lineHtml = renderLineScore(g, box);
+      lineWrap.innerHTML = lineHtml;
+      lineWrap.classList.toggle("hidden", !lineHtml);
+
+      const notes = (Array.isArray(box.notes) ? box.notes : []).filter((n) => Array.isArray(n) && n[1]);
+      const notesEl = document.getElementById("box-notes");
+      if (notes.length) {
+        notesEl.innerHTML = notes.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("");
+      } else {
+        notesEl.innerHTML = `<p class="box-empty">${
+          hasScore ? "이닝별 기록을 아직 불러오지 못했습니다. 공식 기록지에서 확인해 주세요." : "경기 시작 후 이닝별 점수와 주요 기록이 표시됩니다."
+        }</p>`;
+      }
+
+      const link = document.getElementById("box-link");
+      const url = safeHttpsUrl(box.url);
+      link.classList.toggle("hidden", !url);
+      if (url) {
+        link.href = url;
+        link.textContent = BOX_LINK_LABELS[league] || "공식 기록지 ↗";
+      }
+      document.getElementById("box-modal").classList.add("open");
+    }
+
+    function closeBoxModal() {
+      document.getElementById("box-modal").classList.remove("open");
+    }
+
     function openFavModal() {
       state.draftFavorites = new Set(state.favorites);
       state.modalLeague = ["KBO", "MLB", "NPB"].includes(state.league) ? state.league : "KBO";
@@ -2727,6 +2916,28 @@
     });
 
     // Favorite modal listeners
+    const scoreStrip = document.getElementById("score-strip");
+    const openBoxFromEvent = (e) => {
+      const card = e.target.closest(".score-card[data-idx]");
+      if (!card) return;
+      const games = (state.data?.scores && state.data.scores[state.league]) || [];
+      openBoxModal(games[Number(card.dataset.idx)], state.league);
+    };
+    scoreStrip.addEventListener("click", openBoxFromEvent);
+    scoreStrip.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (!e.target.closest(".score-card[data-idx]")) return;
+      e.preventDefault();
+      openBoxFromEvent(e);
+    });
+    document.getElementById("close-box-btn").addEventListener("click", closeBoxModal);
+    document.getElementById("box-modal").addEventListener("click", (e) => {
+      if (e.target.id === "box-modal") closeBoxModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeBoxModal();
+    });
+
     document.getElementById("fav-btn").addEventListener("click", openFavModal);
     document.getElementById("close-fav-btn").addEventListener("click", closeFavModal);
     document.getElementById("fav-modal").addEventListener("click", (e) => {
