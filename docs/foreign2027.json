@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.07 (월) 15:23 KST",
-  "updated_ts": 1796624615,
+  "updated_kst": "2026.12.08 (화) 15:39 KST",
+  "updated_ts": 1796711968,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -271,10 +271,11 @@
         {
           "slot": "아시아쿼터",
           "role": "투수",
-          "name": "시라카와 케이쇼",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "일본 · 보류권 유지"
+          "name": "시라카와",
+          "status": "재계약",
+          "amount": "$20만",
+          "note": "총액 20만 달러 재계약",
+          "source_url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE40T2FCWGlvTVhhV1p3YkE3UjluQU04UXR5U0hRU0RMTmRmNlU4cWswMm41NnB4OFdDQmFBejlmWEZNcUxtVUs0M1R6eWM5MTFMUS1jOGlnb0xKNWRLY1RUYkVIZU5qRXpmWTRKdmRYZEs?oc=5"
         }
       ]
     },
