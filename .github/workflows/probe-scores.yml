@@ -1,0 +1,111 @@
+name: TEMP preview MLB lab tab (read-only)
+
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i -s playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+      - name: API shape check
+        run: |
+          cd /tmp/pw && cat > api.js <<'JS'
+          (async () => {
+            const A = "https://statsapi.mlb.com/api/v1";
+            const j = async (u) => { const r = await fetch(u); return [r.status, r.ok ? await r.json() : null, Number(r.headers.get("content-length") || 0)]; };
+            for (const g of ["hitting", "pitching"]) for (const pool of ["qualified", "all"]) {
+              const [st, d] = await j(`${A}/stats?stats=season,seasonAdvanced,sabermetrics&group=${g}&season=2026&sportId=1&playerPool=${pool}&limit=1500`);
+              const blocks = (d?.stats || []).map((b) => `${b.type?.displayName}:${(b.splits || []).length}`);
+              console.log("leaderboard", g, pool, st, JSON.stringify(blocks).length ? blocks.join(" ") : "", "bytes", JSON.stringify(d || {}).length);
+            }
+            const [s2, sp] = await j(`${A}/people/592450/stats?stats=statSplits&group=hitting&season=2026&sitCodes=vl,vr,h,a,risp,preas,posas`);
+            console.log("splits", s2, (sp?.stats?.[0]?.splits || []).map((x) => x.split?.code).join(","));
+            const [s3, pl] = await j(`${A}/sports/1/players?season=2026&fields=people,id,fullName,currentTeam,id,primaryPosition,code,abbreviation`);
+            console.log("players", s3, (pl?.people || []).length, "bytes", JSON.stringify(pl || {}).length, JSON.stringify((pl?.people || [])[0]));
+          })();
+          JS
+          node api.js
+      - name: Screenshots
+        run: |
+          cd docs && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 1 && cd /tmp/pw
+          cat > shot.js <<'JS'
+          const { chromium } = require("playwright");
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+            const errors = [];
+            page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+            page.on("pageerror", (e) => errors.push("PAGEERROR " + e.message));
+            page.on("requestfailed", (r) => errors.push("REQFAIL " + r.url().slice(0, 120) + " " + (r.failure() || {}).errorText));
+            const shot = async (name, full = false) => { await page.waitForTimeout(400); await page.screenshot({ path: `/tmp/shots/${name}.png`, fullPage: full }); console.log("shot", name); };
+            require("fs").mkdirSync("/tmp/shots", { recursive: true });
+            await page.goto("http://localhost:8000/index.html", { waitUntil: "networkidle" });
+            await page.click("#lab-tab-btn");
+            await page.waitForSelector(".lab-row", { timeout: 30000 });
+            await page.evaluate(() => document.querySelector("#main-tabs").scrollIntoView());
+            await shot("01-hitters");
+            await page.click('.lab-cats .filter-chip[data-cat="war"]');
+            await page.waitForSelector(".lab-row", { timeout: 30000 });
+            await page.evaluate(() => document.querySelector("#main-tabs").scrollIntoView());
+            await shot("02-hitters-war");
+            await page.click('.lab-seg button[data-group="pitching"]');
+            await page.waitForSelector(".lab-row", { timeout: 30000 });
+            await page.evaluate(() => document.querySelector("#main-tabs").scrollIntoView());
+            await shot("03-pitchers");
+            // pitcher card
+            await page.click(".lab-row");
+            await page.waitForSelector(".lab-tabs", { timeout: 30000 });
+            await page.waitForFunction(() => !document.querySelector(".lab-tab-body .lab-loading"), null, { timeout: 30000 });
+            await shot("04-pitcher-summary");
+            for (const [tab, name] of [["detail", "05-pitcher-detail"], ["pitches", "06-pitcher-pitches"], ["splits", "07-pitcher-splits"], ["logs", "08-pitcher-logs"]]) {
+              await page.click(`.lab-tabs button[data-tab="${tab}"]`);
+              await page.waitForFunction(() => !document.querySelector(".lab-tab-body .lab-loading"), null, { timeout: 30000 });
+              await shot(name);
+            }
+            await page.click(".lab-close");
+            // hitter card
+            await page.click('.lab-seg button[data-group="hitting"]');
+            await page.waitForSelector(".lab-row", { timeout: 30000 });
+            await page.click(".lab-row");
+            await page.waitForSelector(".lab-tabs", { timeout: 30000 });
+            await page.waitForFunction(() => !document.querySelector(".lab-tab-body .lab-loading"), null, { timeout: 30000 });
+            await shot("09-hitter-summary");
+            for (const [tab, name] of [["batted", "10-hitter-batted"], ["splits", "11-hitter-splits"]]) {
+              await page.click(`.lab-tabs button[data-tab="${tab}"]`);
+              await page.waitForFunction(() => !document.querySelector(".lab-tab-body .lab-loading"), null, { timeout: 30000 });
+              await shot(name);
+            }
+            await page.click(".lab-close");
+            // search
+            await page.fill(".lab-search-input", "ohtani");
+            await page.waitForSelector(".lab-sg", { timeout: 30000 });
+            await shot("12-search");
+            await page.click(".lab-sg");
+            await page.waitForSelector(".lab-tabs", { timeout: 30000 });
+            await page.waitForFunction(() => !document.querySelector(".lab-tab-body .lab-loading"), null, { timeout: 30000 });
+            await shot("13-ohtani-card");
+            console.log("ERRORS:", JSON.stringify(errors.slice(0, 15), null, 1));
+            await browser.close();
+          })().catch((e) => { console.error("FAILED", e); process.exit(1); });
+          JS
+          node shot.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-shots
+          path: /tmp/shots
+          retention-days: 3

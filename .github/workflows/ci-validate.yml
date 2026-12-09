@@ -10,6 +10,7 @@ on:
       - "scripts/**"
       - "requirements.txt"
       - "docs/index.html"
+      - "docs/mlb-lab.js"
       - "docs/teams.json"
       - "docs/fa2027.json"
       - "docs/foreign2027.json"
@@ -62,4 +63,5 @@ jobs:
             fs.writeFileSync("/tmp/dashboard_check.js", m[1], "utf8");
           '
           node --check /tmp/dashboard_check.js
+          node --check docs/mlb-lab.js
           echo "[OK] docs/index.html inline JavaScript syntax passed."

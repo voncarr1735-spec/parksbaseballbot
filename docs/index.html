@@ -252,6 +252,25 @@
       margin-bottom: 14px;
     }
 
+    .tabs.five-col {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .tabs.five-col .tab-btn {
+      font-size: 0.74rem;
+      padding: 9px 2px;
+      gap: 2px;
+    }
+
+    @media (max-width: 420px) {
+      .tabs.five-col .tab-count { display: none; }
+    }
+
+    .tab-btn.lab-tab.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
     .tabs.three-col {
       grid-template-columns: repeat(3, 1fr);
     }
@@ -1407,6 +1426,9 @@
       <button class="tab-btn fa-tab" id="fa-tab-btn" data-league="FA2027" type="button">
         🔥 스토브 <span class="tab-count" id="count-FA2027">22</span>
       </button>
+      <button class="tab-btn lab-tab" id="lab-tab-btn" data-league="MLBLAB" type="button" title="MLB 기록실">
+        📈 기록실
+      </button>
     </nav>
 
     <section class="strip" id="score-strip" aria-label="경기 및 캠프 현황"></section>
@@ -1459,6 +1481,8 @@
       <section class="club-cards hidden" id="foreign-cards"></section>
       <section class="fa-footnote" id="fa-footnote"></section>
     </div>
+
+    <div id="mlb-lab-view" class="hidden" aria-live="polite"></div>
 
     <p class="section-label">바로가기</p>
     <section class="portal-grid">
@@ -1868,7 +1892,7 @@
 
     function renderRecords() {
       const panel = document.getElementById("records-panel");
-      const rec = state.league === "FA2027" ? null : getRecords();
+      const rec = state.league === "FA2027" || state.league === "MLBLAB" ? null : getRecords();
       panel.classList.toggle("hidden", !rec);
       if (!rec) return;
 
@@ -2580,7 +2604,7 @@
       const mainTabs = document.getElementById("main-tabs");
       const faTabBtn = document.getElementById("fa-tab-btn");
       faTabBtn.classList.toggle("hidden", !faActive);
-      mainTabs.classList.toggle("three-col", !faActive);
+      mainTabs.classList.toggle("five-col", faActive);
       if (!faActive && state.league === "FA2027") {
         state.league = "KBO";
       }
@@ -2612,12 +2636,17 @@
       }
 
       const isFaTab = state.league === "FA2027";
-      document.getElementById("score-strip").classList.toggle("hidden", isFaTab);
-      document.getElementById("league-view").classList.toggle("hidden", isFaTab);
+      const isLabTab = state.league === "MLBLAB";
+      document.getElementById("score-strip").classList.toggle("hidden", isFaTab || isLabTab);
+      document.getElementById("league-view").classList.toggle("hidden", isFaTab || isLabTab);
       document.getElementById("fa-view").classList.toggle("hidden", !isFaTab);
+      document.getElementById("mlb-lab-view").classList.toggle("hidden", !isLabTab);
+      document.querySelector(".search-wrap").classList.toggle("hidden", isLabTab);
 
       renderRecords();
-      if (isFaTab) {
+      if (isLabTab) {
+        openMlbLab();
+      } else if (isFaTab) {
         renderStoveView();
       } else if (state.data) {
         renderScores();
@@ -2626,6 +2655,43 @@
         renderYouTube();
       }
       rememberSeen();
+    }
+
+    // 📈 MLB 기록실: 탭을 처음 열 때만 docs/mlb-lab.js를 불러와 브라우저에서 MLB 기록을 직접 조회합니다.
+    let mlbLabLoading = null;
+    function openMlbLab() {
+      const root = document.getElementById("mlb-lab-view");
+      if (window.MlbLab) {
+        if (!root.dataset.mounted) {
+          root.dataset.mounted = "1";
+          window.MlbLab.mount(root, {
+            escapeHtml,
+            teamShort: (tid) => {
+              const t = (state.teamsCatalog.MLB || []).find((x) => x.id === tid);
+              return t ? t.short || t.name : "";
+            },
+            favorites: () => new Set(state.favorites || []),
+          });
+        }
+        return;
+      }
+      if (!mlbLabLoading) {
+        root.innerHTML = '<div class="empty-state">📈 MLB 기록실을 불러오는 중…</div>';
+        mlbLabLoading = new Promise((resolve, reject) => {
+          const tag = document.createElement("script");
+          tag.src = "./mlb-lab.js?v=1";
+          tag.onload = resolve;
+          tag.onerror = reject;
+          document.head.appendChild(tag);
+        })
+          .then(() => {
+            if (state.league === "MLBLAB") openMlbLab();
+          })
+          .catch(() => {
+            mlbLabLoading = null;
+            root.innerHTML = '<div class="empty-state">MLB 기록실을 불러오지 못했습니다. 다시 눌러 주세요.</div>';
+          });
+      }
     }
 
     function renderTeamGrid() {
