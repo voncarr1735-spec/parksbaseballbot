@@ -1,150 +1,191 @@
 {
-  "updated_kst": "2026.12.08 (화) 18:09 KST",
-  "updated_iso": "2026-12-08T18:09:11+09:00",
-  "updated_ts": 1796720951,
-  "ai_status": "done",
-  "ai_enabled": true,
-  "ai_briefing": [
-    "KBO에서는 삼성이 전병우와 4년 최대 14억 원에 FA 잔류 계약을 마쳤고, KIA는 아시아쿼터 투수 시라카와와 20만 달러에 재계약했다.",
-    "MLB에서는 더스티 베이커와 브루스 보치 감독이 나란히 명예의 전당에 헌액됐으며, 내년 일본인 빅리거 역대 최다 19명 활약이 전망된다.",
-    "NPB에서는 소프트뱅크가 FA 최대어 모리시타 마사토를 영입하며 오프시즌 FA 10명의 행선지가 모두 결정됐고, 이이지마 마사키 신임 커미셔너가 취임했다."
-  ],
+  "updated_kst": "2026.12.09 (수) 10:09 KST",
+  "updated_iso": "2026-12-09T10:09:37+09:00",
+  "updated_ts": 1796778577,
+  "ai_status": "pending",
+  "ai_enabled": false,
+  "ai_briefing": [],
   "favorite_teams": [],
   "counts": {
-    "KBO": 7,
-    "MLB": 7,
+    "KBO": 8,
+    "MLB": 8,
     "NPB": 8
   },
   "leagues": {
     "KBO": [
       {
-        "title": "삼성, 원태인 이어 전병우와 4년 최대 14억 원 FA 잔류 계약",
+        "title": "“FA는 꿈에도 생각 못했는데...” 2차 드래프트 이적 3년 만에 14억 계약, 우승 내야수 전병우 잡은 삼성",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPc2Y1Yll2bXdsdnpQdlowWlF5dWp3X1cwTkRPaVhLWnV0ZlZEdzlvX1NXUmFBQTlsaHBYSkRDeHVpcVBjcEh2T1pDM0dYcjlDeVc1Y3Y0dVI1cVN1MFdVN0pzUV9RVWVYMFZvN0dDOUJ5S2VFd1d5MHdNODQwRGxoa0xuZw?oc=5",
-        "source": "조선일보",
+        "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5ZZXJkNFZtOHQ1bC1PYkZnZ2xnNUxEWmswSmg0ZHVGcGpveVdNMTVCWWM3SGMxRlZpNHF5YnFMLU5peVRlMzBsYzE0WmtWblo1dGN0TldtNC1aZ1NzNHBycUp1RDY1TXVM0gFsQVVfeXFMTmdIMnYzY1lpRzU3SWtMYS1EUnpqd2lmUWNwWm9hSzEyS0R1Q2xSRWNFMzRsYmhXekEyZFNNUnNXLUd6TUtNXy1JQWt0UXRSOWQxanBMM2hVWGZ1NS02YnhZbEFmdE5HclhDSDdF?oc=5",
+        "source": "더게이트",
         "category": "이적",
         "team_ids": [
           "kbo-samsung"
         ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-08T16:38:00+09:00"
+        "age_label": "23시간 전",
+        "published_iso": "2026-12-08T10:46:16+09:00"
       },
       {
-        "title": "KIA, 아시아쿼터 투수 시라카와와 총액 20만 달러 재계약",
+        "title": "195억 FA 대박에도 잊지 못할 남자가 있다…日 떠나는 우승 동료 향한 원태인의 진심 “언제 어디서든 우린 피자 파워”",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE9Lcnk5ZXFFa1h6bDZOUWR0V0ZvNEFxcVJWMy1HQkcwekNNcjZvdC1NakN1NXU3Z3J5aGNPdlJ2ZTFPZllKUmc5SlpDTkVRX3JTWi1QNUtpNWNIbmllQXU2LXFKZjVDRzNZc3hHVEZhNURSZw?oc=5",
-        "source": "스포츠동아",
+        "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1Jd1Myd3B1T3V5MjBvSmkzTHdGbmw0T3liM1ZhSVN3WFRScDRKaEZSdnZLcE4zc3hRZVVZb1ZFTFNaWFhIQ2Z4Z1dRV2FreUN3dC1qMHllWG5oRGgwVDZMczBwTk11Zjh6X2fSAW9BVV95cUxNVlB3Rk9DU3BXWVRNMnhTSnU5Q2pPTEE1akw4bFk1Mmp6MURjaWNwRWxUVnRaVVhRTXFnWVREYy0zZ3AydFRjNmlueDZPRWw4YkJTQ2xKSGtwcFBEbUhqOW5UT3ZsbXhqYWJGUUNlUEk?oc=5",
+        "source": "머니투데이",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "5시간 전",
+        "published_iso": "2026-12-09T04:46:47+09:00"
+      },
+      {
+        "title": "'푸른 피의 에이스' 원태인 남았다…삼성, 4년 '195억 계약'",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5aSXlEQkc0d05wZURZNjNGWmlvN2xCcXFtRTFCc0ppcjUwazZvbGJiMXhqSmc4VWdsTlFQaXZHVVFMM0NjZjUxQlUyZGtNTFFnM3N4bEhIRUQ?oc=5",
+        "source": "경북신문",
         "category": "이적",
         "team_ids": [
-          "kbo-kia"
+          "kbo-samsung"
         ],
         "is_favorite": false,
         "translated": false,
         "age_label": "5시간 전",
+        "published_iso": "2026-12-09T04:53:29+09:00"
+      },
+      {
+        "title": "‘구자욱의 눈물’...삼성 라이온즈, 한국시리즈 우승하고도 골든글러브 ‘0명’. 이적생 구자욱은 친정에 미안함 전해",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE11MjZoYnBYZDBUVXpBbzFPS3VHNE12bmJjZ0ZIbGtyWERmd2VkSEZYSlJJbGtXbUlRN2JKRkFyNnh2elpuMEVYeFFSMFJoNm9lZ2ZWSjBMTlN4YjFJbmtLakdiMVFmMHVJZ1N3?oc=5",
+        "source": "영남일보",
+        "category": "이적",
+        "team_ids": [
+          "kbo-samsung"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "15시간 전",
+        "published_iso": "2026-12-08T18:55:30+09:00"
+      },
+      {
+        "title": "시라카와 내년에도 챔필 마운드에 오른다!…총액 20만 달러 재계약 [공식발표]",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE9Lcnk5ZXFFa1h6bDZOUWR0V0ZvNEFxcVJWMy1HQkcwekNNcjZvdC1NakN1NXU3Z3J5aGNPdlJ2ZTFPZllKUmc5SlpDTkVRX3JTWi1QNUtpNWNIbmllQXU2LXFKZjVDRzNZc3hHVEZhNURSZw?oc=5",
+        "source": "스포츠동아",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "21시간 전",
         "published_iso": "2026-12-08T12:51:14+09:00"
       },
       {
-        "title": "LG 오스틴, 1루수 골든글러브 수상…외국인 최다 3회 타이",
+        "title": "프로야구 골든글러브… '97%' 김도영·눈물의 구자욱으로 빛났다",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9rSVhBelhWT3lyS0hnNFlMdFFMalNjWmNTRlQzQndjRmQxSi15elZWTlZENEhPNk11Z01RcVgxUXE2SlFZel8tXzBETE9EN0QtSDRjeDNST2J0a1dtOW9EYzRR?oc=5",
-        "source": "미주중앙일보",
+        "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5ocE5JdDA5SGh5NVJvaGRNR2RMN1NjZVo3T1RNcGp3QWc0VHg0M2RxZHhNYnB4QkhQZXc3S25iWU1heVdjc3ltMkctM2o2bmRQXzNhTXIyOEllYTZoU3owZmxMalQ?oc=5",
+        "source": "매일일보",
+        "category": "경기",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-09T08:19:06+09:00"
+      },
+      {
+        "title": "프로야구 KIA 김도영, 국내 선수 최초로 골든글러브·MVP·수비상 석권",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5TNmZPMlMwemFmbnlEWHM3NXJGZGZOSFA1VnFNZjdDX19kenZLUlpjWGFvcjItR2F6ZzBocEV6SXRRb2dqZGZmT0xHWElnbGdrREhSaWtHTXVsT0ZONWk4VkJ2dXBiR19fMTJwektaV181MzQ3emfSAXZBVV95cUxQR0pxNGNxYVpQVjVudnphWWhIRG01ZU53YkNmNkVLaHVTSWhNTV9LOHZhS3RJRFByVGVjei0yYUE0ajFXYXdSbWstS0JVdTQwWUxzOENuSjkwRUJxRGxPUUdZMWtQOWFNMk9WT3FudVFCeVd5V1FB?oc=5",
+        "source": "MBC 뉴스",
         "category": "경기",
         "team_ids": [
-          "kbo-lg"
+          "kbo-kia"
         ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "10분 전",
-        "published_iso": "2026-12-08T17:59:00+09:00"
+        "age_label": "15시간 전",
+        "published_iso": "2026-12-08T19:06:12+09:00"
       },
       {
-        "title": "KT 이강철 감독, 개인 첫 KBO 올해의 감독상 수상",
+        "title": "[오피셜] KIA 광폭 행보! 이번엔 亞 쿼터다!…전상현+김태군 계약→시라카와와 20만 달러 재계약 확정",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBlT1NIQlFtTEZZNm1FZy1vZUdySkc2SWxvbXJvc2RIeFF5QU40NGw3WWhMQnlUYkVsT2hZQ2k5MlRBTGVPWjdOVWVHVXEzNG9VNUtPUWhVblc2WE5zSkp0SFZva21ETXJYcG9BMNIBb0FVX3lxTE90Z0xlZEV5eXIxaF9vejRuX2xRblkyWFJBZGtYdnZ5czJDNm91UFVoVEdzbnBOODdqYjRzTGw1SUVTRjlKWW42d0hWQl9NRFRmQzJpa3R5dTYtaHNLUkZrejdxNnpQNlptZmVYS05wdw?oc=5",
-        "source": "한스경제",
-        "category": "오피셜",
-        "team_ids": [
-          "kbo-kt"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "35분 전",
-        "published_iso": "2026-12-08T17:34:00+09:00"
-      },
-      {
-        "title": "한화 허인서, 16년 만의 새 포수 골든글러브 영예",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFB0ZEN6ZGdOMlEtMC1td1lqMjdvSmQyelpDZU9WWHVLb29fWXBKbDU1UmRMd2pqcmtxQlA5R21sWmlMU2RqU1NuLUNYTk1XVmlNenBRN3ZLZ2JkUWsy?oc=5",
-        "source": "뉴스핌",
-        "category": "경기",
-        "team_ids": [
-          "kbo-hanwha"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "6분 전",
-        "published_iso": "2026-12-08T18:03:00+09:00"
-      },
-      {
-        "title": "두산 곽빈, 2026 KBO 골든글러브 투수 부문 수상",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1fOWNmVjBuRTNUX0tCOVd1YmJmYlhCWUZ1NnJ6UTNIUEdlMU9TbmlBNF8tclo0T3RQX1NEallwN1Frbk1JeU10R3c3R1JSQU9QVTFJdA?oc=5",
-        "source": "이투데이",
-        "category": "경기",
-        "team_ids": [
-          "kbo-doosan"
-        ],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "31분 전",
-        "published_iso": "2026-12-08T17:38:00+09:00"
-      },
-      {
-        "title": "김태군 잡은 KIA, 에이스 네일 잔류 협상 총력",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE93NXpXazdrS1BuazFiR0pFakVUcVRvVzJkTXNiVVprMWtDNzl0NDFhN0ZickFkTm5yOUNUeURBaGJBeEJKeHAzaDJTNUd5MnVmMGVSdUhNaGpfaFBWYWgxMFNqSE1xWE1acFk3ZE1ISQ?oc=5",
-        "source": "전남일보|진일보",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE40T2FCWGlvTVhhV1p3YkE3UjluQU04UXR5U0hRU0RMTmRmNlU4cWswMm41NnB4OFdDQmFBejlmWEZNcUxtVUs0M1R6eWM5MTFMUS1jOGlnb0xKNWRLY1RUYkVIZU5qRXpmWTRKdmRYZEs?oc=5",
+        "source": "SPOTV NEWS",
         "category": "이적",
         "team_ids": [
           "kbo-kia"
         ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "8시간 전",
-        "published_iso": "2026-12-08T09:38:00+09:00"
+        "age_label": "22시간 전",
+        "published_iso": "2026-12-08T11:28:07+09:00"
       }
     ],
     "MLB": [
       {
-        "title": "더스티 베이커·브루스 보치, MLB 명예의 전당 헌액",
-        "original_title": "Dusty Baker, Bruce Bochy Elected To Baseball Hall Of Fame",
-        "link": "https://www.mlbtraderumors.com/2026/12/dusty-baker-bruce-bochy-elected-to-baseball-hall-of-fame.html",
+        "title": "MLB 메일백: 자이언츠, 트레이드 후보, 타이거스, 멘도사 라인",
+        "original_title": "MLB Mailbag: Giants, Trade Candidates, Tigers, The Mendoza Line",
+        "link": "https://www.mlbtraderumors.com/2026/12/mlb-mailbag-giants-trade-candidates-tigers-the-mendoza-line.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [
+          "mlb-sf",
+          "mlb-det"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-09T08:44:10+09:00"
+      },
+      {
+        "title": "NPB 야쿠르트 스왈로우스, 재러드 슈스터 영입",
+        "original_title": "NPB’s Yakult Swallows Sign Jared Shuster",
+        "link": "https://www.mlbtraderumors.com/2026/12/jared-shuster-signs-japan-yakult-swallows.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "8시간 전",
+        "published_iso": "2026-12-09T01:57:15+09:00"
+      },
+      {
+        "title": "마크 나두치(Marc Narducci): 나의 명예의 전당 투표용지",
+        "original_title": "Marc Narducci: My Hall Of Fame Ballot",
+        "link": "https://www.mlbtraderumors.com/2026/12/marc-narducci-my-hall-of-fame-ballot-6.html",
         "source": "MLBTR",
         "category": "오피셜",
         "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "1일 전",
-        "published_iso": "2026-12-07T10:27:46+09:00"
+        "age_label": "4시간 전",
+        "published_iso": "2026-12-09T06:00:37+09:00"
       },
       {
-        "title": "미네소타, 좌완 불펜 스티븐 오커트와 계약",
-        "original_title": "Twins Sign Steven Okert",
-        "link": "https://www.mlbtraderumors.com/2026/12/twins-steven-okert-nearing-deal.html",
+        "title": "원태인 초대형 계약에 日도 놀랐다 \"MLB·NPB 다 포기하고 195억에 삼성 남는다\"",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE14cFQ2N2dMM2RnUWlmYktxdE5tZDIyMzVoendKbkdPeF9ac3ROdzVEN0hKN05BWVR5S1BfQkRNRTl5Q01GMGlVZDNFeDRqbXVvXzM1c1RfdTVrMEYtOU1CRDlpRQ?oc=5",
+        "source": "MHN스포츠",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "15시간 전",
+        "published_iso": "2026-12-08T18:33:24+09:00"
+      },
+      {
+        "title": "KBO KT 위즈, 루이스 소프 영입",
+        "original_title": "KBO’s KT Wiz Sign Lewis Thorpe",
+        "link": "https://www.mlbtraderumors.com/2026/12/kbos-kt-wiz-sign-lewis-thorpe.html",
         "source": "MLBTR",
         "category": "이적",
-        "team_ids": [
-          "mlb-min"
-        ],
+        "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "18시간 전",
-        "published_iso": "2026-12-07T23:43:23+09:00"
+        "age_label": "21시간 전",
+        "published_iso": "2026-12-08T13:01:54+09:00"
       },
       {
-        "title": "애틀랜타, 우완 타일러 주버와 마이너리그 계약",
+        "title": "브레이브스, 타일러 주버, 마이너리그 계약에 합의",
         "original_title": "Braves, Tyler Zuber Agree To Minor League Deal",
         "link": "https://www.mlbtraderumors.com/2026/12/braves-tyler-zuber-agree-to-minor-league-deal.html",
         "source": "MLBTR",
@@ -154,67 +195,63 @@
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "7시간 전",
+        "age_label": "23시간 전",
         "published_iso": "2026-12-08T10:14:00+09:00"
       },
       {
-        "title": "다르빗슈 복귀 시 내년 MLB 일본 선수 역대 최다 19명 활약",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9zQ1dZRV9FYVBoSTBfblUwUmFfRldiQlpBaXU3cnFJWFRyOVFyNWNwRjJNRVdJNGdmcVRrMEtONnlLcVFJZk1jY3BCX2RrUmtVSHBBU2FnUUR2TnpjU0tjbHZKQVlIQjhfMXc?oc=5",
-        "source": "SBS 뉴스",
-        "category": "로스터",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "7시간 전",
-        "published_iso": "2026-12-08T10:50:39+09:00"
-      },
-      {
-        "title": "토론토, 오프시즌 핵심 전력 보강 과제 여전히 남아",
-        "original_title": "The Blue Jays Still Have A Major Need",
-        "link": "https://www.mlbtraderumors.com/2026/12/the-blue-jays-still-have-a-major-need.html",
-        "source": "MLBTR",
-        "category": "주요",
-        "team_ids": [
-          "mlb-tor"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "6시간 전",
-        "published_iso": "2026-12-08T12:03:45+09:00"
-      },
-      {
-        "title": "직장폐쇄 국면 속 샌디에이고 오프시즌 전력 점검",
-        "original_title": "Lockout Spotlight: San Diego Padres",
-        "link": "https://www.mlbtraderumors.com/2026/12/lockout-spotlight-san-diego-padres.html",
-        "source": "MLBTR",
-        "category": "주요",
-        "team_ids": [
-          "mlb-sd"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "9시간 전",
-        "published_iso": "2026-12-08T08:41:16+09:00"
-      },
-      {
-        "title": "리드 디트머스, 직장폐쇄 해제 후 트레이드 시장 최대어 주목",
-        "original_title": "Reid Detmers Will Be The Center Of Attention Post-Lockout",
-        "link": "https://www.mlbtraderumors.com/2026/12/reid-detmers-will-be-the-center-of-attention-post-lockout.html",
-        "source": "MLBTR",
-        "category": "주요",
+        "title": "워리어스 커 코치는 베이커와 보치에게 HOF 고개를 끄덕였다고 외칩니다.",
+        "original_title": "Warriors coach Kerr shouts out Baker, Bochy for HOF nods",
+        "link": "https://www.mlb.com/news/steve-kerr-congratulates-dusty-baker-bruce-bochy-on-hall-of-fame-selection",
+        "source": "MLB.com",
+        "category": "오피셜",
         "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "10시간 전",
-        "published_iso": "2026-12-08T07:45:06+09:00"
+        "age_label": "22시간 전",
+        "published_iso": "2026-12-08T11:26:28+09:00"
+      },
+      {
+        "title": "무역 소문 프론트 오피스 구독자 채팅 내용",
+        "original_title": "Trade Rumors Front Office Subscriber Chat Transcript",
+        "link": "https://www.mlbtraderumors.com/2026/12/trade-rumors-front-office-subscriber-chat-today-3pm-ct-31.html",
+        "source": "MLBTR",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "1일 전",
+        "published_iso": "2026-12-08T06:00:47+09:00"
       }
     ],
     "NPB": [
       {
-        "title": "소프트뱅크, FA 모리시타 마사토 영입…등번호 18번 확정",
-        "original_title": "【FA動向】ソフトバンクが森下暢仁を獲得 背番号『18』に決定 2026年オフFA全10選手の新天地が決定 ＜一覧＞",
-        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1oOVNvYWg1RDdEOEU4RXpsTUl4OFNjVlJMOS1QUENLOHVGTmpBMkRqSVdYN3VBQ3RxZlRHWjBsaDhfV24tbF9fRGFXNllfZk81dGl6Zko5X0pEWTVjSUw4cnIzaUhLLU5BbmhESWUtRWJIZWNoZk80NXlBSnNrNWs?oc=5",
+        "title": "프로야구 현역 드래프트 2026, 오늘 9일에 개최 제5회의 지명 선수·이적처는?",
+        "original_title": "プロ野球現役ドラフト2026、今日9日に開催 第5回の指名選手・移籍先は？",
+        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5fWDBwa0Z1bVhZdDNyWDlFckg4d21QVkxCZEFHeXQxcTQ5b3ZEVDdraVh6T1lQX1lyQ2NXYWxPbDJ6N2luT1J5c3RtZTY4RDJRY0VPeg?oc=5",
+        "source": "ベースボールチャンネル",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "4시간 전",
+        "published_iso": "2026-12-09T06:00:26+09:00"
+      },
+      {
+        "title": "'굿바이 페덱' 삼성 팬들도 아쉽다, 196cm 이 선수 일본으로 떠나서…\"4이닝 퍼펙트 SV→삼성 우승에 기여, 당연히 재계약 희망했다\"",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE11NUs0Qlg3RjdCeEtkN1N3ZE5kOXlLbGttSGRVazdrWHpzNG9nYXRMMlNwS1pVcU5BajdnVlJRUUxnbEtxZGdSZ3Uza3R6eGdhdk4tU2E2R2p1c1hFOGlOWQ?oc=5",
+        "source": "마이데일리",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "8시간 전",
+        "published_iso": "2026-12-09T01:41:00+09:00"
+      },
+      {
+        "title": "【야후 쌀로 화제】 「현역 드래프트로 이적 선수가 활약」 「호크스의 육성 방침과 현 드라의 의의」 - NPB 현역 드래프트의 평가와 과제",
+        "original_title": "【ヤフコメで話題】「現役ドラフトで移籍選手が活躍」「ホークスの育成方針と現ドラの意義」 - NPB現役ドラフトの評価と課題",
+        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9teFREcUp6cjRPaWV0ZVBkd3p0cGhwSkhkQkhQdE9NUlJDRngzYlJvMDhZWEpmeGVtem5PbHlfaXpKbXdEWlNHbjNJeTV5SndBUFdoYWkwQVVrLXBQSDZNRGtuNllXY0h2UHk3eVlrWllPNzlxSkpjekNBN1E3VU0?oc=5",
         "source": "Yahoo!ニュース",
         "category": "이적",
         "team_ids": [
@@ -222,104 +259,117 @@
         ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "6시간 전",
-        "published_iso": "2026-12-08T11:36:00+09:00"
+        "age_label": "38분 전",
+        "published_iso": "2026-12-09T09:30:51+09:00"
       },
       {
-        "title": "한신 이적 나카가와 케이타, \"커리어 하이 달성할 것\"",
-        "original_title": "中川圭太内野手「キャリアハイを」 オリックスからFA移籍―プロ野球・阪神（時事通信）",
-        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1yNnNDZnk4NDNvWDZrNDIyU0JwZE9xajM4a2RHSVBXOTNBSlN3VWlwSWd0U0ZtaWpVQzVTQ00yZ0NSTjRkaHRORldVcm5jcmZXUVhsUE1sQlN1Y0FZREF0VWU3LXhhS044MnpSbDAwTDBkcFVOTkFrMlhnNDU3ejA?oc=5",
-        "source": "Yahoo!ニュース",
+        "title": "원태인 초대형 계약에 日도 놀랐다 \"MLB·NPB 다 포기하고 195억에 삼성 남는다\"",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE14cFQ2N2dMM2RnUWlmYktxdE5tZDIyMzVoendKbkdPeF9ac3ROdzVEN0hKN05BWVR5S1BfQkRNRTl5Q01GMGlVZDNFeDRqbXVvXzM1c1RfdTVrMEYtOU1CRDlpRQ?oc=5",
+        "source": "MHN스포츠",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "15시간 전",
+        "published_iso": "2026-12-08T18:33:24+09:00"
+      },
+      {
+        "title": "프로야구",
+        "original_title": "プロ野球:戸柱恭孝「オリックス優勝のピースに」 FA移籍で抱負",
+        "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTFA0ajk0VVRSbjRsWDJYb2xYU1o0S3hXdUhwajA2SHdEektEMFUzcHdESi1mLTNpUnd5R2pZNGFKRFFEaUZ0WUllNDNwTUNVZllTSmZ0aWRWSmFQRU9mU3RsSl93OU5Cb0RFV1lLMQ?oc=5",
+        "source": "日本経済新聞",
         "category": "이적",
         "team_ids": [
-          "npb-tigers",
           "npb-buffaloes"
         ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "15시간 전",
+        "published_iso": "2026-12-08T18:31:13+09:00"
+      },
+      {
+        "title": "[공식발표] “NPB보다 한국 가고 싶었을지도”→KIA 입단 성공, 결국 재계약까지…시라카와 20만$에 사인 완료",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQVHBoX3YzNGk4WHM5Wm56bVZkRFRvX1RYUk1aYnFNMGhnTDZ0c1BfZDZ5OEVxb09scno1S19MRE1PLWhiNDF5UkJRZXd5bm1iUU9SM0ZYeHNGZEkyQUJWVzFMNXFZUVlDd3ZHbHJ4cjhndXQ4ekhqQkRDZWlZZW5EdjVR?oc=5",
+        "source": "스포탈코리아",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "22시간 전",
+        "published_iso": "2026-12-08T12:00:00+09:00"
+      },
+      {
+        "title": "NPB 전력 밖도 「선수에 대해 가는 것이 근육」 이와시타의 신생강, 독립 L에서도 계속 지탱한 이유…",
+        "original_title": "NPB戦力外も「選手についていくのが筋」 岩下の新生姜、独立Lでも支え続けた理由…来季は韓国「後押ししたい」",
+        "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQSHh6N2lNNzJYSFhQQkhwQjRFQW1HOS1FTzlHLWFFWXk5dXdZVl9McVIwcVR6TUFKRkhTZXR6NEJYY3BHQjFfbFU0NGtkSGZjaUdBWVRZX1NJcjl0OUljeTdBdnp1SkNzWW1yQWl0Um1MZGtBbk4xbUlNREh3Tnp0RTZGT0J5Yk0w?oc=5",
+        "source": "Yahoo!ニュース",
+        "category": "이적",
+        "team_ids": [],
         "is_favorite": false,
         "translated": true,
         "age_label": "1시간 전",
-        "published_iso": "2026-12-08T16:19:08+09:00"
+        "published_iso": "2026-12-09T08:54:19+09:00"
       },
       {
-        "title": "NPB 제16대 커미셔너에 이이지마 마사키 취임",
-        "original_title": "【NPB】第16代コミッショナーに飯島彰己氏が就任 野球界発展へあげた“3つの課題” 現場とのコミュニケーションも重視",
-        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE50Q05oZXVDT3QwSzBNd0U3VnVTbTFXQmJweTZyZUN5dFBhdFR5XzViVGVOcEFQU19kU0RDRng5ZEVCejFrb1ZLWmo1LUlOdHRGM09ySjNkaU9SOTgwdWVMXzlmajM1dWplbDl4cWJyWXVSUGExZkNDSS1vRQ?oc=5",
-        "source": "日テレNEWS NNN",
-        "category": "오피셜",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "11시간 전",
-        "published_iso": "2026-12-08T06:30:00+09:00"
-      },
-      {
-        "title": "오릭스 돈구 유마, 무릎 수술 후 육성선수 계약 체결",
-        "original_title": "【オリックス】育成契約の頓宮裕真「野球人生を左右する１年に」ひざ難手術から復帰の前例つくる",
-        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE80WWwyUmZwR25rcVNia2lvbDZJZy04SjlDTE5Fa3dPb21pUkZtNXF3anprNWxNMlJOQWNoU0l6RWNCbTZ1eEJHSllGRWpsbXFkYlpTa0pFVE1wUEhIeWtTa003UjFBTmNxeEw3T3pMUVPSAXhBVV95cUxQSy1MbGp6NU0wZDNfemViODVzakdPNjZwVFN4OEc1Ni1BcEI3R1lWU3BfazZoZU1MM1hkem5zOFAzMmxNd0NoclFZclZGVXVER2pTVUtOLVVkdnk3TXEybFRyQzVmb01RZjRtdXR1eU9qYjlxaWtmRGU?oc=5",
+        "title": "【야쿠르트】은퇴한 이시카와 마사유키씨가 어드바이저 취임 NPB만으로는 이번 시즌 현역 최다의 통산 188승",
+        "original_title": "【ヤクルト】引退した石川雅規氏がアドバイザー就任　NPBのみでは今季現役最多の通算188勝",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1DQXh4WFhJNGF2N2Z5MWd4TlQ2eVRUaG96dVNIMktodi1rWW55OGVDYUk3LWpKQk9rWXo4MW5JRWk0TjlLb1IzaGh5YTVkTWExWUlYTG5Iam5yc2hqeU1QR3pCaDRxRWRIbWFXVWh4RjTSAXhBVV95cUxOeEFFam5BSmJ4NDNWR3FLZEFzdHF2SEFtUVpyaDYwYlVqWW9oTUxXSzBwdjAtZ1l1RWRuQndkcHJMS1BmVU8tenQtTW5tWEV0QmpfRUQxSnF5OW00b3BaWG1Qd1l5Qm1MQ2pLT0VCRnVQUlFsMDZLLUU?oc=5",
         "source": "日刊スポーツ",
-        "category": "이적",
+        "category": "오피셜",
         "team_ids": [
-          "npb-buffaloes"
+          "npb-swallows"
         ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "2시간 전",
-        "published_iso": "2026-12-08T15:39:30+09:00"
-      },
-      {
-        "title": "NPB 현역 드래프트 9일 개최…대상 선수 주목",
-        "original_title": "【現役ドラフト】９日開催 対象となりえる選手＆過去の指名49選手その後／速報します",
-        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1DYUJFLVRGd3ZLeDJPcDJMWkVSVVF6QnhNUVA1VmNYUlRVN21mSHJwYzBTNW9ybjdpdTNaU2FTUGdvdDF4UXJsNDNzQzI4WFZQR1V2c0l6dGlfd284ckYzOG5Hc3k4ZHQtai1Ldkt5YmE?oc=5",
-        "source": "日刊スポーツ",
-        "category": "오피셜",
-        "team_ids": [],
         "is_favorite": false,
         "translated": true,
         "age_label": "3시간 전",
-        "published_iso": "2026-12-08T14:44:00+09:00"
-      },
-      {
-        "title": "일본 프로야구 선수회, 국내 FA 취득 기간 단축 요구",
-        "original_title": "［プロ野球］FA期間短縮を要望へ プロ野球選手会",
-        "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9ZSllnWFc4WktIU3lqSXMtM3RWeTRWZ1Q3YlVFTHFXS1F5R1kzeXpNRlBaMmJ6cnFsOUpzaGxENW4zdTZ3MEFNYkZxRi02QUgtOWtSY0pseTZMZTFNTmc?oc=5",
-        "source": "沖縄タイムス社",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "14시간 전",
-        "published_iso": "2026-12-08T03:57:00+09:00"
-      },
-      {
-        "title": "히로시마 시마우치, 2000만 엔 삭감된 조건에 계약 갱신",
-        "original_title": "広島の島内は２０００万円減＝プロ野球・契約更改",
-        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE14UE9ES2lId1JZREgwdThmbDlNZWQtQUdDaFl6NUUzZUhvNDlfbVFfS1AtcVZRb2Jld0dMcnlMcDRhRlhUcnIzVGREeWpSeUJSOW00eQ?oc=5",
-        "source": "時事通信ニュース",
-        "category": "이적",
-        "team_ids": [
-          "npb-carp"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "2시간 전",
-        "published_iso": "2026-12-08T15:51:00+09:00"
-      },
-      {
-        "title": "도미니카 출신 28세 강완 투수, NPB 복수 구단 영입 관심",
-        "original_title": "「少なくとも今オフ、NPB複数球団の注目を集めている」ドミニカ共和国出身の28歳剛腕めぐって複数球団が獲得視野か 米記者発信",
-        "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQMl9SQWxtUXFlMF9MT21USC1Sb1JYY2oyUUMwVmlzQ08zTWZSOWpmTno1UExDN2Y5U1RvcDdrNG9SWmdWazZxYk03ZFV6Nk5qVFlFb2ZhODRYTmRtOExRcGxxbWVKYnN5dkNNdjNxdmZlWXkwaEdjU3J5NXNoS1AxWg?oc=5",
-        "source": "ココカラネクスト",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "6시간 전",
-        "published_iso": "2026-12-08T11:41:34+09:00"
+        "published_iso": "2026-12-09T07:00:00+09:00"
       }
     ]
   },
   "youtube": {
     "KBO": [
+      {
+        "title": "안녕하세요 삼성라이온즈 전병우입니다💙",
+        "link": "https://www.youtube.com/watch?v=0TKtSiMLJ78",
+        "channel": "삼성 라이온즈",
+        "team_id": "kbo-samsung",
+        "thumbnail": "https://i.ytimg.com/vi/0TKtSiMLJ78/hqdefault.jpg",
+        "translated": false,
+        "age_label": "12시간 전",
+        "published_iso": "2026-12-08T22:00:18+09:00"
+      },
+      {
+        "title": "이건 내가 골유박이 되기까지의 이야기다",
+        "link": "https://www.youtube.com/watch?v=MykvthNfQ0w",
+        "channel": "SSG 랜더스",
+        "team_id": "kbo-ssg",
+        "thumbnail": "https://i.ytimg.com/vi/MykvthNfQ0w/hqdefault.jpg",
+        "translated": false,
+        "age_label": "12시간 전",
+        "published_iso": "2026-12-08T22:00:07+09:00"
+      },
+      {
+        "title": "'서하 아버님' 만났습니다 l 스몰토크 with 승민재⭐️",
+        "link": "https://www.youtube.com/watch?v=GP2iyemztNU",
+        "channel": "롯데 자이언츠",
+        "team_id": "kbo-lotte",
+        "thumbnail": "https://i.ytimg.com/vi/GP2iyemztNU/hqdefault.jpg",
+        "translated": false,
+        "age_label": "13시간 전",
+        "published_iso": "2026-12-08T21:00:28+09:00"
+      },
+      {
+        "title": "골든글러브를 품에 안은 힐리어드가 팬들에게 전하는 진심 어린 소감🏆",
+        "link": "https://www.youtube.com/shorts/nV_gt03WqIM",
+        "channel": "KT 위즈",
+        "team_id": "kbo-kt",
+        "thumbnail": "https://i.ytimg.com/vi/nV_gt03WqIM/hqdefault.jpg",
+        "translated": false,
+        "age_label": "15시간 전",
+        "published_iso": "2026-12-08T18:44:18+09:00"
+      },
       {
         "title": "다시 나아가기 위해 마주한 시간",
         "link": "https://www.youtube.com/shorts/cFR6VEGupTg",
@@ -327,7 +377,7 @@
         "team_id": "kbo-lg",
         "thumbnail": "https://i.ytimg.com/vi/cFR6VEGupTg/hqdefault.jpg",
         "translated": false,
-        "age_label": "1분 전",
+        "age_label": "16시간 전",
         "published_iso": "2026-12-08T18:08:28+09:00"
       },
       {
@@ -337,7 +387,7 @@
         "team_id": "kbo-nc",
         "thumbnail": "https://i.ytimg.com/vi/bxpM8WNICuM/hqdefault.jpg",
         "translated": false,
-        "age_label": "9분 전",
+        "age_label": "16시간 전",
         "published_iso": "2026-12-08T18:00:04+09:00"
       },
       {
@@ -347,7 +397,7 @@
         "team_id": "kbo-doosan",
         "thumbnail": "https://i.ytimg.com/vi/kQ_1kMDk-oc/hqdefault.jpg",
         "translated": false,
-        "age_label": "27분 전",
+        "age_label": "16시간 전",
         "published_iso": "2026-12-08T17:42:08+09:00"
       },
       {
@@ -357,7 +407,7 @@
         "team_id": "kbo-kia",
         "thumbnail": "https://i.ytimg.com/vi/A-fCbxLrizo/hqdefault.jpg",
         "translated": false,
-        "age_label": "7시간 전",
+        "age_label": "23시간 전",
         "published_iso": "2026-12-08T11:04:39+09:00"
       },
       {
@@ -367,7 +417,7 @@
         "team_id": "kbo-hanwha",
         "thumbnail": "https://i.ytimg.com/vi/mrplhpYvOxY/hqdefault.jpg",
         "translated": false,
-        "age_label": "23시간 전",
+        "age_label": "1일 전",
         "published_iso": "2026-12-07T18:46:39+09:00"
       },
       {
@@ -377,52 +427,72 @@
         "team_id": "kbo-kiwoom",
         "thumbnail": "https://i.ytimg.com/vi/I5nm-1FzncI/hqdefault.jpg",
         "translated": false,
-        "age_label": "23시간 전",
+        "age_label": "1일 전",
         "published_iso": "2026-12-07T18:30:25+09:00"
-      },
-      {
-        "title": "안녕하세요 삼성라이온즈 원태인입니다💙",
-        "link": "https://www.youtube.com/watch?v=GVAMEan2nDI",
-        "channel": "삼성 라이온즈",
-        "team_id": "kbo-samsung",
-        "thumbnail": "https://i.ytimg.com/vi/GVAMEan2nDI/hqdefault.jpg",
-        "translated": false,
-        "age_label": "1일 전",
-        "published_iso": "2026-12-06T22:00:20+09:00"
-      },
-      {
-        "title": "재계약 기념 이이무라 하드털이👏 | 친애하는 팬분들께...💌",
-        "link": "https://www.youtube.com/watch?v=KY_WbcQgAw8",
-        "channel": "롯데 자이언츠",
-        "team_id": "kbo-lotte",
-        "thumbnail": "https://i.ytimg.com/vi/KY_WbcQgAw8/hqdefault.jpg",
-        "translated": false,
-        "age_label": "1일 전",
-        "published_iso": "2026-12-06T21:00:26+09:00"
-      },
-      {
-        "title": "신인 선수들의 원포인트레슨과 배안대결부터 영통 팬미팅까지!ㅣ2026 팬페스티벌 [위즈티비]",
-        "link": "https://www.youtube.com/watch?v=xmDQrDNj0Eg",
-        "channel": "KT 위즈",
-        "team_id": "kbo-kt",
-        "thumbnail": "https://i.ytimg.com/vi/xmDQrDNj0Eg/hqdefault.jpg",
-        "translated": false,
-        "age_label": "3일 전",
-        "published_iso": "2026-12-04T18:30:05+09:00"
-      },
-      {
-        "title": "팬분들이 직접 뽑아주신 스포츠서울 올해의 인기상! 그 주인공은 박성한✨",
-        "link": "https://www.youtube.com/shorts/7KgPzFNaRHk",
-        "channel": "SSG 랜더스",
-        "team_id": "kbo-ssg",
-        "thumbnail": "https://i.ytimg.com/vi/7KgPzFNaRHk/hqdefault.jpg",
-        "translated": false,
-        "age_label": "4일 전",
-        "published_iso": "2026-12-04T18:00:02+09:00"
       }
     ],
     "MLB": [],
     "NPB": [
+      {
+        "title": "【신가입】#나카가와 케이타 선수가 입단회견을 실시했습니다! 등번호는 「8」에 결정! 의욕을 말했습니다!",
+        "link": "https://www.youtube.com/watch?v=a9dcdyJHdaY",
+        "channel": "한신 타이거스",
+        "team_id": "npb-tigers",
+        "thumbnail": "https://i.ytimg.com/vi/a9dcdyJHdaY/hqdefault.jpg",
+        "translated": true,
+        "age_label": "10시간 전",
+        "published_iso": "2026-12-08T23:48:34+09:00"
+      },
+      {
+        "title": "【니와카는 돌아와주세요】 마에다 켄타 선수에 대한 사랑, 확인했습니다. 【고참 팬 결정전】",
+        "link": "https://www.youtube.com/watch?v=0DkSrIEmjEs",
+        "channel": "도호쿠 라쿠텐 골든이글스",
+        "team_id": "npb-eagles",
+        "thumbnail": "https://i.ytimg.com/vi/0DkSrIEmjEs/hqdefault.jpg",
+        "translated": true,
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-08T22:30:18+09:00"
+      },
+      {
+        "title": "고마워요 양대강! 조인 서프라이즈 등장!",
+        "link": "https://www.youtube.com/watch?v=kwx9fCnUUCE",
+        "channel": "요미우리 자이언츠",
+        "team_id": "npb-giants",
+        "thumbnail": "https://i.ytimg.com/vi/kwx9fCnUUCE/hqdefault.jpg",
+        "translated": true,
+        "age_label": "14시간 전",
+        "published_iso": "2026-12-08T19:18:08+09:00"
+      },
+      {
+        "title": "폭주! 난고 추계 캠프 팀 대항 릴레이 대결 🏃‍♂️🔥",
+        "link": "https://www.youtube.com/shorts/GTr6M4kQk50",
+        "channel": "사이타마 세이부 라이온즈",
+        "team_id": "npb-lions",
+        "thumbnail": "https://i.ytimg.com/vi/GTr6M4kQk50/hqdefault.jpg",
+        "translated": true,
+        "age_label": "15시간 전",
+        "published_iso": "2026-12-08T19:08:55+09:00"
+      },
+      {
+        "title": "신입단 선수 발표회의 무대 뒤에 잠입! 시원한 선수들을 카메라가 촬영! 【홍보 카메라】",
+        "link": "https://www.youtube.com/watch?v=GbJE1wl-BTE",
+        "channel": "지바 롯데 마린스",
+        "team_id": "npb-marines",
+        "thumbnail": "https://i.ytimg.com/vi/GbJE1wl-BTE/hqdefault.jpg",
+        "translated": true,
+        "age_label": "15시간 전",
+        "published_iso": "2026-12-08T19:00:39+09:00"
+      },
+      {
+        "title": "호주 쿄 타카 선수에게 1 분간 질문 코너 ✨",
+        "link": "https://www.youtube.com/shorts/dw5p9qUJJ-s",
+        "channel": "오릭스 버펄로스",
+        "team_id": "npb-buffaloes",
+        "thumbnail": "https://i.ytimg.com/vi/dw5p9qUJJ-s/hqdefault.jpg",
+        "translated": true,
+        "age_label": "16시간 전",
+        "published_iso": "2026-12-08T18:01:28+09:00"
+      },
       {
         "title": "【팬 감사 데이 2026】 무대 뒤까지 대공개! !",
         "link": "https://www.youtube.com/watch?v=CIHxYamIxEQ",
@@ -430,38 +500,8 @@
         "team_id": "npb-carp",
         "thumbnail": "https://i.ytimg.com/vi/CIHxYamIxEQ/hqdefault.jpg",
         "translated": true,
-        "age_label": "9분 전",
+        "age_label": "16시간 전",
         "published_iso": "2026-12-08T18:00:02+09:00"
-      },
-      {
-        "title": "WEIGHT TRAINING~고치에서의 선수들에게 밀착~",
-        "link": "https://www.youtube.com/shorts/kETOLXaj6ZE",
-        "channel": "오릭스 버펄로스",
-        "team_id": "npb-buffaloes",
-        "thumbnail": "https://i.ytimg.com/vi/kETOLXaj6ZE/hqdefault.jpg",
-        "translated": true,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-08T17:03:23+09:00"
-      },
-      {
-        "title": "【신입단 회견】2027년의 신인 9선수들이 회견에 임했습니다! 처음 유니폼에 긴장하면서도 프로에서의 포부를 당당하게 말해 주었습니다!",
-        "link": "https://www.youtube.com/watch?v=v0RypnCxmK8",
-        "channel": "한신 타이거스",
-        "team_id": "npb-tigers",
-        "thumbnail": "https://i.ytimg.com/vi/v0RypnCxmK8/hqdefault.jpg",
-        "translated": true,
-        "age_label": "17시간 전",
-        "published_iso": "2026-12-08T00:58:22+09:00"
-      },
-      {
-        "title": "조지 환희! 팬페스타에서 꿈의 공연!",
-        "link": "https://www.youtube.com/watch?v=21DnoI72LtE",
-        "channel": "요미우리 자이언츠",
-        "team_id": "npb-giants",
-        "thumbnail": "https://i.ytimg.com/vi/21DnoI72LtE/hqdefault.jpg",
-        "translated": true,
-        "age_label": "20시간 전",
-        "published_iso": "2026-12-07T21:19:37+09:00"
       },
       {
         "title": "【생 전달】2027년도 신입단 선수 회견",
@@ -474,23 +514,13 @@
         "published_iso": "2026-12-07T13:53:33+09:00"
       },
       {
-        "title": "Marines Monday Radio Season3 -#27 이것이 내 루틴-",
-        "link": "https://www.youtube.com/watch?v=XBwspKqWNfU",
-        "channel": "지바 롯데 마린스",
-        "team_id": "npb-marines",
-        "thumbnail": "https://i.ytimg.com/vi/XBwspKqWNfU/hqdefault.jpg",
-        "translated": true,
-        "age_label": "1일 전",
-        "published_iso": "2026-12-07T12:15:30+09:00"
-      },
-      {
         "title": "신입단 선수 발표 회견의 무대 뒤 📹 유니폼 착용에 접근",
         "link": "https://www.youtube.com/watch?v=5EiS8wUWhkk",
         "channel": "주니치 드래건스",
         "team_id": "npb-dragons",
         "thumbnail": "https://i.ytimg.com/vi/5EiS8wUWhkk/hqdefault.jpg",
         "translated": true,
-        "age_label": "1일 전",
+        "age_label": "2일 전",
         "published_iso": "2026-12-06T19:00:07+09:00"
       },
       {
@@ -502,26 +532,6 @@
         "translated": true,
         "age_label": "2일 전",
         "published_iso": "2026-12-06T18:00:37+09:00"
-      },
-      {
-        "title": "【이미 개성이 풍부하다】 두근두근이 멈추지 않는 신인들 🦅🔰💓",
-        "link": "https://www.youtube.com/shorts/nLWFd1o1Kxo",
-        "channel": "도호쿠 라쿠텐 골든이글스",
-        "team_id": "npb-eagles",
-        "thumbnail": "https://i.ytimg.com/vi/nLWFd1o1Kxo/hqdefault.jpg",
-        "translated": true,
-        "age_label": "2일 전",
-        "published_iso": "2026-12-06T18:00:18+09:00"
-      },
-      {
-        "title": "【캠프지를 귀에서도 즐기세요】 이즈의 기념품으로 ASMR에 도전!",
-        "link": "https://www.youtube.com/watch?v=d9lGBtP9dpk",
-        "channel": "사이타마 세이부 라이온즈",
-        "team_id": "npb-lions",
-        "thumbnail": "https://i.ytimg.com/vi/d9lGBtP9dpk/hqdefault.jpg",
-        "translated": true,
-        "age_label": "2일 전",
-        "published_iso": "2026-12-06T18:00:17+09:00"
       },
       {
         "title": "【팬 감사 DAY2026】선수 카메라 발동! 무대 뒤에서 보여준 선수들의 모습",
@@ -546,9 +556,5325 @@
     ]
   },
   "scores": {
-    "MLB": [],
     "KBO": [],
+    "MLB": [],
     "NPB": []
+  },
+  "records": {
+    "KBO": {
+      "season": "2026",
+      "standings": [
+        {
+          "name": "KBO 리그",
+          "columns": [
+            "경기",
+            "승",
+            "패",
+            "무",
+            "승률",
+            "게임차",
+            "최근10",
+            "연속",
+            "홈",
+            "원정",
+            "타율",
+            "홈런",
+            "득점",
+            "평자"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "삼성",
+              "team_id": "kbo-samsung",
+              "cells": [
+                "144",
+                "83",
+                "58",
+                "3",
+                "0.589",
+                "8",
+                "4승6패",
+                "4패",
+                "43-1-29",
+                "40-2-29",
+                "0.273",
+                "140",
+                "806",
+                "4.31"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "KT",
+              "team_id": "kbo-kt",
+              "cells": [
+                "144",
+                "90",
+                "49",
+                "5",
+                "0.647",
+                "0",
+                "9승1무0패",
+                "10승",
+                "45-2-24",
+                "45-3-25",
+                "0.286",
+                "121",
+                "825",
+                "4.14"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "KIA",
+              "team_id": "kbo-kia",
+              "cells": [
+                "144",
+                "79",
+                "63",
+                "2",
+                "0.556",
+                "12.5",
+                "7승3패",
+                "1승",
+                "42-2-29",
+                "37-0-34",
+                "0.271",
+                "174",
+                "769",
+                "4.27"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "LG",
+              "team_id": "kbo-lg",
+              "cells": [
+                "144",
+                "78",
+                "65",
+                "1",
+                "0.545",
+                "14",
+                "3승7패",
+                "1패",
+                "42-0-31",
+                "36-1-34",
+                "0.264",
+                "136",
+                "723",
+                "4.81"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "두산",
+              "team_id": "kbo-doosan",
+              "cells": [
+                "144",
+                "73",
+                "66",
+                "5",
+                "0.525",
+                "17",
+                "6승4패",
+                "2패",
+                "40-3-28",
+                "33-2-38",
+                "0.267",
+                "114",
+                "688",
+                "3.86"
+              ]
+            },
+            {
+              "rank": "6",
+              "team": "SSG",
+              "team_id": "kbo-ssg",
+              "cells": [
+                "144",
+                "65",
+                "74",
+                "5",
+                "0.468",
+                "25",
+                "7승3패",
+                "1패",
+                "34-4-33",
+                "31-1-41",
+                "0.259",
+                "143",
+                "706",
+                "5.16"
+              ]
+            },
+            {
+              "rank": "7",
+              "team": "롯데",
+              "team_id": "kbo-lotte",
+              "cells": [
+                "144",
+                "64",
+                "77",
+                "3",
+                "0.454",
+                "27",
+                "4승1무5패",
+                "2승",
+                "29-0-42",
+                "35-3-35",
+                "0.272",
+                "113",
+                "679",
+                "4.72"
+              ]
+            },
+            {
+              "rank": "8",
+              "team": "NC",
+              "team_id": "kbo-nc",
+              "cells": [
+                "144",
+                "64",
+                "78",
+                "2",
+                "0.451",
+                "27.5",
+                "2승8패",
+                "1승",
+                "32-0-41",
+                "32-2-37",
+                "0.270",
+                "134",
+                "719",
+                "4.79"
+              ]
+            },
+            {
+              "rank": "9",
+              "team": "한화",
+              "team_id": "kbo-hanwha",
+              "cells": [
+                "144",
+                "57",
+                "83",
+                "4",
+                "0.407",
+                "33.5",
+                "3승7패",
+                "2패",
+                "27-3-41",
+                "30-1-42",
+                "0.273",
+                "176",
+                "821",
+                "5.26"
+              ]
+            },
+            {
+              "rank": "10",
+              "team": "키움",
+              "team_id": "kbo-kiwoom",
+              "cells": [
+                "144",
+                "50",
+                "90",
+                "4",
+                "0.357",
+                "40.5",
+                "5승5패",
+                "1승",
+                "28-2-43",
+                "22-2-47",
+                "0.244",
+                "115",
+                "565",
+                "5.30"
+              ]
+            }
+          ]
+        }
+      ],
+      "leaders": [
+        {
+          "name": "",
+          "hitting": [
+            {
+              "cat": "타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "구자욱",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "0.371"
+                },
+                {
+                  "rank": 2,
+                  "name": "레이예스",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "0.363"
+                },
+                {
+                  "rank": 3,
+                  "name": "최원준",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "0.356"
+                },
+                {
+                  "rank": 4,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "0.331"
+                },
+                {
+                  "rank": 5,
+                  "name": "박성한",
+                  "team": "SSG",
+                  "team_id": "kbo-ssg",
+                  "value": "0.330"
+                }
+              ]
+            },
+            {
+              "cat": "홈런",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "김도영",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "45"
+                },
+                {
+                  "rank": 2,
+                  "name": "힐리어드",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "44"
+                },
+                {
+                  "rank": 3,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "41"
+                },
+                {
+                  "rank": 4,
+                  "name": "강백호",
+                  "team": "한화",
+                  "team_id": "kbo-hanwha",
+                  "value": "34"
+                },
+                {
+                  "rank": 5,
+                  "name": "나성범",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "31"
+                }
+              ]
+            },
+            {
+              "cat": "타점",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "힐리어드",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "139"
+                },
+                {
+                  "rank": 2,
+                  "name": "디아즈",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "129"
+                },
+                {
+                  "rank": 3,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "127"
+                },
+                {
+                  "rank": 4,
+                  "name": "강백호",
+                  "team": "한화",
+                  "team_id": "kbo-hanwha",
+                  "value": "118"
+                },
+                {
+                  "rank": 4,
+                  "name": "김도영",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "118"
+                }
+              ]
+            },
+            {
+              "cat": "안타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "레이예스",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "211"
+                },
+                {
+                  "rank": 2,
+                  "name": "최원준",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "208"
+                },
+                {
+                  "rank": 3,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "180"
+                },
+                {
+                  "rank": 4,
+                  "name": "박성한",
+                  "team": "SSG",
+                  "team_id": "kbo-ssg",
+                  "value": "175"
+                },
+                {
+                  "rank": 5,
+                  "name": "힐리어드",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "171"
+                }
+              ]
+            },
+            {
+              "cat": "득점",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "최원준",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "125"
+                },
+                {
+                  "rank": 2,
+                  "name": "김도영",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "120"
+                },
+                {
+                  "rank": 3,
+                  "name": "힐리어드",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "116"
+                },
+                {
+                  "rank": 4,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "114"
+                },
+                {
+                  "rank": 5,
+                  "name": "노시환",
+                  "team": "한화",
+                  "team_id": "kbo-hanwha",
+                  "value": "97"
+                },
+                {
+                  "rank": 5,
+                  "name": "김지찬",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "97"
+                }
+              ]
+            },
+            {
+              "cat": "도루",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "황성빈",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "55"
+                },
+                {
+                  "rank": 2,
+                  "name": "박민우",
+                  "team": "NC",
+                  "team_id": "kbo-nc",
+                  "value": "50"
+                },
+                {
+                  "rank": 3,
+                  "name": "박해민",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "42"
+                },
+                {
+                  "rank": 4,
+                  "name": "박찬호",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "33"
+                },
+                {
+                  "rank": 5,
+                  "name": "김주원",
+                  "team": "NC",
+                  "team_id": "kbo-nc",
+                  "value": "30"
+                }
+              ]
+            },
+            {
+              "cat": "출루율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "구자욱",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "0.458"
+                },
+                {
+                  "rank": 2,
+                  "name": "최원준",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "0.434"
+                },
+                {
+                  "rank": 3,
+                  "name": "박성한",
+                  "team": "SSG",
+                  "team_id": "kbo-ssg",
+                  "value": "0.429"
+                },
+                {
+                  "rank": 4,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "0.427"
+                },
+                {
+                  "rank": 5,
+                  "name": "김도영",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "0.413"
+                }
+              ]
+            },
+            {
+              "cat": "장타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "김도영",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "0.647"
+                },
+                {
+                  "rank": 2,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "0.635"
+                },
+                {
+                  "rank": 3,
+                  "name": "힐리어드",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "0.593"
+                },
+                {
+                  "rank": 4,
+                  "name": "구자욱",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "0.581"
+                },
+                {
+                  "rank": 5,
+                  "name": "한동희",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "0.544"
+                }
+              ]
+            },
+            {
+              "cat": "OPS",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "1.062"
+                },
+                {
+                  "rank": 2,
+                  "name": "김도영",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "1.060"
+                },
+                {
+                  "rank": 3,
+                  "name": "구자욱",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "1.039"
+                },
+                {
+                  "rank": 4,
+                  "name": "힐리어드",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "0.967"
+                },
+                {
+                  "rank": 5,
+                  "name": "레이예스",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "0.937"
+                }
+              ]
+            },
+            {
+              "cat": "루타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "345"
+                },
+                {
+                  "rank": 2,
+                  "name": "힐리어드",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "333"
+                },
+                {
+                  "rank": 3,
+                  "name": "김도영",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "321"
+                },
+                {
+                  "rank": 4,
+                  "name": "레이예스",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "307"
+                },
+                {
+                  "rank": 5,
+                  "name": "최원준",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "284"
+                }
+              ]
+            },
+            {
+              "cat": "2루타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "최원준",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "41"
+                },
+                {
+                  "rank": 2,
+                  "name": "레이예스",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "38"
+                },
+                {
+                  "rank": 3,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "34"
+                },
+                {
+                  "rank": 4,
+                  "name": "디아즈",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "33"
+                },
+                {
+                  "rank": 5,
+                  "name": "김현수",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "32"
+                },
+                {
+                  "rank": 5,
+                  "name": "카스트로",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "32"
+                }
+              ]
+            },
+            {
+              "cat": "볼넷",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "페라자",
+                  "team": "한화",
+                  "team_id": "kbo-hanwha",
+                  "value": "91"
+                },
+                {
+                  "rank": 1,
+                  "name": "박성한",
+                  "team": "SSG",
+                  "team_id": "kbo-ssg",
+                  "value": "91"
+                },
+                {
+                  "rank": 3,
+                  "name": "김도영",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "85"
+                },
+                {
+                  "rank": 4,
+                  "name": "오스틴",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "81"
+                },
+                {
+                  "rank": 5,
+                  "name": "홍창기",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "78"
+                }
+              ]
+            }
+          ],
+          "pitching": [
+            {
+              "cat": "평균자책",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "곽빈",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "2.24"
+                },
+                {
+                  "rank": 2,
+                  "name": "올러",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "3.13"
+                },
+                {
+                  "rank": 3,
+                  "name": "최민석",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "3.20"
+                },
+                {
+                  "rank": 4,
+                  "name": "고영표",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "3.28"
+                },
+                {
+                  "rank": 5,
+                  "name": "네일",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "3.49"
+                }
+              ]
+            },
+            {
+              "cat": "승리",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "임찬규",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "15"
+                },
+                {
+                  "rank": 1,
+                  "name": "고영표",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "15"
+                },
+                {
+                  "rank": 3,
+                  "name": "최민석",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "14"
+                },
+                {
+                  "rank": 4,
+                  "name": "네일",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "13"
+                },
+                {
+                  "rank": 5,
+                  "name": "톨허스트",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "12"
+                },
+                {
+                  "rank": 5,
+                  "name": "구창모",
+                  "team": "NC",
+                  "team_id": "kbo-nc",
+                  "value": "12"
+                },
+                {
+                  "rank": 5,
+                  "name": "양현종",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "12"
+                }
+              ]
+            },
+            {
+              "cat": "세이브",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "김재윤",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "35"
+                },
+                {
+                  "rank": 2,
+                  "name": "손주영",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "31"
+                },
+                {
+                  "rank": 3,
+                  "name": "박영현",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "30"
+                },
+                {
+                  "rank": 4,
+                  "name": "이영하",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "26"
+                },
+                {
+                  "rank": 5,
+                  "name": "조병현",
+                  "team": "SSG",
+                  "team_id": "kbo-ssg",
+                  "value": "24"
+                }
+              ]
+            },
+            {
+              "cat": "홀드",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "스기모토",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "25"
+                },
+                {
+                  "rank": 2,
+                  "name": "이승민",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "23"
+                },
+                {
+                  "rank": 3,
+                  "name": "김민",
+                  "team": "SSG",
+                  "team_id": "kbo-ssg",
+                  "value": "21"
+                },
+                {
+                  "rank": 3,
+                  "name": "김원중",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "21"
+                },
+                {
+                  "rank": 3,
+                  "name": "조상우",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "21"
+                }
+              ]
+            },
+            {
+              "cat": "탈삼진",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "곽빈",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "197"
+                },
+                {
+                  "rank": 2,
+                  "name": "로드리게스",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "186"
+                },
+                {
+                  "rank": 3,
+                  "name": "고영표",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "183"
+                },
+                {
+                  "rank": 4,
+                  "name": "올러",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "180"
+                },
+                {
+                  "rank": 5,
+                  "name": "라일리",
+                  "team": "NC",
+                  "team_id": "kbo-nc",
+                  "value": "162"
+                }
+              ]
+            },
+            {
+              "cat": "WHIP",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "곽빈",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "1.04"
+                },
+                {
+                  "rank": 2,
+                  "name": "올러",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "1.08"
+                },
+                {
+                  "rank": 2,
+                  "name": "고영표",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "1.08"
+                },
+                {
+                  "rank": 4,
+                  "name": "알칸타라",
+                  "team": "키움",
+                  "team_id": "kbo-kiwoom",
+                  "value": "1.11"
+                },
+                {
+                  "rank": 5,
+                  "name": "네일",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "1.16"
+                }
+              ]
+            },
+            {
+              "cat": "승률",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "소형준",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "0.769"
+                },
+                {
+                  "rank": 2,
+                  "name": "최민석",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "0.737"
+                },
+                {
+                  "rank": 3,
+                  "name": "임찬규",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "0.682"
+                },
+                {
+                  "rank": 3,
+                  "name": "고영표",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "0.682"
+                },
+                {
+                  "rank": 5,
+                  "name": "양현종",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "0.667"
+                }
+              ]
+            },
+            {
+              "cat": "이닝",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "네일",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "183"
+                },
+                {
+                  "rank": 2,
+                  "name": "올러",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "178"
+                },
+                {
+                  "rank": 3,
+                  "name": "고영표",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "172 2/3"
+                },
+                {
+                  "rank": 4,
+                  "name": "임찬규",
+                  "team": "LG",
+                  "team_id": "kbo-lg",
+                  "value": "169 2/3"
+                },
+                {
+                  "rank": 5,
+                  "name": "잭로그",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "165 1/3"
+                }
+              ]
+            },
+            {
+              "cat": "QS",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "네일",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "20"
+                },
+                {
+                  "rank": 1,
+                  "name": "곽빈",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "20"
+                },
+                {
+                  "rank": 3,
+                  "name": "올러",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "19"
+                },
+                {
+                  "rank": 4,
+                  "name": "고영표",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "18"
+                },
+                {
+                  "rank": 5,
+                  "name": "후라도",
+                  "team": "삼성",
+                  "team_id": "kbo-samsung",
+                  "value": "17"
+                }
+              ]
+            },
+            {
+              "cat": "피안타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "올러",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "0.204"
+                },
+                {
+                  "rank": 2,
+                  "name": "곽빈",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "0.216"
+                },
+                {
+                  "rank": 3,
+                  "name": "고영표",
+                  "team": "KT",
+                  "team_id": "kbo-kt",
+                  "value": "0.247"
+                },
+                {
+                  "rank": 4,
+                  "name": "네일",
+                  "team": "KIA",
+                  "team_id": "kbo-kia",
+                  "value": "0.252"
+                },
+                {
+                  "rank": 5,
+                  "name": "로드리게스",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "0.253"
+                },
+                {
+                  "rank": 5,
+                  "name": "최민석",
+                  "team": "두산",
+                  "team_id": "kbo-doosan",
+                  "value": "0.253"
+                },
+                {
+                  "rank": 5,
+                  "name": "김진욱",
+                  "team": "롯데",
+                  "team_id": "kbo-lotte",
+                  "value": "0.253"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "MLB": {
+      "season": "2026",
+      "standings": [
+        {
+          "name": "AL 동부",
+          "columns": [
+            "승",
+            "패",
+            "승률",
+            "게임차",
+            "WC차",
+            "최근10",
+            "연속",
+            "홈",
+            "원정",
+            "득점",
+            "실점",
+            "득실"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "탬파베이",
+              "team_id": "mlb-tb",
+              "cells": [
+                "98",
+                "64",
+                ".605",
+                "-",
+                "-",
+                "5-5",
+                "1패",
+                "55-26",
+                "43-38",
+                "736",
+                "650",
+                "+86"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "양키스",
+              "team_id": "mlb-nyy",
+              "cells": [
+                "93",
+                "68",
+                ".578",
+                "4.5",
+                "+9.5",
+                "5-5",
+                "1승",
+                "46-34",
+                "47-34",
+                "739",
+                "601",
+                "+138"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "보스턴",
+              "team_id": "mlb-bos",
+              "cells": [
+                "87",
+                "75",
+                ".537",
+                "11.0",
+                "+3.0",
+                "5-5",
+                "1패",
+                "41-40",
+                "46-35",
+                "689",
+                "611",
+                "+78"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "볼티모어",
+              "team_id": "mlb-bal",
+              "cells": [
+                "79",
+                "82",
+                ".491",
+                "18.5",
+                "4.5",
+                "6-4",
+                "1패",
+                "39-42",
+                "40-40",
+                "718",
+                "739",
+                "-21"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "토론토",
+              "team_id": "mlb-tor",
+              "cells": [
+                "79",
+                "83",
+                ".488",
+                "19.0",
+                "5.0",
+                "4-6",
+                "1승",
+                "42-39",
+                "37-44",
+                "648",
+                "694",
+                "-46"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AL 중부",
+          "columns": [
+            "승",
+            "패",
+            "승률",
+            "게임차",
+            "WC차",
+            "최근10",
+            "연속",
+            "홈",
+            "원정",
+            "득점",
+            "실점",
+            "득실"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "클리블랜드",
+              "team_id": "mlb-cle",
+              "cells": [
+                "85",
+                "77",
+                ".525",
+                "-",
+                "-",
+                "8-2",
+                "1패",
+                "41-40",
+                "44-37",
+                "678",
+                "667",
+                "+11"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "화이트삭스",
+              "team_id": "mlb-cws",
+              "cells": [
+                "84",
+                "78",
+                ".519",
+                "1.0",
+                "-",
+                "7-3",
+                "1승",
+                "48-33",
+                "36-45",
+                "776",
+                "720",
+                "+56"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "미네소타",
+              "team_id": "mlb-min",
+              "cells": [
+                "77",
+                "85",
+                ".475",
+                "8.0",
+                "7.0",
+                "6-4",
+                "1승",
+                "42-39",
+                "35-46",
+                "739",
+                "797",
+                "-58"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "디트로이트",
+              "team_id": "mlb-det",
+              "cells": [
+                "76",
+                "86",
+                ".469",
+                "9.0",
+                "8.0",
+                "4-6",
+                "1패",
+                "42-39",
+                "34-47",
+                "723",
+                "652",
+                "+71"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "캔자스시티",
+              "team_id": "mlb-kc",
+              "cells": [
+                "69",
+                "93",
+                ".426",
+                "16.0",
+                "15.0",
+                "2-8",
+                "1승",
+                "41-40",
+                "28-53",
+                "690",
+                "810",
+                "-120"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AL 서부",
+          "columns": [
+            "승",
+            "패",
+            "승률",
+            "게임차",
+            "WC차",
+            "최근10",
+            "연속",
+            "홈",
+            "원정",
+            "득점",
+            "실점",
+            "득실"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "휴스턴",
+              "team_id": "mlb-hou",
+              "cells": [
+                "81",
+                "81",
+                ".500",
+                "-",
+                "-",
+                "5-5",
+                "2승",
+                "39-42",
+                "42-39",
+                "734",
+                "766",
+                "-32"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "텍사스",
+              "team_id": "mlb-tex",
+              "cells": [
+                "80",
+                "82",
+                ".494",
+                "1.0",
+                "4.0",
+                "4-6",
+                "1패",
+                "45-36",
+                "35-46",
+                "673",
+                "719",
+                "-46"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "시애틀",
+              "team_id": "mlb-sea",
+              "cells": [
+                "76",
+                "86",
+                ".469",
+                "5.0",
+                "8.0",
+                "6-4",
+                "2승",
+                "43-38",
+                "33-48",
+                "664",
+                "722",
+                "-58"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "애슬레틱스",
+              "team_id": "mlb-ath",
+              "cells": [
+                "64",
+                "98",
+                ".395",
+                "17.0",
+                "20.0",
+                "3-7",
+                "2패",
+                "32-49",
+                "32-49",
+                "699",
+                "937",
+                "-238"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "에인절스",
+              "team_id": "mlb-laa",
+              "cells": [
+                "62",
+                "100",
+                ".383",
+                "19.0",
+                "22.0",
+                "4-6",
+                "2패",
+                "34-47",
+                "28-53",
+                "655",
+                "752",
+                "-97"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "NL 동부",
+          "columns": [
+            "승",
+            "패",
+            "승률",
+            "게임차",
+            "WC차",
+            "최근10",
+            "연속",
+            "홈",
+            "원정",
+            "득점",
+            "실점",
+            "득실"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "애틀랜타",
+              "team_id": "mlb-atl",
+              "cells": [
+                "94",
+                "68",
+                ".580",
+                "-",
+                "-",
+                "5-5",
+                "1패",
+                "52-29",
+                "42-39",
+                "742",
+                "626",
+                "+116"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "필라델피아",
+              "team_id": "mlb-phi",
+              "cells": [
+                "88",
+                "74",
+                ".543",
+                "6.0",
+                "-",
+                "4-6",
+                "1승",
+                "43-38",
+                "45-36",
+                "713",
+                "698",
+                "+15"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "마이애미",
+              "team_id": "mlb-mia",
+              "cells": [
+                "80",
+                "82",
+                ".494",
+                "14.0",
+                "8.0",
+                "5-5",
+                "1승",
+                "47-34",
+                "33-48",
+                "715",
+                "712",
+                "+3"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "워싱턴",
+              "team_id": "mlb-wsh",
+              "cells": [
+                "77",
+                "85",
+                ".475",
+                "17.0",
+                "11.0",
+                "6-4",
+                "1승",
+                "39-42",
+                "38-43",
+                "821",
+                "815",
+                "+6"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "메츠",
+              "team_id": "mlb-nym",
+              "cells": [
+                "74",
+                "88",
+                ".457",
+                "20.0",
+                "14.0",
+                "5-5",
+                "1패",
+                "36-45",
+                "38-43",
+                "699",
+                "731",
+                "-32"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "NL 중부",
+          "columns": [
+            "승",
+            "패",
+            "승률",
+            "게임차",
+            "WC차",
+            "최근10",
+            "연속",
+            "홈",
+            "원정",
+            "득점",
+            "실점",
+            "득실"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "밀워키",
+              "team_id": "mlb-mil",
+              "cells": [
+                "103",
+                "59",
+                ".636",
+                "-",
+                "-",
+                "8-2",
+                "5승",
+                "55-26",
+                "48-33",
+                "832",
+                "618",
+                "+214"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "컵스",
+              "team_id": "mlb-chc",
+              "cells": [
+                "89",
+                "73",
+                ".549",
+                "14.0",
+                "+1.0",
+                "5-5",
+                "1승",
+                "46-35",
+                "43-38",
+                "850",
+                "703",
+                "+147"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "피츠버그",
+              "team_id": "mlb-pit",
+              "cells": [
+                "82",
+                "80",
+                ".506",
+                "21.0",
+                "6.0",
+                "7-3",
+                "1승",
+                "44-37",
+                "38-43",
+                "767",
+                "739",
+                "+28"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "세인트루이스",
+              "team_id": "mlb-stl",
+              "cells": [
+                "77",
+                "85",
+                ".475",
+                "26.0",
+                "11.0",
+                "2-8",
+                "4패",
+                "38-43",
+                "39-42",
+                "720",
+                "749",
+                "-29"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "신시내티",
+              "team_id": "mlb-cin",
+              "cells": [
+                "75",
+                "87",
+                ".463",
+                "28.0",
+                "13.0",
+                "4-6",
+                "1패",
+                "38-43",
+                "37-44",
+                "666",
+                "826",
+                "-160"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "NL 서부",
+          "columns": [
+            "승",
+            "패",
+            "승률",
+            "게임차",
+            "WC차",
+            "최근10",
+            "연속",
+            "홈",
+            "원정",
+            "득점",
+            "실점",
+            "득실"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "다저스",
+              "team_id": "mlb-lad",
+              "cells": [
+                "100",
+                "62",
+                ".617",
+                "-",
+                "-",
+                "8-2",
+                "3승",
+                "51-30",
+                "49-32",
+                "801",
+                "600",
+                "+201"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "샌디에이고",
+              "team_id": "mlb-sd",
+              "cells": [
+                "91",
+                "71",
+                ".562",
+                "9.0",
+                "+3.0",
+                "8-2",
+                "2승",
+                "51-30",
+                "40-41",
+                "722",
+                "681",
+                "+41"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "애리조나",
+              "team_id": "mlb-az",
+              "cells": [
+                "86",
+                "76",
+                ".531",
+                "14.0",
+                "2.0",
+                "6-4",
+                "2패",
+                "45-36",
+                "41-40",
+                "739",
+                "730",
+                "+9"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "샌프란시스코",
+              "team_id": "mlb-sf",
+              "cells": [
+                "65",
+                "97",
+                ".401",
+                "35.0",
+                "23.0",
+                "2-8",
+                "5패",
+                "37-44",
+                "28-53",
+                "669",
+                "760",
+                "-91"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "콜로라도",
+              "team_id": "mlb-col",
+              "cells": [
+                "58",
+                "104",
+                ".358",
+                "42.0",
+                "30.0",
+                "2-8",
+                "1패",
+                "32-49",
+                "26-55",
+                "752",
+                "944",
+                "-192"
+              ]
+            }
+          ]
+        }
+      ],
+      "leaders": [
+        {
+          "name": "",
+          "hitting": [
+            {
+              "cat": "타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Yordan Alvarez",
+                  "team": "휴스턴",
+                  "team_id": "mlb-hou",
+                  "value": ".316"
+                },
+                {
+                  "rank": 2,
+                  "name": "Gabriel Moreno",
+                  "team": "애리조나",
+                  "team_id": "mlb-az",
+                  "value": ".311"
+                },
+                {
+                  "rank": 3,
+                  "name": "Luis Arraez",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": ".310"
+                },
+                {
+                  "rank": 4,
+                  "name": "Chandler Simpson",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": ".306"
+                },
+                {
+                  "rank": 5,
+                  "name": "Otto Lopez",
+                  "team": "마이애미",
+                  "team_id": "mlb-mia",
+                  "value": ".305"
+                }
+              ]
+            },
+            {
+              "cat": "홈런",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Pete Crow-Armstrong",
+                  "team": "컵스",
+                  "team_id": "mlb-chc",
+                  "value": "45"
+                },
+                {
+                  "rank": 1,
+                  "name": "Kyle Schwarber",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": "45"
+                },
+                {
+                  "rank": 3,
+                  "name": "Pete Alonso",
+                  "team": "볼티모어",
+                  "team_id": "mlb-bal",
+                  "value": "43"
+                },
+                {
+                  "rank": 4,
+                  "name": "Yordan Alvarez",
+                  "team": "휴스턴",
+                  "team_id": "mlb-hou",
+                  "value": "42"
+                },
+                {
+                  "rank": 4,
+                  "name": "Junior Caminero",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": "42"
+                }
+              ]
+            },
+            {
+              "cat": "타점",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Alec Burleson",
+                  "team": "세인트루이스",
+                  "team_id": "mlb-stl",
+                  "value": "116"
+                },
+                {
+                  "rank": 2,
+                  "name": "Pete Alonso",
+                  "team": "볼티모어",
+                  "team_id": "mlb-bal",
+                  "value": "113"
+                },
+                {
+                  "rank": 3,
+                  "name": "Sal Stewart",
+                  "team": "신시내티",
+                  "team_id": "mlb-cin",
+                  "value": "112"
+                },
+                {
+                  "rank": 4,
+                  "name": "Pete Crow-Armstrong",
+                  "team": "컵스",
+                  "team_id": "mlb-chc",
+                  "value": "107"
+                },
+                {
+                  "rank": 5,
+                  "name": "CJ Abrams",
+                  "team": "워싱턴",
+                  "team_id": "mlb-wsh",
+                  "value": "106"
+                }
+              ]
+            },
+            {
+              "cat": "안타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Otto Lopez",
+                  "team": "마이애미",
+                  "team_id": "mlb-mia",
+                  "value": "191"
+                },
+                {
+                  "rank": 2,
+                  "name": "Luis Arraez",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": "185"
+                },
+                {
+                  "rank": 3,
+                  "name": "Fernando Tatis Jr.",
+                  "team": "샌디에이고",
+                  "team_id": "mlb-sd",
+                  "value": "181"
+                },
+                {
+                  "rank": 4,
+                  "name": "Yandy Díaz",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": "180"
+                },
+                {
+                  "rank": 5,
+                  "name": "Yordan Alvarez",
+                  "team": "휴스턴",
+                  "team_id": "mlb-hou",
+                  "value": "179"
+                }
+              ]
+            },
+            {
+              "cat": "득점",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Pete Crow-Armstrong",
+                  "team": "컵스",
+                  "team_id": "mlb-chc",
+                  "value": "119"
+                },
+                {
+                  "rank": 2,
+                  "name": "Randy Arozarena",
+                  "team": "시애틀",
+                  "team_id": "mlb-sea",
+                  "value": "113"
+                },
+                {
+                  "rank": 3,
+                  "name": "Miguel Vargas",
+                  "team": "화이트삭스",
+                  "team_id": "mlb-cws",
+                  "value": "106"
+                },
+                {
+                  "rank": 3,
+                  "name": "James Wood",
+                  "team": "워싱턴",
+                  "team_id": "mlb-wsh",
+                  "value": "106"
+                },
+                {
+                  "rank": 5,
+                  "name": "Yordan Alvarez",
+                  "team": "휴스턴",
+                  "team_id": "mlb-hou",
+                  "value": "105"
+                }
+              ]
+            },
+            {
+              "cat": "도루",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Nasim Nuñez",
+                  "team": "워싱턴",
+                  "team_id": "mlb-wsh",
+                  "value": "49"
+                },
+                {
+                  "rank": 2,
+                  "name": "Chandler Simpson",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": "46"
+                },
+                {
+                  "rank": 3,
+                  "name": "Bobby Witt Jr.",
+                  "team": "캔자스시티",
+                  "team_id": "mlb-kc",
+                  "value": "45"
+                },
+                {
+                  "rank": 4,
+                  "name": "Jazz Chisholm Jr.",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": "41"
+                },
+                {
+                  "rank": 4,
+                  "name": "Pete Crow-Armstrong",
+                  "team": "컵스",
+                  "team_id": "mlb-chc",
+                  "value": "41"
+                }
+              ]
+            },
+            {
+              "cat": "출루율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Yordan Alvarez",
+                  "team": "휴스턴",
+                  "team_id": "mlb-hou",
+                  "value": ".432"
+                },
+                {
+                  "rank": 2,
+                  "name": "TJ Rumfield",
+                  "team": "콜로라도",
+                  "team_id": "mlb-col",
+                  "value": ".390"
+                },
+                {
+                  "rank": 3,
+                  "name": "Jake Bauers",
+                  "team": "밀워키",
+                  "team_id": "mlb-mil",
+                  "value": ".389"
+                },
+                {
+                  "rank": 4,
+                  "name": "James Wood",
+                  "team": "워싱턴",
+                  "team_id": "mlb-wsh",
+                  "value": ".388"
+                },
+                {
+                  "rank": 5,
+                  "name": "Gabriel Moreno",
+                  "team": "애리조나",
+                  "team_id": "mlb-az",
+                  "value": ".388"
+                }
+              ]
+            },
+            {
+              "cat": "장타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Yordan Alvarez",
+                  "team": "휴스턴",
+                  "team_id": "mlb-hou",
+                  "value": ".601"
+                },
+                {
+                  "rank": 2,
+                  "name": "Pete Crow-Armstrong",
+                  "team": "컵스",
+                  "team_id": "mlb-chc",
+                  "value": ".570"
+                },
+                {
+                  "rank": 3,
+                  "name": "Ben Rice",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": ".534"
+                },
+                {
+                  "rank": 4,
+                  "name": "Hunter Goodman",
+                  "team": "콜로라도",
+                  "team_id": "mlb-col",
+                  "value": ".529"
+                },
+                {
+                  "rank": 5,
+                  "name": "Rafael Devers",
+                  "team": "샌프란시스코",
+                  "team_id": "mlb-sf",
+                  "value": ".525"
+                }
+              ]
+            },
+            {
+              "cat": "OPS",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Yordan Alvarez",
+                  "team": "휴스턴",
+                  "team_id": "mlb-hou",
+                  "value": "1.033"
+                },
+                {
+                  "rank": 2,
+                  "name": "Pete Crow-Armstrong",
+                  "team": "컵스",
+                  "team_id": "mlb-chc",
+                  "value": ".942"
+                },
+                {
+                  "rank": 3,
+                  "name": "Willson Contreras",
+                  "team": "보스턴",
+                  "team_id": "mlb-bos",
+                  "value": ".902"
+                },
+                {
+                  "rank": 4,
+                  "name": "Ben Rice",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": ".897"
+                },
+                {
+                  "rank": 5,
+                  "name": "James Wood",
+                  "team": "워싱턴",
+                  "team_id": "mlb-wsh",
+                  "value": ".891"
+                }
+              ]
+            },
+            {
+              "cat": "2루타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Bryan Reynolds",
+                  "team": "피츠버그",
+                  "team_id": "mlb-pit",
+                  "value": "40"
+                },
+                {
+                  "rank": 2,
+                  "name": "Wilyer Abreu",
+                  "team": "보스턴",
+                  "team_id": "mlb-bos",
+                  "value": "38"
+                },
+                {
+                  "rank": 3,
+                  "name": "Alec Burleson",
+                  "team": "세인트루이스",
+                  "team_id": "mlb-stl",
+                  "value": "37"
+                },
+                {
+                  "rank": 3,
+                  "name": "Brice Turang",
+                  "team": "밀워키",
+                  "team_id": "mlb-mil",
+                  "value": "37"
+                },
+                {
+                  "rank": 5,
+                  "name": "Rafael Devers",
+                  "team": "샌프란시스코",
+                  "team_id": "mlb-sf",
+                  "value": "36"
+                }
+              ]
+            },
+            {
+              "cat": "3루타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Corbin Carroll",
+                  "team": "애리조나",
+                  "team_id": "mlb-az",
+                  "value": "17"
+                },
+                {
+                  "rank": 2,
+                  "name": "Jake McCarthy",
+                  "team": "콜로라도",
+                  "team_id": "mlb-col",
+                  "value": "13"
+                },
+                {
+                  "rank": 3,
+                  "name": "Otto Lopez",
+                  "team": "마이애미",
+                  "team_id": "mlb-mia",
+                  "value": "9"
+                },
+                {
+                  "rank": 3,
+                  "name": "Geraldo Perdomo",
+                  "team": "애리조나",
+                  "team_id": "mlb-az",
+                  "value": "9"
+                },
+                {
+                  "rank": 5,
+                  "name": "Pete Crow-Armstrong",
+                  "team": "컵스",
+                  "team_id": "mlb-chc",
+                  "value": "8"
+                }
+              ]
+            },
+            {
+              "cat": "볼넷",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Yordan Alvarez",
+                  "team": "휴스턴",
+                  "team_id": "mlb-hou",
+                  "value": "109"
+                },
+                {
+                  "rank": 2,
+                  "name": "Bryce Harper",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": "107"
+                },
+                {
+                  "rank": 2,
+                  "name": "Mike Trout",
+                  "team": "에인절스",
+                  "team_id": "mlb-laa",
+                  "value": "107"
+                },
+                {
+                  "rank": 4,
+                  "name": "Kyle Schwarber",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": "105"
+                },
+                {
+                  "rank": 5,
+                  "name": "James Wood",
+                  "team": "워싱턴",
+                  "team_id": "mlb-wsh",
+                  "value": "102"
+                }
+              ]
+            },
+            {
+              "cat": "루타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Pete Crow-Armstrong",
+                  "team": "컵스",
+                  "team_id": "mlb-chc",
+                  "value": "357"
+                },
+                {
+                  "rank": 2,
+                  "name": "Yordan Alvarez",
+                  "team": "휴스턴",
+                  "team_id": "mlb-hou",
+                  "value": "341"
+                },
+                {
+                  "rank": 3,
+                  "name": "Junior Caminero",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": "323"
+                },
+                {
+                  "rank": 4,
+                  "name": "Pete Alonso",
+                  "team": "볼티모어",
+                  "team_id": "mlb-bal",
+                  "value": "314"
+                },
+                {
+                  "rank": 4,
+                  "name": "Matt Olson",
+                  "team": "애틀랜타",
+                  "team_id": "mlb-atl",
+                  "value": "314"
+                }
+              ]
+            }
+          ],
+          "pitching": [
+            {
+              "cat": "평균자책",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Jacob Misiorowski",
+                  "team": "밀워키",
+                  "team_id": "mlb-mil",
+                  "value": "1.80"
+                },
+                {
+                  "rank": 2,
+                  "name": "Cam Schlittler",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": "1.95"
+                },
+                {
+                  "rank": 3,
+                  "name": "Chris Sale",
+                  "team": "애틀랜타",
+                  "team_id": "mlb-atl",
+                  "value": "2.16"
+                },
+                {
+                  "rank": 4,
+                  "name": "Dylan Cease",
+                  "team": "토론토",
+                  "team_id": "mlb-tor",
+                  "value": "2.40"
+                },
+                {
+                  "rank": 5,
+                  "name": "Yoshinobu Yamamoto",
+                  "team": "다저스",
+                  "team_id": "mlb-lad",
+                  "value": "2.53"
+                }
+              ]
+            },
+            {
+              "cat": "승리",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Sonny Gray",
+                  "team": "보스턴",
+                  "team_id": "mlb-bos",
+                  "value": "18"
+                },
+                {
+                  "rank": 1,
+                  "name": "Cristopher Sánchez",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": "18"
+                },
+                {
+                  "rank": 3,
+                  "name": "Jacob Misiorowski",
+                  "team": "밀워키",
+                  "team_id": "mlb-mil",
+                  "value": "16"
+                },
+                {
+                  "rank": 3,
+                  "name": "Drew Rasmussen",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": "16"
+                },
+                {
+                  "rank": 3,
+                  "name": "Eduardo Rodriguez",
+                  "team": "애리조나",
+                  "team_id": "mlb-az",
+                  "value": "16"
+                }
+              ]
+            },
+            {
+              "cat": "세이브",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Bryan Baker",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": "41"
+                },
+                {
+                  "rank": 1,
+                  "name": "Cade Smith",
+                  "team": "클리블랜드",
+                  "team_id": "mlb-cle",
+                  "value": "41"
+                },
+                {
+                  "rank": 3,
+                  "name": "Mason Miller",
+                  "team": "샌디에이고",
+                  "team_id": "mlb-sd",
+                  "value": "38"
+                },
+                {
+                  "rank": 3,
+                  "name": "Riley O'Brien",
+                  "team": "세인트루이스",
+                  "team_id": "mlb-stl",
+                  "value": "38"
+                },
+                {
+                  "rank": 5,
+                  "name": "David Bednar",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": "35"
+                }
+              ]
+            },
+            {
+              "cat": "홀드",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Kevin Kelly",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": "33"
+                },
+                {
+                  "rank": 1,
+                  "name": "Tyler Rogers",
+                  "team": "토론토",
+                  "team_id": "mlb-tor",
+                  "value": "33"
+                },
+                {
+                  "rank": 3,
+                  "name": "Hunter Gaddis",
+                  "team": "클리블랜드",
+                  "team_id": "mlb-cle",
+                  "value": "32"
+                },
+                {
+                  "rank": 4,
+                  "name": "Dylan Lee",
+                  "team": "애틀랜타",
+                  "team_id": "mlb-atl",
+                  "value": "31"
+                },
+                {
+                  "rank": 5,
+                  "name": "Brent Headrick",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": "29"
+                }
+              ]
+            },
+            {
+              "cat": "탈삼진",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Jacob Misiorowski",
+                  "team": "밀워키",
+                  "team_id": "mlb-mil",
+                  "value": "252"
+                },
+                {
+                  "rank": 2,
+                  "name": "Gavin Williams",
+                  "team": "클리블랜드",
+                  "team_id": "mlb-cle",
+                  "value": "248"
+                },
+                {
+                  "rank": 3,
+                  "name": "Dylan Cease",
+                  "team": "토론토",
+                  "team_id": "mlb-tor",
+                  "value": "239"
+                },
+                {
+                  "rank": 3,
+                  "name": "Cam Schlittler",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": "239"
+                },
+                {
+                  "rank": 5,
+                  "name": "Cristopher Sánchez",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": "231"
+                }
+              ]
+            },
+            {
+              "cat": "WHIP",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Jacob Misiorowski",
+                  "team": "밀워키",
+                  "team_id": "mlb-mil",
+                  "value": "0.80"
+                },
+                {
+                  "rank": 2,
+                  "name": "Yoshinobu Yamamoto",
+                  "team": "다저스",
+                  "team_id": "mlb-lad",
+                  "value": "0.87"
+                },
+                {
+                  "rank": 3,
+                  "name": "Drew Rasmussen",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": "0.91"
+                },
+                {
+                  "rank": 4,
+                  "name": "Cam Schlittler",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": "0.92"
+                },
+                {
+                  "rank": 5,
+                  "name": "Chris Sale",
+                  "team": "애틀랜타",
+                  "team_id": "mlb-atl",
+                  "value": "0.98"
+                }
+              ]
+            },
+            {
+              "cat": "이닝",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Sandy Alcantara",
+                  "team": "마이애미",
+                  "team_id": "mlb-mia",
+                  "value": "214.0"
+                },
+                {
+                  "rank": 2,
+                  "name": "Cristopher Sánchez",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": "207.0"
+                },
+                {
+                  "rank": 3,
+                  "name": "Michael Wacha",
+                  "team": "캔자스시티",
+                  "team_id": "mlb-kc",
+                  "value": "200.2"
+                },
+                {
+                  "rank": 4,
+                  "name": "Cam Schlittler",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": "193.2"
+                },
+                {
+                  "rank": 5,
+                  "name": "Eduardo Rodriguez",
+                  "team": "애리조나",
+                  "team_id": "mlb-az",
+                  "value": "189.2"
+                }
+              ]
+            },
+            {
+              "cat": "9이닝당 탈삼진",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Jacob Misiorowski",
+                  "team": "밀워키",
+                  "team_id": "mlb-mil",
+                  "value": "12.98"
+                },
+                {
+                  "rank": 2,
+                  "name": "Dylan Cease",
+                  "team": "토론토",
+                  "team_id": "mlb-tor",
+                  "value": "12.73"
+                },
+                {
+                  "rank": 3,
+                  "name": "Gavin Williams",
+                  "team": "클리블랜드",
+                  "team_id": "mlb-cle",
+                  "value": "12.11"
+                },
+                {
+                  "rank": 4,
+                  "name": "Jacob deGrom",
+                  "team": "텍사스",
+                  "team_id": "mlb-tex",
+                  "value": "11.12"
+                },
+                {
+                  "rank": 5,
+                  "name": "Cam Schlittler",
+                  "team": "양키스",
+                  "team_id": "mlb-nyy",
+                  "value": "11.11"
+                }
+              ]
+            },
+            {
+              "cat": "K/BB",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Chris Sale",
+                  "team": "애틀랜타",
+                  "team_id": "mlb-atl",
+                  "value": "6.45"
+                },
+                {
+                  "rank": 2,
+                  "name": "Jacob Misiorowski",
+                  "team": "밀워키",
+                  "team_id": "mlb-mil",
+                  "value": "5.73"
+                },
+                {
+                  "rank": 3,
+                  "name": "Drew Rasmussen",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": "5.44"
+                },
+                {
+                  "rank": 4,
+                  "name": "Cristopher Sánchez",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": "5.13"
+                },
+                {
+                  "rank": 5,
+                  "name": "Braxton Ashcraft",
+                  "team": "피츠버그",
+                  "team_id": "mlb-pit",
+                  "value": "4.94"
+                }
+              ]
+            },
+            {
+              "cat": "승률",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "Sonny Gray",
+                  "team": "보스턴",
+                  "team_id": "mlb-bos",
+                  "value": ".783"
+                },
+                {
+                  "rank": 2,
+                  "name": "Jacob Misiorowski",
+                  "team": "밀워키",
+                  "team_id": "mlb-mil",
+                  "value": ".762"
+                },
+                {
+                  "rank": 2,
+                  "name": "Drew Rasmussen",
+                  "team": "탬파베이",
+                  "team_id": "mlb-tb",
+                  "value": ".762"
+                },
+                {
+                  "rank": 4,
+                  "name": "Jesús Luzardo",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": ".737"
+                },
+                {
+                  "rank": 4,
+                  "name": "Zack Wheeler",
+                  "team": "필라델피아",
+                  "team_id": "mlb-phi",
+                  "value": ".737"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "NPB": {
+      "season": "2026",
+      "standings": [
+        {
+          "name": "센트럴",
+          "columns": [
+            "경기",
+            "승",
+            "패",
+            "무",
+            "승률",
+            "게임차",
+            "잔여",
+            "득점",
+            "실점",
+            "홈런",
+            "도루",
+            "타율",
+            "평자",
+            "실책"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "한신",
+              "team_id": "npb-tigers",
+              "cells": [
+                "143",
+                "79",
+                "62",
+                "2",
+                ".560",
+                "-",
+                "0",
+                "518",
+                "439",
+                "125",
+                "75",
+                ".246",
+                "2.79",
+                "75"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "요미우리",
+              "team_id": "npb-giants",
+              "cells": [
+                "143",
+                "76",
+                "64",
+                "3",
+                ".543",
+                "2.5",
+                "0",
+                "486",
+                "444",
+                "103",
+                "99",
+                ".234",
+                "2.80",
+                "65"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "DeNA",
+              "team_id": "npb-baystars",
+              "cells": [
+                "143",
+                "71",
+                "69",
+                "3",
+                ".507",
+                "5",
+                "0",
+                "557",
+                "512",
+                "125",
+                "50",
+                ".246",
+                "3.27",
+                "71"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "히로시마",
+              "team_id": "npb-carp",
+              "cells": [
+                "143",
+                "61",
+                "78",
+                "4",
+                ".439",
+                "9.5",
+                "0",
+                "431",
+                "520",
+                "91",
+                "73",
+                ".223",
+                "3.39",
+                "61"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "야쿠르트",
+              "team_id": "npb-swallows",
+              "cells": [
+                "143",
+                "61",
+                "80",
+                "2",
+                ".433",
+                "1",
+                "0",
+                "449",
+                "568",
+                "83",
+                "98",
+                ".236",
+                "3.68",
+                "81"
+              ]
+            },
+            {
+              "rank": "6",
+              "team": "주니치",
+              "team_id": "npb-dragons",
+              "cells": [
+                "143",
+                "60",
+                "81",
+                "2",
+                ".426",
+                "1",
+                "0",
+                "478",
+                "494",
+                "121",
+                "52",
+                ".228",
+                "3.28",
+                "60"
+              ]
+            }
+          ],
+          "note": "게임차는 바로 위 순위 팀과의 차이"
+        },
+        {
+          "name": "퍼시픽",
+          "columns": [
+            "경기",
+            "승",
+            "패",
+            "무",
+            "승률",
+            "게임차",
+            "잔여",
+            "득점",
+            "실점",
+            "홈런",
+            "도루",
+            "타율",
+            "평자",
+            "실책"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "소프트뱅크",
+              "team_id": "npb-hawks",
+              "cells": [
+                "143",
+                "91",
+                "49",
+                "3",
+                ".650",
+                "-",
+                "0",
+                "707",
+                "452",
+                "162",
+                "77",
+                ".261",
+                "2.88",
+                "53"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "세이부",
+              "team_id": "npb-lions",
+              "cells": [
+                "143",
+                "79",
+                "60",
+                "4",
+                ".568",
+                "11.5",
+                "0",
+                "503",
+                "464",
+                "109",
+                "56",
+                ".244",
+                "2.87",
+                "66"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "닛폰햄",
+              "team_id": "npb-fighters",
+              "cells": [
+                "143",
+                "78",
+                "62",
+                "3",
+                ".557",
+                "1.5",
+                "0",
+                "591",
+                "529",
+                "177",
+                "75",
+                ".248",
+                "3.38",
+                "88"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "오릭스",
+              "team_id": "npb-buffaloes",
+              "cells": [
+                "143",
+                "65",
+                "76",
+                "2",
+                ".461",
+                "13.5",
+                "0",
+                "483",
+                "605",
+                "96",
+                "42",
+                ".241",
+                "3.96",
+                "59"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "지바롯데",
+              "team_id": "npb-marines",
+              "cells": [
+                "143",
+                "63",
+                "77",
+                "3",
+                ".450",
+                "1.5",
+                "0",
+                "492",
+                "586",
+                "131",
+                "45",
+                ".236",
+                "3.84",
+                "59"
+              ]
+            },
+            {
+              "rank": "6",
+              "team": "라쿠텐",
+              "team_id": "npb-eagles",
+              "cells": [
+                "143",
+                "58",
+                "84",
+                "1",
+                ".408",
+                "6",
+                "0",
+                "473",
+                "555",
+                "103",
+                "72",
+                ".239",
+                "3.63",
+                "57"
+              ]
+            }
+          ],
+          "note": "게임차는 바로 위 순위 팀과의 차이"
+        },
+        {
+          "name": "교류전",
+          "columns": [
+            "경기",
+            "승",
+            "패",
+            "무",
+            "승률",
+            "게임차",
+            "잔여",
+            "득점",
+            "실점",
+            "홈런",
+            "도루",
+            "타율",
+            "평자",
+            "실책"
+          ],
+          "rows": [
+            {
+              "rank": "1",
+              "team": "세이부",
+              "team_id": "npb-lions",
+              "cells": [
+                "18",
+                "14",
+                "3",
+                "1",
+                ".824",
+                "-",
+                "0",
+                "66",
+                "31",
+                "10",
+                "12",
+                ".246",
+                "1.53",
+                "5"
+              ]
+            },
+            {
+              "rank": "2",
+              "team": "소프트뱅크",
+              "team_id": "npb-hawks",
+              "cells": [
+                "18",
+                "14",
+                "4",
+                "0",
+                ".778",
+                "0.5",
+                "0",
+                "81",
+                "51",
+                "26",
+                "12",
+                ".258",
+                "2.73",
+                "1"
+              ]
+            },
+            {
+              "rank": "3",
+              "team": "닛폰햄",
+              "team_id": "npb-fighters",
+              "cells": [
+                "18",
+                "14",
+                "4",
+                "0",
+                ".778",
+                "0",
+                "0",
+                "64",
+                "36",
+                "18",
+                "8",
+                ".257",
+                "1.79",
+                "14"
+              ]
+            },
+            {
+              "rank": "4",
+              "team": "요미우리",
+              "team_id": "npb-giants",
+              "cells": [
+                "18",
+                "10",
+                "6",
+                "2",
+                ".625",
+                "3",
+                "0",
+                "61",
+                "52",
+                "14",
+                "15",
+                ".230",
+                "2.74",
+                "4"
+              ]
+            },
+            {
+              "rank": "5",
+              "team": "지바롯데",
+              "team_id": "npb-marines",
+              "cells": [
+                "18",
+                "10",
+                "6",
+                "2",
+                ".625",
+                "0",
+                "0",
+                "61",
+                "65",
+                "14",
+                "5",
+                ".227",
+                "3.40",
+                "5"
+              ]
+            },
+            {
+              "rank": "6",
+              "team": "오릭스",
+              "team_id": "npb-buffaloes",
+              "cells": [
+                "18",
+                "9",
+                "8",
+                "1",
+                ".529",
+                "1.5",
+                "0",
+                "63",
+                "59",
+                "7",
+                "6",
+                ".258",
+                "3.04",
+                "7"
+              ]
+            },
+            {
+              "rank": "7",
+              "team": "주니치",
+              "team_id": "npb-dragons",
+              "cells": [
+                "18",
+                "7",
+                "11",
+                "0",
+                ".389",
+                "2.5",
+                "0",
+                "58",
+                "58",
+                "13",
+                "4",
+                ".220",
+                "3.04",
+                "9"
+              ]
+            },
+            {
+              "rank": "8",
+              "team": "야쿠르트",
+              "team_id": "npb-swallows",
+              "cells": [
+                "18",
+                "6",
+                "11",
+                "1",
+                ".353",
+                "0.5",
+                "0",
+                "43",
+                "70",
+                "9",
+                "11",
+                ".213",
+                "3.27",
+                "15"
+              ]
+            },
+            {
+              "rank": "9",
+              "team": "한신",
+              "team_id": "npb-tigers",
+              "cells": [
+                "18",
+                "6",
+                "12",
+                "0",
+                ".333",
+                "0.5",
+                "0",
+                "51",
+                "59",
+                "10",
+                "11",
+                ".221",
+                "2.80",
+                "13"
+              ]
+            },
+            {
+              "rank": "10",
+              "team": "히로시마",
+              "team_id": "npb-carp",
+              "cells": [
+                "18",
+                "5",
+                "12",
+                "1",
+                ".294",
+                "0.5",
+                "0",
+                "44",
+                "54",
+                "12",
+                "13",
+                ".206",
+                "2.71",
+                "7"
+              ]
+            },
+            {
+              "rank": "11",
+              "team": "DeNA",
+              "team_id": "npb-baystars",
+              "cells": [
+                "18",
+                "5",
+                "13",
+                "0",
+                ".278",
+                "0.5",
+                "0",
+                "65",
+                "87",
+                "14",
+                "3",
+                ".240",
+                "4.76",
+                "10"
+              ]
+            },
+            {
+              "rank": "12",
+              "team": "라쿠텐",
+              "team_id": "npb-eagles",
+              "cells": [
+                "18",
+                "4",
+                "14",
+                "0",
+                ".222",
+                "1",
+                "0",
+                "45",
+                "80",
+                "9",
+                "6",
+                ".214",
+                "4.16",
+                "8"
+              ]
+            }
+          ],
+          "note": "게임차는 바로 위 순위 팀과의 차이"
+        }
+      ],
+      "leaders": [
+        {
+          "name": "센트럴",
+          "hitting": [
+            {
+              "cat": "타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".306"
+                },
+                {
+                  "rank": 2,
+                  "name": "増田",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": ".293"
+                },
+                {
+                  "rank": 3,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".292"
+                },
+                {
+                  "rank": 4,
+                  "name": "中野",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".287"
+                },
+                {
+                  "rank": 5,
+                  "name": "大山",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".285"
+                }
+              ]
+            },
+            {
+              "cat": "홈런",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "39"
+                },
+                {
+                  "rank": 2,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "35"
+                },
+                {
+                  "rank": 3,
+                  "name": "牧",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "30"
+                },
+                {
+                  "rank": 4,
+                  "name": "ダルベック",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "25"
+                },
+                {
+                  "rank": 4,
+                  "name": "細川",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "25"
+                }
+              ]
+            },
+            {
+              "cat": "타점",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "106"
+                },
+                {
+                  "rank": 2,
+                  "name": "大山",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "85"
+                },
+                {
+                  "rank": 3,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "84"
+                },
+                {
+                  "rank": 4,
+                  "name": "ダルベック",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "81"
+                },
+                {
+                  "rank": 5,
+                  "name": "牧",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "75"
+                }
+              ]
+            },
+            {
+              "cat": "안타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "165"
+                },
+                {
+                  "rank": 2,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "152"
+                },
+                {
+                  "rank": 3,
+                  "name": "中野",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "146"
+                },
+                {
+                  "rank": 3,
+                  "name": "大山",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "146"
+                },
+                {
+                  "rank": 5,
+                  "name": "度会",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "129"
+                }
+              ]
+            },
+            {
+              "cat": "득점",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "100"
+                },
+                {
+                  "rank": 2,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "94"
+                },
+                {
+                  "rank": 3,
+                  "name": "牧",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "76"
+                },
+                {
+                  "rank": 4,
+                  "name": "細川",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "71"
+                },
+                {
+                  "rank": 5,
+                  "name": "度会",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "65"
+                }
+              ]
+            },
+            {
+              "cat": "도루",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "岩田",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "39"
+                },
+                {
+                  "rank": 2,
+                  "name": "浦田",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "36"
+                },
+                {
+                  "rank": 3,
+                  "name": "辰見",
+                  "team": "히로시마",
+                  "team_id": "npb-carp",
+                  "value": "28"
+                },
+                {
+                  "rank": 4,
+                  "name": "松本",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "17"
+                },
+                {
+                  "rank": 5,
+                  "name": "三森",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "16"
+                }
+              ]
+            },
+            {
+              "cat": "출루율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".394"
+                },
+                {
+                  "rank": 2,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".383"
+                },
+                {
+                  "rank": 3,
+                  "name": "大山",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".364"
+                },
+                {
+                  "rank": 4,
+                  "name": "牧",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": ".363"
+                },
+                {
+                  "rank": 5,
+                  "name": "サンタナ",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": ".360"
+                }
+              ]
+            },
+            {
+              "cat": "장타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".609"
+                },
+                {
+                  "rank": 2,
+                  "name": "牧",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": ".564"
+                },
+                {
+                  "rank": 3,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".557"
+                },
+                {
+                  "rank": 4,
+                  "name": "ダルベック",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": ".457"
+                },
+                {
+                  "rank": 5,
+                  "name": "大山",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".455"
+                },
+                {
+                  "rank": 5,
+                  "name": "サンタナ",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": ".455"
+                }
+              ]
+            },
+            {
+              "cat": "OPS",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".991"
+                },
+                {
+                  "rank": 2,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".951"
+                },
+                {
+                  "rank": 3,
+                  "name": "牧",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": ".927"
+                },
+                {
+                  "rank": 4,
+                  "name": "大山",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".819"
+                },
+                {
+                  "rank": 5,
+                  "name": "サンタナ",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": ".815"
+                }
+              ]
+            },
+            {
+              "cat": "2루타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "40"
+                },
+                {
+                  "rank": 2,
+                  "name": "佐野",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "32"
+                },
+                {
+                  "rank": 3,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "31"
+                },
+                {
+                  "rank": 4,
+                  "name": "牧",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "28"
+                },
+                {
+                  "rank": 5,
+                  "name": "サンタナ",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "26"
+                }
+              ]
+            },
+            {
+              "cat": "볼넷",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "細川",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "92"
+                },
+                {
+                  "rank": 2,
+                  "name": "森下",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "71"
+                },
+                {
+                  "rank": 3,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "68"
+                },
+                {
+                  "rank": 4,
+                  "name": "サンタナ",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "63"
+                },
+                {
+                  "rank": 5,
+                  "name": "村松",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "62"
+                },
+                {
+                  "rank": 5,
+                  "name": "坂倉",
+                  "team": "히로시마",
+                  "team_id": "npb-carp",
+                  "value": "62"
+                }
+              ]
+            },
+            {
+              "cat": "득점권 타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "牧",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": ".329"
+                },
+                {
+                  "rank": 2,
+                  "name": "松本",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": ".325"
+                },
+                {
+                  "rank": 3,
+                  "name": "坂倉",
+                  "team": "히로시마",
+                  "team_id": "npb-carp",
+                  "value": ".323"
+                },
+                {
+                  "rank": 4,
+                  "name": "佐藤",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".317"
+                },
+                {
+                  "rank": 5,
+                  "name": "度会",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": ".305"
+                }
+              ]
+            }
+          ],
+          "pitching": [
+            {
+              "cat": "평균자책",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "村上",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "1.85"
+                },
+                {
+                  "rank": 2,
+                  "name": "髙橋",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "1.87"
+                },
+                {
+                  "rank": 3,
+                  "name": "井上",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "2.02"
+                },
+                {
+                  "rank": 4,
+                  "name": "山野",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "2.33"
+                },
+                {
+                  "rank": 5,
+                  "name": "柳",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "2.34"
+                }
+              ]
+            },
+            {
+              "cat": "승리",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "髙橋",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "16"
+                },
+                {
+                  "rank": 2,
+                  "name": "山野",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "12"
+                },
+                {
+                  "rank": 2,
+                  "name": "東",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "12"
+                },
+                {
+                  "rank": 4,
+                  "name": "竹丸",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "11"
+                },
+                {
+                  "rank": 5,
+                  "name": "村上",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "10"
+                },
+                {
+                  "rank": 5,
+                  "name": "井上",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "10"
+                },
+                {
+                  "rank": 5,
+                  "name": "大野",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "10"
+                }
+              ]
+            },
+            {
+              "cat": "세이브",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "マルティネス",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "42"
+                },
+                {
+                  "rank": 2,
+                  "name": "松山",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "31"
+                },
+                {
+                  "rank": 3,
+                  "name": "森浦",
+                  "team": "히로시마",
+                  "team_id": "npb-carp",
+                  "value": "27"
+                },
+                {
+                  "rank": 4,
+                  "name": "キハダ",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "21"
+                },
+                {
+                  "rank": 5,
+                  "name": "ドリス",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "19"
+                }
+              ]
+            },
+            {
+              "cat": "홀드",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "田中瑛",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "42"
+                },
+                {
+                  "rank": 2,
+                  "name": "星",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "31"
+                },
+                {
+                  "rank": 3,
+                  "name": "レイノルズ",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "30"
+                },
+                {
+                  "rank": 4,
+                  "name": "吉田",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "27"
+                },
+                {
+                  "rank": 5,
+                  "name": "ハーン",
+                  "team": "히로시마",
+                  "team_id": "npb-carp",
+                  "value": "26"
+                }
+              ]
+            },
+            {
+              "cat": "HP",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "田中瑛",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "45"
+                },
+                {
+                  "rank": 2,
+                  "name": "レイノルズ",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "34"
+                },
+                {
+                  "rank": 3,
+                  "name": "星",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "33"
+                },
+                {
+                  "rank": 4,
+                  "name": "中川虎",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "28"
+                },
+                {
+                  "rank": 4,
+                  "name": "遠藤",
+                  "team": "히로시마",
+                  "team_id": "npb-carp",
+                  "value": "28"
+                },
+                {
+                  "rank": 4,
+                  "name": "ハーン",
+                  "team": "히로시마",
+                  "team_id": "npb-carp",
+                  "value": "28"
+                },
+                {
+                  "rank": 4,
+                  "name": "吉田",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "28"
+                }
+              ]
+            },
+            {
+              "cat": "탈삼진",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "才木",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "175"
+                },
+                {
+                  "rank": 2,
+                  "name": "村上",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "155"
+                },
+                {
+                  "rank": 3,
+                  "name": "山野",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "152"
+                },
+                {
+                  "rank": 4,
+                  "name": "髙橋",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "150"
+                },
+                {
+                  "rank": 5,
+                  "name": "井上",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "146"
+                },
+                {
+                  "rank": 5,
+                  "name": "金丸",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "146"
+                }
+              ]
+            },
+            {
+              "cat": "WHIP",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "髙橋",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "0.88"
+                },
+                {
+                  "rank": 2,
+                  "name": "山野",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "0.95"
+                },
+                {
+                  "rank": 3,
+                  "name": "村上",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "0.97"
+                },
+                {
+                  "rank": 4,
+                  "name": "井上",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "0.98"
+                },
+                {
+                  "rank": 5,
+                  "name": "才木",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "1.00"
+                }
+              ]
+            },
+            {
+              "cat": "이닝",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "村上",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "180.1"
+                },
+                {
+                  "rank": 2,
+                  "name": "山野",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "162.1"
+                },
+                {
+                  "rank": 3,
+                  "name": "東",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "161.1"
+                },
+                {
+                  "rank": 4,
+                  "name": "金丸",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "160.2"
+                },
+                {
+                  "rank": 5,
+                  "name": "髙橋",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "159"
+                }
+              ]
+            },
+            {
+              "cat": "QS",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "村上",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "23"
+                },
+                {
+                  "rank": 2,
+                  "name": "東",
+                  "team": "DeNA",
+                  "team_id": "npb-baystars",
+                  "value": "22"
+                },
+                {
+                  "rank": 3,
+                  "name": "髙橋",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "19"
+                },
+                {
+                  "rank": 3,
+                  "name": "柳",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "19"
+                },
+                {
+                  "rank": 3,
+                  "name": "金丸",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "19"
+                }
+              ]
+            },
+            {
+              "cat": "피안타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "山野",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": ".205"
+                },
+                {
+                  "rank": 2,
+                  "name": "髙橋",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".210"
+                },
+                {
+                  "rank": 3,
+                  "name": "大野",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": ".214"
+                },
+                {
+                  "rank": 4,
+                  "name": "村上",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".215"
+                },
+                {
+                  "rank": 5,
+                  "name": "井上",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": ".216"
+                },
+                {
+                  "rank": 5,
+                  "name": "才木",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": ".216"
+                }
+              ]
+            },
+            {
+              "cat": "9이닝당 탈삼진",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "才木",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "10.23"
+                },
+                {
+                  "rank": 2,
+                  "name": "井上",
+                  "team": "요미우리",
+                  "team_id": "npb-giants",
+                  "value": "8.94"
+                },
+                {
+                  "rank": 3,
+                  "name": "髙橋",
+                  "team": "한신",
+                  "team_id": "npb-tigers",
+                  "value": "8.49"
+                },
+                {
+                  "rank": 4,
+                  "name": "山野",
+                  "team": "야쿠르트",
+                  "team_id": "npb-swallows",
+                  "value": "8.43"
+                },
+                {
+                  "rank": 5,
+                  "name": "金丸",
+                  "team": "주니치",
+                  "team_id": "npb-dragons",
+                  "value": "8.18"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "퍼시픽",
+          "hitting": [
+            {
+              "cat": "타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "レイエス",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": ".313"
+                },
+                {
+                  "rank": 2,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".309"
+                },
+                {
+                  "rank": 3,
+                  "name": "柳田",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".302"
+                },
+                {
+                  "rank": 4,
+                  "name": "牧原大",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".300"
+                },
+                {
+                  "rank": 5,
+                  "name": "西川",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": ".290"
+                }
+              ]
+            },
+            {
+              "cat": "홈런",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "栗原",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "40"
+                },
+                {
+                  "rank": 2,
+                  "name": "山口",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": "38"
+                },
+                {
+                  "rank": 3,
+                  "name": "レイエス",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "32"
+                },
+                {
+                  "rank": 3,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "32"
+                },
+                {
+                  "rank": 5,
+                  "name": "正木",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "28"
+                }
+              ]
+            },
+            {
+              "cat": "타점",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "栗原",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "118"
+                },
+                {
+                  "rank": 2,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "108"
+                },
+                {
+                  "rank": 3,
+                  "name": "レイエス",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "82"
+                },
+                {
+                  "rank": 4,
+                  "name": "山口",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": "81"
+                },
+                {
+                  "rank": 5,
+                  "name": "柳田",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "70"
+                },
+                {
+                  "rank": 5,
+                  "name": "マッカスカー",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": "70"
+                }
+              ]
+            },
+            {
+              "cat": "안타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "西川",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": "155"
+                },
+                {
+                  "rank": 1,
+                  "name": "西川",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "155"
+                },
+                {
+                  "rank": 3,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "151"
+                },
+                {
+                  "rank": 4,
+                  "name": "レイエス",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "149"
+                },
+                {
+                  "rank": 5,
+                  "name": "栗原",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "146"
+                }
+              ]
+            },
+            {
+              "cat": "득점",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "95"
+                },
+                {
+                  "rank": 2,
+                  "name": "栗原",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "88"
+                },
+                {
+                  "rank": 3,
+                  "name": "正木",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "76"
+                },
+                {
+                  "rank": 4,
+                  "name": "周東",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "75"
+                },
+                {
+                  "rank": 5,
+                  "name": "水野",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "73"
+                }
+              ]
+            },
+            {
+              "cat": "도루",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "周東",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "30"
+                },
+                {
+                  "rank": 2,
+                  "name": "庄子",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "22"
+                },
+                {
+                  "rank": 3,
+                  "name": "渡部",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "18"
+                },
+                {
+                  "rank": 4,
+                  "name": "水野",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "16"
+                },
+                {
+                  "rank": 5,
+                  "name": "滝澤",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "13"
+                },
+                {
+                  "rank": 5,
+                  "name": "カナリオ",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "13"
+                },
+                {
+                  "rank": 5,
+                  "name": "五十幡",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "13"
+                }
+              ]
+            },
+            {
+              "cat": "출루율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".431"
+                },
+                {
+                  "rank": 2,
+                  "name": "レイエス",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": ".375"
+                },
+                {
+                  "rank": 3,
+                  "name": "正木",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".372"
+                },
+                {
+                  "rank": 4,
+                  "name": "栗原",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".365"
+                },
+                {
+                  "rank": 5,
+                  "name": "西川",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": ".353"
+                }
+              ]
+            },
+            {
+              "cat": "장타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "山口",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": ".602"
+                },
+                {
+                  "rank": 2,
+                  "name": "レイエス",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": ".571"
+                },
+                {
+                  "rank": 3,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".569"
+                },
+                {
+                  "rank": 4,
+                  "name": "栗原",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".557"
+                },
+                {
+                  "rank": 5,
+                  "name": "正木",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".516"
+                }
+              ]
+            },
+            {
+              "cat": "OPS",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".999"
+                },
+                {
+                  "rank": 2,
+                  "name": "レイエス",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": ".946"
+                },
+                {
+                  "rank": 3,
+                  "name": "山口",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": ".931"
+                },
+                {
+                  "rank": 4,
+                  "name": "栗原",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".922"
+                },
+                {
+                  "rank": 5,
+                  "name": "正木",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".888"
+                }
+              ]
+            },
+            {
+              "cat": "2루타",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "31"
+                },
+                {
+                  "rank": 1,
+                  "name": "水野",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "31"
+                },
+                {
+                  "rank": 1,
+                  "name": "西川",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "31"
+                },
+                {
+                  "rank": 4,
+                  "name": "西川",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": "28"
+                },
+                {
+                  "rank": 4,
+                  "name": "栗原",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "28"
+                }
+              ]
+            },
+            {
+              "cat": "볼넷",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "101"
+                },
+                {
+                  "rank": 2,
+                  "name": "栗原",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "75"
+                },
+                {
+                  "rank": 3,
+                  "name": "正木",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "60"
+                },
+                {
+                  "rank": 4,
+                  "name": "宗",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "56"
+                },
+                {
+                  "rank": 5,
+                  "name": "辰己",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": "55"
+                }
+              ]
+            },
+            {
+              "cat": "득점권 타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "村林",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": ".354"
+                },
+                {
+                  "rank": 2,
+                  "name": "宗",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": ".350"
+                },
+                {
+                  "rank": 3,
+                  "name": "西川",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": ".339"
+                },
+                {
+                  "rank": 4,
+                  "name": "近藤",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": ".338"
+                },
+                {
+                  "rank": 5,
+                  "name": "水野",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": ".336"
+                }
+              ]
+            }
+          ],
+          "pitching": [
+            {
+              "cat": "평균자책",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "平良",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "1.36"
+                },
+                {
+                  "rank": 2,
+                  "name": "隅田",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "2.27"
+                },
+                {
+                  "rank": 3,
+                  "name": "北山",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "2.56"
+                },
+                {
+                  "rank": 4,
+                  "name": "大津",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "2.68"
+                },
+                {
+                  "rank": 5,
+                  "name": "エスピノーザ",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "2.71"
+                }
+              ]
+            },
+            {
+              "cat": "승리",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "北山",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "13"
+                },
+                {
+                  "rank": 1,
+                  "name": "エスピノーザ",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "13"
+                },
+                {
+                  "rank": 3,
+                  "name": "平良",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "12"
+                },
+                {
+                  "rank": 3,
+                  "name": "前田悠",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "12"
+                },
+                {
+                  "rank": 3,
+                  "name": "松本晴",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "12"
+                },
+                {
+                  "rank": 3,
+                  "name": "大津",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "12"
+                },
+                {
+                  "rank": 3,
+                  "name": "加藤貴",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "12"
+                }
+              ]
+            },
+            {
+              "cat": "세이브",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "マチャド",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "35"
+                },
+                {
+                  "rank": 1,
+                  "name": "横山",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": "35"
+                },
+                {
+                  "rank": 1,
+                  "name": "杉山",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "35"
+                },
+                {
+                  "rank": 4,
+                  "name": "柳川",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "30"
+                },
+                {
+                  "rank": 4,
+                  "name": "藤平",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": "30"
+                }
+              ]
+            },
+            {
+              "cat": "홀드",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "椋木",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "33"
+                },
+                {
+                  "rank": 1,
+                  "name": "鈴木",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": "33"
+                },
+                {
+                  "rank": 3,
+                  "name": "松本裕",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "32"
+                },
+                {
+                  "rank": 4,
+                  "name": "篠原",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "31"
+                },
+                {
+                  "rank": 5,
+                  "name": "山﨑",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "25"
+                }
+              ]
+            },
+            {
+              "cat": "HP",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "鈴木",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": "39"
+                },
+                {
+                  "rank": 2,
+                  "name": "松本裕",
+                  "team": "소프트뱅크",
+                  "team_id": "npb-hawks",
+                  "value": "36"
+                },
+                {
+                  "rank": 3,
+                  "name": "椋木",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "35"
+                },
+                {
+                  "rank": 4,
+                  "name": "篠原",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "34"
+                },
+                {
+                  "rank": 5,
+                  "name": "山﨑",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "29"
+                }
+              ]
+            },
+            {
+              "cat": "탈삼진",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "荘司",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": "171"
+                },
+                {
+                  "rank": 2,
+                  "name": "伊藤",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "159"
+                },
+                {
+                  "rank": 3,
+                  "name": "九里",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "150"
+                },
+                {
+                  "rank": 4,
+                  "name": "隅田",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "148"
+                },
+                {
+                  "rank": 5,
+                  "name": "平良",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "141"
+                }
+              ]
+            },
+            {
+              "cat": "WHIP",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "隅田",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "0.95"
+                },
+                {
+                  "rank": 2,
+                  "name": "平良",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "0.96"
+                },
+                {
+                  "rank": 3,
+                  "name": "エスピノーザ",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "1.01"
+                },
+                {
+                  "rank": 4,
+                  "name": "北山",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "1.02"
+                },
+                {
+                  "rank": 5,
+                  "name": "早川",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": "1.03"
+                }
+              ]
+            },
+            {
+              "cat": "이닝",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "伊藤",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "172.2"
+                },
+                {
+                  "rank": 2,
+                  "name": "隅田",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "166.1"
+                },
+                {
+                  "rank": 3,
+                  "name": "九里",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "163.2"
+                },
+                {
+                  "rank": 4,
+                  "name": "荘司",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": "159"
+                },
+                {
+                  "rank": 5,
+                  "name": "早川",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": "153"
+                }
+              ]
+            },
+            {
+              "cat": "QS",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "伊藤",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "19"
+                },
+                {
+                  "rank": 2,
+                  "name": "隅田",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "18"
+                },
+                {
+                  "rank": 2,
+                  "name": "早川",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": "18"
+                },
+                {
+                  "rank": 4,
+                  "name": "平良",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "17"
+                },
+                {
+                  "rank": 4,
+                  "name": "エスピノーザ",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "17"
+                },
+                {
+                  "rank": 4,
+                  "name": "九里",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": "17"
+                }
+              ]
+            },
+            {
+              "cat": "피안타율",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "平良",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": ".185"
+                },
+                {
+                  "rank": 2,
+                  "name": "北山",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": ".212"
+                },
+                {
+                  "rank": 3,
+                  "name": "早川",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": ".215"
+                },
+                {
+                  "rank": 4,
+                  "name": "エスピノーザ",
+                  "team": "오릭스",
+                  "team_id": "npb-buffaloes",
+                  "value": ".218"
+                },
+                {
+                  "rank": 5,
+                  "name": "ジャクソン",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": ".222"
+                }
+              ]
+            },
+            {
+              "cat": "9이닝당 탈삼진",
+              "rows": [
+                {
+                  "rank": 1,
+                  "name": "荘司",
+                  "team": "라쿠텐",
+                  "team_id": "npb-eagles",
+                  "value": "9.68"
+                },
+                {
+                  "rank": 2,
+                  "name": "平良",
+                  "team": "세이부",
+                  "team_id": "npb-lions",
+                  "value": "8.69"
+                },
+                {
+                  "rank": 3,
+                  "name": "北山",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "8.47"
+                },
+                {
+                  "rank": 4,
+                  "name": "ジャクソン",
+                  "team": "지바롯데",
+                  "team_id": "npb-marines",
+                  "value": "8.36"
+                },
+                {
+                  "rank": 5,
+                  "name": "伊藤",
+                  "team": "닛폰햄",
+                  "team_id": "npb-fighters",
+                  "value": "8.29"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   "fa2027": {
     "active": true,
