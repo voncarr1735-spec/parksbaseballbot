@@ -1,4 +1,4 @@
-name: TEMP probe MLB stat catalog + name sources (read-only)
+name: TEMP probe NPB player ids and names (read-only)
 
 on:
   push:
@@ -16,70 +16,36 @@ jobs:
       - name: Probe
         shell: python
         run: |
-          import json, re, html, urllib.request, urllib.parse
+          import re, html, urllib.request
           UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
-          def get(url, timeout=25, headers=None):
-              h = {"User-Agent": UA}; h.update(headers or {})
+          def get(url, timeout=25):
               try:
-                  with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout) as r:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout) as r:
                       return r.status, r.read().decode("utf-8", "replace")
               except Exception as e:
                   return getattr(e, "code", str(e)[:80]), ""
-          def strip(s):
-              return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
-          API = "https://statsapi.mlb.com/api/v1"
-          st, t = get(f"{API}/statTypes"); print("statTypes:", [x.get("displayName") for x in json.loads(t)][:80])
-          st, t = get(f"{API}/situationCodes"); print("\nsitCodes:", [(x.get("code"), x.get("description")) for x in json.loads(t)][:120])
-          for pid, grp in ((808967, "pitching"), (691718, "hitting"), (592450, "hitting")):
-              for q in ("season", "seasonAdvanced", "sabermetrics", "expectedStatistics", "career", "lastXGames&limit=5", "hotColdZones", "vsTeamTotal", "byMonth", "homeAndAway", "winLoss", "rankingsByYear"):
-                  st, t = get(f"{API}/people/{pid}/stats?stats={q}&group={grp}&season=2026")
-                  try:
-                      j = json.loads(t); blk = (j.get("stats") or [{}])[0]; sp = blk.get("splits") or []
-                      stat = sp[0].get("stat", {}) if sp else {}
-                      keys = list(stat.keys()) if isinstance(stat, dict) else []
-                      if q == "hotColdZones" and sp:
-                          keys = [s.get("stat", {}).get("name") for s in sp][:10]
-                      print(f"\n[{pid} {grp} {q}] st={st} splits={len(sp)} keys={keys[:70]}")
-                  except Exception as e:
-                      print(f"\n[{pid} {grp} {q}] st={st} err {e} {t[:120]}")
-          print("\n######## Savant CSV headers")
-          S = "https://baseballsavant.mlb.com/leaderboard"
-          for name, u in (("percentile-rankings batter", f"{S}/percentile-rankings?type=batter&year=2026&csv=true"),
-                          ("percentile-rankings pitcher", f"{S}/percentile-rankings?type=pitcher&year=2026&csv=true"),
-                          ("sprint_speed", f"{S}/sprint_speed?year=2026&position=&team=&min=10&csv=true"),
-                          ("outs_above_average", f"{S}/outs_above_average?type=Fielder&startYear=2026&endYear=2026&split=no&team=&range=year&min=10&pos=&roles=&viz=hide&csv=true"),
-                          ("pitch-arsenal-stats", f"{S}/pitch-arsenal-stats?type=pitcher&pitchType=&year=2026&team=&min=10&csv=true"),
-                          ("pitch-movement", f"{S}/pitch-movement?year=2026&team=&min=q&pitch_type=FF&hand=&x=pitcher_break_x_hidden&z=pitcher_break_z_hidden&csv=true"),
-                          ("bat-tracking", f"{S}/bat-tracking?attackZone=&batSide=&contactType=&count=&dateStart=2026-03-01&dateEnd=2026-11-30&gameType=&isHardHit=&minSwings=q&minGroupSwings=1&pitchHand=&pitchType=&seasonStart=&seasonEnd=&team=&type=batter&csv=true"),
-                          ("expected pitcher", f"{S}/expected_statistics?type=pitcher&year=2026&position=&team=&min=q&csv=true"),
-                          ("statcast pitcher", f"{S}/statcast?type=pitcher&year=2026&position=&team=&min=q&csv=true"),
-                          ("arm-strength", f"{S}/arm-strength?type=player&year=2026&minThrows=50&pos=&team=&csv=true"),
-                          ("catcher framing", f"{S}/catcher-framing?type=catcher&seasonStart=2026&seasonEnd=2026&team=&min=q&sortColumn=rv_tot&sortDirection=desc&csv=true"),
-                          ("custom batter", f"{S}/custom?year=2026&type=batter&filter=&min=q&selections=pa,k_percent,bb_percent,woba,xwoba,sweet_spot_percent,barrel_batted_rate,hard_hit_percent,avg_best_speed,avg_hyper_speed,whiff_percent,swing_percent&chart=false&x=pa&y=pa&r=no&chartType=beeswarm&sort=xwoba&sortDir=desc&csv=true")):
-              st, t = get(u)
-              lines = t.splitlines()
-              print(f"\n[{name}] st={st} rows={len(lines)}")
-              print("   ", (lines[0] if lines else "")[:900])
-          print("\n######## Wikidata ko labels by MLBAM id (P3541)")
-          ids = ["808967", "660271", "592450", "691718", "694973", "808982", "673540", "656941"]
-          q = "SELECT ?mlb ?ko WHERE { VALUES ?mlb { %s } ?p wdt:P3541 ?mlb . OPTIONAL { ?p rdfs:label ?ko FILTER(LANG(?ko)='ko') } }" % " ".join(f'"{i}"' for i in ids)
-          st, t = get("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q), headers={"Accept": "application/sparql-results+json"})
-          print("wikidata", st)
-          try:
-              for b in json.loads(t)["results"]["bindings"]: print("   ", b["mlb"]["value"], b.get("ko", {}).get("value"))
-          except Exception as e: print("  err", e, t[:200])
-          q2 = "SELECT (COUNT(?p) AS ?n) (COUNT(?ko) AS ?nko) WHERE { ?p wdt:P3541 ?mlb . OPTIONAL { ?p rdfs:label ?ko FILTER(LANG(?ko)='ko') } }"
-          st, t = get("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q2), headers={"Accept": "application/sparql-results+json"})
-          print("wikidata totals", st, t[:300])
-          print("\n######## Yahoo NPB stats anchors + player page name")
-          st, t = get("https://baseball.yahoo.co.jp/npb/stats/batter?gameKindId=1&type=hr")
-          print("player links in stats table:", re.findall(r'href="/npb/player/(\d+)/top"[^>]*>([^<]+)<', t)[:6])
-          st, t = get("https://baseball.yahoo.co.jp/npb/player/1961052/top")
-          i = t.find("bb-profile")
-          print("profile ctx:", strip(t[i:i+1500])[:600] if i > 0 else None)
-          print("title:", re.search(r"<title>(.*?)</title>", t, re.S).group(1)[:120] if "<title>" in t else None)
-          for pid in ("1500128", "1700013"):
+          def squash(s): return re.sub(r"\s+", " ", s)
+          for day in ("2026-09-20", "2026-08-15"):
+              st, t = get(f"https://baseball.yahoo.co.jp/npb/schedule/?date={day}")
+              print("#### schedule", day, st)
+              i = t.find("bb-score__player")
+              print("PLAYER HTML:", squash(t[i-200:i+900]) if i > 0 else None)
+              gids = re.findall(r"/npb/game/(\d+)/", t)
+              print("gids", gids[:6])
+              for gid in gids[:2]:
+                  st, g = get(f"https://baseball.yahoo.co.jp/npb/game/{gid}/top")
+                  print("## game", gid, st)
+                  for sid in ("pit_rec", "homerun"):
+                      m = re.search(rf'<section[^>]*id="{sid}"[^>]*>(.*?)</section>', g, re.S)
+                      print(sid, ":", squash(m.group(1))[:1500] if m else None)
+                  m = re.search(r'id="strt_pit"|予告先発|startingPitcher', g)
+                  print("starter marker:", m.group(0) if m else None)
+              break
+          for pid in ("1961052", "1500128", "2000051", "1561854", "1850183"):
               st, t = get(f"https://baseball.yahoo.co.jp/npb/player/{pid}/top")
-              print(pid, st, "title:", (re.search(r"<title>(.*?)</title>", t, re.S) or [None, ""])[1][:100])
-              m = re.search(r'bb-profile__name[^>]*>(.*?)</', t, re.S); print("   name:", strip(m.group(1)) if m else None)
-              print("   kana-ish:", re.findall(r'bb-profile__[a-zA-Z]*[kK]ana[^>]*>(.*?)</', t, re.S)[:2], re.findall(r'bb-profile__[^"]*"[^>]*>([ぁ-んァ-ヶー・\s]{3,30})<', t)[:3])
+              i = t.find("bb-profile__name")
+              print("#### player", pid, st, squash(t[i-100:i+500]) if i > 0 else None)
+              m = re.search(r"<title>(.*?)</title>", t, re.S); print("  title:", m.group(1) if m else None)
+          # schedule for an upcoming date to see probable starters format
+          st, t = get("https://baseball.yahoo.co.jp/npb/schedule/?date=2026-03-27")
+          i = t.find("bb-score__player"); print("#### opening day", st, squash(t[i-200:i+700]) if i > 0 else None)
