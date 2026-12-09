@@ -1,4 +1,4 @@
-name: TEMP preview MLB lab tab (read-only)
+name: TEMP preview MLB lab tab v2 (read-only)
 
 on:
   push:
@@ -51,7 +51,7 @@ jobs:
             page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
             page.on("pageerror", (e) => errors.push("PAGEERROR " + e.message));
             page.on("requestfailed", (r) => errors.push("REQFAIL " + r.url().slice(0, 120) + " " + (r.failure() || {}).errorText));
-            const shot = async (name, full = false) => { await page.waitForTimeout(400); await page.screenshot({ path: `/tmp/shots/${name}.png`, fullPage: full }); console.log("shot", name); };
+            const shot = async (name, full = false) => { await page.waitForTimeout(400); await page.screenshot({ path: `/tmp/shots/${name}.jpg`, fullPage: full, type: "jpeg", quality: 72 }); console.log("shot", name); };
             require("fs").mkdirSync("/tmp/shots", { recursive: true });
             await page.goto("http://localhost:8000/index.html", { waitUntil: "networkidle" });
             await page.click("#lab-tab-btn");
@@ -103,9 +103,6 @@ jobs:
           })().catch((e) => { console.error("FAILED", e); process.exit(1); });
           JS
           node shot.js
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: lab-shots
-          path: /tmp/shots
-          retention-days: 3
+      - name: Dump screenshots
+        run: |
+          cd /tmp/shots && for f in *.jpg; do echo "@@BEGIN $f"; base64 -w 60000 "$f"; echo "@@END $f"; done
