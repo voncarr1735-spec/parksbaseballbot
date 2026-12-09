@@ -1,0 +1,103 @@
+name: TEMP probe MLB full-stats size and time (read-only)
+
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Probe
+        shell: python
+        run: |
+          import json, gzip, time, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          def get(url, timeout=60):
+              t0 = time.monotonic()
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout) as r:
+                      b = r.read(); return r.status, b, time.monotonic() - t0
+              except Exception as e:
+                  return getattr(e, "code", str(e)[:60]), b"", time.monotonic() - t0
+          gz = lambda b: len(gzip.compress(b))
+          Y = 2026
+          S = "https://baseballsavant.mlb.com/leaderboard"
+          boards = {
+            "percentile batter": f"{S}/percentile-rankings?type=batter&year={Y}&csv=true",
+            "percentile pitcher": f"{S}/percentile-rankings?type=pitcher&year={Y}&csv=true",
+            "arsenal stats (pitcher x pitch)": f"{S}/pitch-arsenal-stats?type=pitcher&pitchType=&year={Y}&team=&min=1&csv=true",
+            "arsenal avg speed": f"{S}/pitch-arsenals?year={Y}&min=1&type=avg_speed&hand=&csv=true",
+            "arsenal usage n_": f"{S}/pitch-arsenals?year={Y}&min=1&type=n_&hand=&csv=true",
+            "expected batter": f"{S}/expected_statistics?type=batter&year={Y}&position=&team=&min=1&csv=true",
+            "expected pitcher": f"{S}/expected_statistics?type=pitcher&year={Y}&position=&team=&min=1&csv=true",
+            "statcast batter": f"{S}/statcast?type=batter&year={Y}&position=&team=&min=1&csv=true",
+            "statcast pitcher": f"{S}/statcast?type=pitcher&year={Y}&position=&team=&min=1&csv=true",
+            "bat tracking": f"{S}/bat-tracking?attackZone=&batSide=&contactType=&count=&dateStart={Y}-03-01&dateEnd={Y}-11-30&gameType=&isHardHit=&minSwings=1&minGroupSwings=1&pitchHand=&pitchType=&seasonStart=&seasonEnd=&team=&type=batter&csv=true",
+            "sprint speed": f"{S}/sprint_speed?year={Y}&position=&team=&min=1&csv=true",
+            "OAA": f"{S}/outs_above_average?type=Fielder&startYear={Y}&endYear={Y}&split=no&team=&range=year&min=1&pos=&roles=&viz=hide&csv=true",
+            "arm strength": f"{S}/arm-strength?type=player&year={Y}&minThrows=1&pos=&team=&csv=true",
+            "catcher framing": f"{S}/catcher-framing?type=catcher&seasonStart={Y}&seasonEnd={Y}&team=&min=1&sortColumn=rv_tot&sortDirection=desc&csv=true",
+          }
+          def board(item):
+              k, u = item; st, b, dt = get(u); return k, st, b, dt
+          t0 = time.monotonic()
+          with ThreadPoolExecutor(8) as p: res = list(p.map(board, boards.items()))
+          tot = totgz = 0
+          print("#### Savant boards (parallel wall %.1fs)" % (time.monotonic() - t0))
+          for k, st, b, dt in res:
+              rows = b.count(b"\n"); tot += len(b); totgz += gz(b)
+              print(f"  {k:34s} st={st} rows={rows:5d} raw={len(b)/1024:7.1f}KB gz={gz(b)/1024:6.1f}KB t={dt:.1f}s")
+          print(f"  TOTAL raw={tot/1024:.0f}KB gz={totgz/1024:.0f}KB")
+
+          A = "https://statsapi.mlb.com/api/v1"
+          st, b, dt = get(f"{A}/sports/1/players?season={Y}")
+          people = json.loads(b).get("people", []) if b else []
+          ids = [p["id"] for p in people]
+          pitchers = [p["id"] for p in people if (p.get("primaryPosition") or {}).get("code") == "1"]
+          print(f"#### players in {Y}: {len(ids)} (pitchers {len(pitchers)}) t={dt:.1f}s")
+          hyd = f"stats(group=[hitting,pitching,fielding],type=[season,seasonAdvanced,sabermetrics,expectedStatistics,career],season={Y})"
+          chunks = [ids[i:i+50] for i in range(0, len(ids), 50)]
+          def batch(c):
+              return get(f"{A}/people?personIds={','.join(map(str,c))}&hydrate={hyd}")
+          t0 = time.monotonic()
+          with ThreadPoolExecutor(8) as p: out = list(p.map(batch, chunks))
+          raw = sum(len(x[1]) for x in out); ok = sum(1 for x in out if x[0] == 200)
+          print(f"#### batch season/adv/saber/expected/career for all: {ok}/{len(chunks)} ok, raw={raw/1024/1024:.1f}MB, wall={time.monotonic()-t0:.1f}s")
+          # compact estimate: keep only stat values per player
+          compact = {}
+          for st_, b_, _ in out:
+              if not b_: continue
+              for pp in json.loads(b_).get("people", []):
+                  card = {}
+                  for s in pp.get("stats", []):
+                      key = (s.get("group") or {}).get("displayName", "") + ":" + (s.get("type") or {}).get("displayName", "")
+                      sp = s.get("splits") or []
+                      if sp: card[key] = sp[-1].get("stat", {})
+                  compact[pp["id"]] = card
+          cb = json.dumps(compact, separators=(",", ":")).encode()
+          print(f"  compact all players: {len(compact)} players raw={len(cb)/1024/1024:.2f}MB gz={gz(cb)/1024:.0f}KB per-player avg raw={len(cb)/max(1,len(compact))/1024:.1f}KB")
+
+          # heavy per-player extras on a sample
+          sample = pitchers[:10] + [i for i in ids if i not in pitchers][:10]
+          def extras(pid):
+              grp = "pitching" if pid in pitchers else "hitting"
+              urls = [
+                f"{A}/people/{pid}/stats?stats=statSplits&group={grp}&season={Y}&sitCodes=vl,vr,h,a,d,n,risp,preas,posas",
+                f"{A}/people/{pid}/stats?stats=gameLog&group={grp}&season={Y}",
+                f"{A}/people/{pid}/stats?stats=byMonth&group={grp}&season={Y}",
+                f"{A}/people/{pid}/stats?stats=hotColdZones&group={grp}&season={Y}",
+                f"{A}/people/{pid}/stats?stats=yearByYear&group={grp}",
+              ] + ([f"{A}/people/{pid}/stats?stats=pitchArsenal&group=pitching&season={Y}"] if grp == "pitching" else [])
+              r = [get(u) for u in urls]
+              return sum(len(x[1]) for x in r), sum(x[2] for x in r), len(urls)
+          t0 = time.monotonic()
+          with ThreadPoolExecutor(8) as p: ex = list(p.map(extras, sample))
+          b_avg = sum(x[0] for x in ex) / len(ex); req = sum(x[2] for x in ex)
+          print(f"#### extras (splits, gameLog, byMonth, hotColdZones, yearByYear, arsenal) sample {len(sample)}: raw avg {b_avg/1024:.0f}KB/player, {req} requests wall={time.monotonic()-t0:.1f}s")
