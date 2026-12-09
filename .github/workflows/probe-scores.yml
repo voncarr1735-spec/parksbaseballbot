@@ -1,0 +1,47 @@
+name: TEMP probe FA watch (read-only)
+
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: FA watch + Gemini fa_updates (no files written)
+        shell: python
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          import json, os, sys
+          from datetime import datetime, timezone
+          sys.path.insert(0, os.getcwd())
+          import main
+          cat = json.load(open("docs/teams.json", encoding="utf-8"))
+          fa = json.load(open("docs/fa2027.json", encoding="utf-8"))
+          names = [p["name"] for p in fa["players"] if p["status"] == "미계약"] + ["김태군"]  # replay: 김태군 still unsigned
+          now = datetime.now(timezone.utc)
+          cands = main.collect_all_candidates_parallel(cat, set(), now, 22, 2, names)
+          print("KBO pool:", len(cands["KBO"]), "watch:", sum(1 for x in cands["KBO"] if x.get("fa_watch")))
+          key = os.getenv("GEMINI_API_KEY", "")
+          if not key:
+              print("no GEMINI key"); sys.exit(0)
+          briefing, leagues, fa_updates, foreign_updates = main.curate_with_gemini(
+              cands, cat, set(), key, model=os.getenv("GEMINI_MODEL", "gemini-4-hydrogen"),
+              max_per_league=8, unsigned_fa_names=names, confirmed_foreign_names=[], now_kst=now.astimezone(main.KST))
+          print("fa_updates:")
+          for u in fa_updates:
+              i = int(u.get("source_index", 0))
+              src = cands["KBO"][i - 1]["title"] if 0 < i <= len(cands["KBO"]) else "?"
+              print("  ", json.dumps(u, ensure_ascii=False), "| src:", src[:80])
+          print("watch items selected as news:", [x["title"][:50] for x in leagues["KBO"] if x.get("fa_watch")])
