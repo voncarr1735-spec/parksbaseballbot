@@ -2,19 +2,23 @@
   "updated_kst": "2026.12.09 (수) 21:45 KST",
   "updated_iso": "2026-12-09T21:45:49+09:00",
   "updated_ts": 1796820349,
-  "ai_status": "pending",
-  "ai_enabled": false,
-  "ai_briefing": [],
+  "ai_status": "done",
+  "ai_enabled": true,
+  "ai_briefing": [
+    "KBO에서는 골든글러브 시상식이 성황리에 열린 가운데 구자욱·원태인 계약 이후 외야와 포수 FA 시장에 관심이 쏠리고 있습니다.",
+    "MLB는 직장폐쇄 이후 노사 첫 협상 재개를 앞두고 있으며 룰5 드래프트 마이너리그 지명이 진행됩니다.",
+    "NPB에서는 제5회 현역 드래프트가 열려 12명의 선수가 새 둥지를 찾았으나 2라운드 지명은 불발됐습니다."
+  ],
   "favorite_teams": [],
   "counts": {
     "KBO": 8,
     "MLB": 8,
-    "NPB": 8
+    "NPB": 7
   },
   "leagues": {
     "KBO": [
       {
-        "title": "구자욱·원태인 ‘빅2’ 계약 끝난 FA 시장, 이제 외야와 포수가 움직인다",
+        "title": "구자욱·원태인 계약 끝난 FA 시장, 이제 외야·포수가 움직인다",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE10a1RCQnlfS1d5M0E5VVpFRTRoTW95MzJXdG9teHlMVlJneTA4X2dxekNqQU01SWFWcUZNOTY0akhFZ2ozVnI3M2JFd0NtZG5BR0IwNzJYUnVENXNNVWhQLUdHbE14emM?oc=5",
         "source": "한겨레",
@@ -26,7 +30,7 @@
         "published_iso": "2026-12-09T18:16:00+09:00"
       },
       {
-        "title": "FA에 209억 쓴 삼성, 다음 과제는 김지찬 '다년 계약'…\"함께하고 싶다\"",
+        "title": "FA 209억 쓴 삼성, 다음 과제는 김지찬 다년 계약",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9vTkNIQWlkRUJkU0JuV29ISC0tVGptVlJTX3d4RXNPSTdhSGpkSW9ta3pyRVVYYi12a3lva21aVlVIYTZuWWpXVG9VSnpXTEpCTUotbmgtQQ?oc=5",
         "source": "뉴스1",
@@ -40,11 +44,11 @@
         "published_iso": "2026-12-09T12:16:00+09:00"
       },
       {
-        "title": "KBO 대표 1루수는 LG 외인이다...오스틴 1루수 골든글러브, 4년간 3번째 수상 '외국인 최다 수상 타이' [GG]",
+        "title": "LG 오스틴, 1루수 골든글러브 수상…외국인 최다 타이",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE0xTDl6TUxKQ0FVT3hOQ256LWxCVnBHSFpyWXZBdEVrUzZrYXFaQW5xQzQwNzVHRUFBVVlkMUt4alp3V04wTkdUVEl5aFZXUXFSSmhaN0ZMT3NIU213d3hRVmxRbk1EOEViYmfSAW9BVV95cUxPQnFZeDE0MVhmOFRzeTBWTjFKVVlQT0dOMHRULXlNQ1BpYlRzZkVFUnVwZjNQMVFuN1BhQXVFU3ZkN25sMDZYcmtheWZVWjN4Y1A0dklYTktJY0VnN2ZlV2gtNlA2cXNoOWtxTHhfQVU?oc=5",
         "source": "머니투데이",
-        "category": "이적",
+        "category": "경기",
         "team_ids": [
           "kbo-lg"
         ],
@@ -54,19 +58,7 @@
         "published_iso": "2026-12-09T05:51:16+09:00"
       },
       {
-        "title": "'GG 수상자' 구자욱 박민우 등 초호화 코치진 서산에 뜬다! 올해로 세 번째 'CAMP RYU99' 개최",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOdVd3QVBHY0NfaWh5MHpmaFIwTW40UEwtNXFkUERwanM2S0xuMEZYM3lxMm4wWW9laVNFSkRuajYtZzNpZUwwX3FubE5wSm90N2h2TkhFYkxvYkMxZkRidHB5RjJxdDNfelMyTzhIV2V5Wll1UFdIMGpqaDJ2YjgzLXdqRQ?oc=5",
-        "source": "조선일보",
-        "category": "캠프",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "2시간 전",
-        "published_iso": "2026-12-09T19:31:00+09:00"
-      },
-      {
-        "title": "'시속 131km 만취 운전' 이용규 전 프로야구 코치 징역 1년 6개월 구형",
+        "title": "음주운전 사고 이용규 전 코치, 징역 1년 6개월 구형",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5OOXpFVHZXSDR0aWNhcDZXMnVUME9jdEo1SmpmcldmM3dnMjlxSlI0VzBfV09SdmlqZzdFUy1sYlhvWkhLRXloLXdpQW95X0FiemNsM0pvY0gxcFdka0lYZG9JVmRjQldPUUppdDRDZDZRNWRWUjdZ0gF3QVVfeXFMT0JmTXVnbzlNcUs3UWR4NnhKTnpnQWlZRVhWXzBjOHZmTFNqZGdaR05YWFJ6RnM4YzR6d0Nzbnkzbklia2p5SE9rRjFEM0g1a3ZOUmFQZ21icGpXd3FXQjFMTG00N3Jfc19vWlFPNi1salF0WnZIQ3c?oc=5",
         "source": "MBC 뉴스",
@@ -78,33 +70,21 @@
         "published_iso": "2026-12-09T17:19:07+09:00"
       },
       {
-        "title": "삼성 강민호가 전하는 FA 잔류한 원태인, 전병우 그리고 아시아쿼터로 돌아온 오러클린을 향한 메시지",
+        "title": "영입 무산 딛고 폭풍 계약한 KIA, 다음 타깃은 홍창기?",
         "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBEVWNjZVlHaS1wbjBGYVJQWkdhVW4tM1dycFNIUWU4T3pLMllwWWREY2N4UGpUV0J5Q1RxN1NYYjNOVUhyUTVrS1I1ekxDeUtpU3JoNHM2TTliVDBPZkJQa3ZCSdIBY0FVX3lxTFBEVWNjZVlHaS1wbjBGYVJQWkdhVW4tM1dycFNIUWU4T3pLMllwWWREY2N4UGpUV0J5Q1RxN1NYYjNOVUhyUTVrS1I1ekxDeUtpU3JoNHM2TTliVDBPZkJQa3ZCSQ?oc=5",
-        "source": "스포츠경향",
+        "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE02eVowUDEtelJoeVQ4bTJSTzNIQ0hqOFNMVDZucFJnY1NwZGhpRWhFSmFBemZNSHpSQnBwZS13bjlwTzRrcVBFNGY5LWdUVUtUSGw5QlZ6REQySXM1dVdGNVVFckJFbDB1bmfSAW9BVV95cUxQeGVhVHJpUUktT0dXcDJxOFBsZnpjckN5YU1pVFl1RDZRcURQVk4zaFFOYlB5UDVpbUZmV0dsY1p3SzBWa2h0cFRkTmFyYkZ4dE1VT1lfTl9EMWtJZjNQM3ZiaTZGeVdnVjVwbnFabFU?oc=5",
+        "source": "머니투데이",
         "category": "이적",
         "team_ids": [
-          "kbo-samsung"
+          "kbo-kia"
         ],
         "is_favorite": false,
         "translated": false,
-        "age_label": "8시간 전",
-        "published_iso": "2026-12-09T13:23:00+09:00"
+        "age_label": "9시간 전",
+        "published_iso": "2026-12-09T12:22:24+09:00"
       },
       {
-        "title": "'FA 몸값 왜 폭등했나' 선수를 비난할 순 없다, 다만 걸맞은 실력을 키워라 [김인식의 한마디]",
-        "original_title": "",
-        "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5ZM0FwTUo4NkpnN1BvQVcwckF6R25rV2QyZ0Y4cXlzSHZPeVA4YXhBVzVYV2lCU0FvTVBoZDM3UkpvVDdSUW1hRVZHaTYxMmNHU1ZfWTlwRFRsbDZvX0hkdDZtbWxEelpwbnfSAWpBVV95cUxOWTNBcE1KODZKZzdQb0FXMHJBekdua1dkMmdGOHF5c0h2T3lQOGF4QVc1WFdpQlNBb01QaGQzN1JKb1Q3UlFtYUVWR2k2MTJjR1NWX1k5cERUbGw2b19IZHQ2bW1sRHpacG53?oc=5",
-        "source": "아이즈(ize)",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": false,
-        "age_label": "10시간 전",
-        "published_iso": "2026-12-09T11:16:18+09:00"
-      },
-      {
-        "title": "프로야구 골든글러브… '97%' 김도영·눈물의 구자욱으로 빛났다",
+        "title": "2026 KBO 골든글러브, 김도영 97% 득표·구자욱 눈물 빛났다",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5ocE5JdDA5SGh5NVJvaGRNR2RMN1NjZVo3T1RNcGp3QWc0VHg0M2RxZHhNYnB4QkhQZXc3S25iWU1heVdjc3ltMkctM2o2bmRQXzNhTXIyOEllYTZoU3owZmxMalQ?oc=5",
         "source": "매일일보",
@@ -114,62 +94,37 @@
         "translated": false,
         "age_label": "13시간 전",
         "published_iso": "2026-12-09T08:19:06+09:00"
+      },
+      {
+        "title": "아시아쿼터 7개 구단이 'KBO 구관' 선택…외인도 재계약 러시",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBXcUZzZlo5czZMbVVHcjZZanladmhXaUtzMlBlU2MzeVVhYWdtM3Z2eXgxLTdQaG9VWjFWUEFpOU1jcWN0OXE5VWxjQUI0SE5OdGo1NDJNSTJySHZOQVRCWjNDcWpJQmZTOHhwRlhZMUgyQnVPMVc0NXJCNA?oc=5",
+        "source": "m.maniareport.com",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "13시간 전",
+        "published_iso": "2026-12-09T08:03:34+09:00"
+      },
+      {
+        "title": "한화, 2027년 코치진 구성 완료…강인권 1군 수석코치 선임",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1vVEFPZzdSMEJtWkhReTVLWGxHb3FybXprX0FCUDBYS3NwSURkemxFY1ZlZjE5cmJfbGJyTHhyUWVSSDRaNTAta3hpSERPSWd3dlJIaVI1RHlvNlHSAWBBVV95cUxNSEVxVUhRa21Qcnp0aERsMU1PLWk4NTA2NWxaeUR6ZEltQ3QySUE1eFdDbWRLZXhBOFo3eXRBNFFaSERxX1RnLTR5R0c3MTBtdVVoY1NEajlxbDlrZzBJemQ?oc=5",
+        "source": "연합뉴스",
+        "category": "오피셜",
+        "team_ids": [
+          "kbo-hanwha"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "10시간 전",
+        "published_iso": "2026-12-09T11:35:25+09:00"
       }
     ],
     "MLB": [
       {
-        "title": "Orix Buffaloes는 Andrés Machado, Anderson Espinoza와 재계약을 맺었습니다.",
-        "original_title": "Orix Buffaloes Re-Sign Andrés Machado, Anderson Espinoza",
-        "link": "https://www.mlbtraderumors.com/2026/12/orix-buffaloes-resign-andres-machado-anderson-espinoza.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "9시간 전",
-        "published_iso": "2026-12-09T12:08:40+09:00"
-      },
-      {
-        "title": "MLB 메일백: 자이언츠, 트레이드 후보, 타이거스, 멘도사 라인",
-        "original_title": "MLB Mailbag: Giants, Trade Candidates, Tigers, The Mendoza Line",
-        "link": "https://www.mlbtraderumors.com/2026/12/mlb-mailbag-giants-trade-candidates-tigers-the-mendoza-line.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [
-          "mlb-sf",
-          "mlb-det"
-        ],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "13시간 전",
-        "published_iso": "2026-12-09T08:44:10+09:00"
-      },
-      {
-        "title": "NPB 야쿠르트 스왈로우스, 재러드 슈스터 영입",
-        "original_title": "NPB’s Yakult Swallows Sign Jared Shuster",
-        "link": "https://www.mlbtraderumors.com/2026/12/jared-shuster-signs-japan-yakult-swallows.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "19시간 전",
-        "published_iso": "2026-12-09T01:57:15+09:00"
-      },
-      {
-        "title": "KBO KT 위즈, 루이스 소프 영입",
-        "original_title": "KBO’s KT Wiz Sign Lewis Thorpe",
-        "link": "https://www.mlbtraderumors.com/2026/12/kbos-kt-wiz-sign-lewis-thorpe.html",
-        "source": "MLBTR",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "1일 전",
-        "published_iso": "2026-12-08T13:01:54+09:00"
-      },
-      {
-        "title": "오늘은 Rule 5 Draft의 마이너 리그 단계입니다. 알아야 할 사항은 다음과 같습니다.",
+        "title": "MLB 룰5 드래프트 마이너리그 지명 오늘 진행",
         "original_title": "The Minor League phase of the Rule 5 Draft is today -- here’s what to know",
         "link": "https://www.mlb.com/news/rule-5-draft-2026-minor-league-phase-preview",
         "source": "MLB.com",
@@ -181,19 +136,7 @@
         "published_iso": "2026-12-09T14:00:00+09:00"
       },
       {
-        "title": "마크 나두치(Marc Narducci): 나의 명예의 전당 투표용지",
-        "original_title": "Marc Narducci: My Hall Of Fame Ballot",
-        "link": "https://www.mlbtraderumors.com/2026/12/marc-narducci-my-hall-of-fame-ballot-6.html",
-        "source": "MLBTR",
-        "category": "오피셜",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "15시간 전",
-        "published_iso": "2026-12-09T06:00:37+09:00"
-      },
-      {
-        "title": "브레이브스, 타일러 주버, 마이너리그 계약에 합의",
+        "title": "애틀랜타, 투수 타일러 주버와 마이너리그 계약 합의",
         "original_title": "Braves, Tyler Zuber Agree To Minor League Deal",
         "link": "https://www.mlbtraderumors.com/2026/12/braves-tyler-zuber-agree-to-minor-league-deal.html",
         "source": "MLBTR",
@@ -207,7 +150,7 @@
         "published_iso": "2026-12-08T10:14:00+09:00"
       },
       {
-        "title": "오타니 경제효과 맛본 MLB…‘크리켓’ 인도에 야구 정착 실험",
+        "title": "오타니 경제효과 맛본 MLB, 인도 시장 야구 정착 실험",
         "original_title": "",
         "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1sRnZSZUpyZHUxVmFOWkRsUFRmOFRLSzJNOE5Vc0poNXZMSll0cVVpOXA0RDZ2Znl0XzdxQWEwY2ZXOGhsUncxTUJBNDFSUmtac3VWZ21RRXp6YjNHOWRr?oc=5",
         "source": "경향신문",
@@ -219,59 +162,95 @@
         "translated": false,
         "age_label": "1시간 전",
         "published_iso": "2026-12-09T20:19:00+09:00"
+      },
+      {
+        "title": "MLB 직장폐쇄 여파로 2027년 외국인 유망주 계약 불투명",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1vdEp0dWJhS0hrWndjWFVEN0FUeEhoMkMwbExzekFuRDJ1dXVELXBxWGhmR0lqLU5rRFpsUGgyVFlJamtrb0dMUllobEtxODJvM1hQajNyU2NxWVdzbFHSAWNBVV95cUxQNXJyV0trVmNCUnBlcEY2dXpIZ3NseExrLUJlVUpGSzBZbFhrUU5PS2N5cUVnS0dLS0Y5VGd4QWYxdXc2aVhYckhJdFQ1bjF0MDhvMVR2ZjJKUjZjQ0Y0SjZaaW8?oc=5",
+        "source": "스포츠경향",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "7시간 전",
+        "published_iso": "2026-12-09T14:38:00+09:00"
+      },
+      {
+        "title": "메츠, 퀄리파잉 오퍼 부담으로 아드리안 모레혼 영입 포기",
+        "original_title": "Mets Didn’t Pursue Adrian Morejon Because Of Qualifying Offer",
+        "link": "https://www.mlbtraderumors.com/2026/12/mets-didnt-pursue-adrian-morejon-because-of-qualifying-offer.html",
+        "source": "MLBTR",
+        "category": "주요",
+        "team_ids": [
+          "mlb-nym"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "11시간 전",
+        "published_iso": "2026-12-09T10:21:25+09:00"
+      },
+      {
+        "title": "MLB 노사, 11일 직장폐쇄 후 첫 만남…샐러리캡 이견 여전",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9tb29uNEgyV2s2eHYwOTJtdW81bkVueGtueGJMSzVFWmh5b3lwV0JTYzUxWHRBR1NpNFJtUEFKQm5LdzVHVWVLeGdiRUNFZ1RuVjNUaXMxQXRHUWvSAWBBVV95cUxQWEMtWTVIWFpVclg5dXkwNUtLVDNHeTJBNDQyMU9iNXRsRVM2SkRwRUw5SnpGM2NLRkxIaDYyd2hBSENSQjhTWUtEcUFuMjNOR25zU0s3STk4eHU3Y1lDV2s?oc=5",
+        "source": "연합뉴스",
+        "category": "주요",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "12시간 전",
+        "published_iso": "2026-12-09T09:17:04+09:00"
+      },
+      {
+        "title": "일본인 강속구 투수, 양키스타디움 첫 방문",
+        "original_title": "Japanese fireballer gets first look at hoped-for future home in Bronx",
+        "link": "https://www.mlb.com/news/kosei-hiroike-tours-yankee-stadium",
+        "source": "MLB.com",
+        "category": "주요",
+        "team_ids": [
+          "mlb-nyy"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "18시간 전",
+        "published_iso": "2026-12-09T03:03:00+09:00"
+      },
+      {
+        "title": "'컵스행' 일본인 투수, 직장폐쇄 속 고별 기자회견 배경은",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5ZMGJra3NmMU5kbUZqcmJLLUg1ZV9DNWIxR1E2d0Q1RXgtdmo5RG5GX2tiVkhDSW5CNk1wa2puU2xsbUZfOUNPNnZEUHdmM3R4YTRGTVg4Y3RYZ2VjN1lfVTVXLXlnU1lCZFJMMmJIb3U?oc=5",
+        "source": "SPOTV NEWS",
+        "category": "주요",
+        "team_ids": [
+          "mlb-lad",
+          "mlb-chc"
+        ],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "5시간 전",
+        "published_iso": "2026-12-09T15:59:43+09:00"
       }
     ],
     "NPB": [
       {
-        "title": "[프로야구] 액티브드래프트 통해 이적한 나카지 레이아 \"새로운 곳으로 가는 것은 좋은 기회\" 세키네 타이키 \"하마스타로 돌아올 수 있었으면\"",
-        "original_title": "【プロ野球】現役ドラフトで移籍の仲地礼亜「新天地に行くことはすごくチャンス」 関根大気は「ハマスタに帰ってこられるように」",
-        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE03dXpkVDVtdnBDWHBWTTZua29RSnVqb2w5a1lDZl9udmpIOXFIR2VTaFBlNzAzYVRuMXV6QnlTNzVFeW8xZkVzQ0VNa2lySkFtZ3A0SmZnTnQ0WDM3ZFRfbjNzb3Q1Unc1bnU0OENIdi1ray1aRHZZbUtsTnBrLXM?oc=5",
-        "source": "Yahoo!ニュース",
+        "title": "NPB 현역 드래프트 12명 이적…2라운드 지명은 불발",
+        "original_title": "【一覧】プロ野球現役ドラフト 12選手が“新天地”へ 2巡目は不成立 22年中日ドラ1仲地礼亜がオリックスへ 巨人は泉圭輔が移籍で楽天の小森航大郎を獲得（2026年12月9日掲載）",
+        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9tYmxsM1Y1aXFBM2NCZ3l3d2ZkSTUyODBxa2dEZzB2UXJaTXpCNXhmeXEySlQ2V0JxLVFBLWY0bDdka1prNjM0QURMY2dfWFNNejdLYVJrZVZFNVFsVnlPRnVneWJjQ2Nvc0M1ZWZNTDJoQVpqRWJQWnl1dw?oc=5",
+        "source": "日テレNEWS NNN",
         "category": "이적",
-        "team_ids": [],
+        "team_ids": [
+          "npb-giants",
+          "npb-dragons",
+          "npb-eagles",
+          "npb-buffaloes"
+        ],
         "is_favorite": false,
         "translated": true,
-        "age_label": "1시간 전",
-        "published_iso": "2026-12-09T20:30:38+09:00"
+        "age_label": "3시간 전",
+        "published_iso": "2026-12-09T18:05:00+09:00"
       },
       {
-        "title": "[2026 액티브 드래프트] 12개 팀의 후보 선수 예측 - 지명 결과, 과거 이적 목록, 규칙 | 야구 요약 - 주간 야구 온라인",
-        "original_title": "【2026現役ドラフト】12球団の候補選手を予想　指名結果・過去の移籍一覧・ルール | 野球まとめ - 週刊ベースボールONLINE",
-        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5hdjNDdzJEY2txdENqcjZEZmFXUmp1Qk9ta0dOc2dkYk9HbHE0ZDdpcGtPQzVNUDlWS1hJVW9jNkE5NWlmaGd4dHFvS04tQ2VrRjdQYkNqWThjRFZaTEN3ZjhUSm5jem5NdENPX1RacjlLUmRyRWdWY0Zn0gF_QVVfeXFMTkYyVWYzcG41bkl4UFRHay1xLVZFbWR0dFY4Ul9qZDVKZXlCTGxQR2FlM3MxdHNXQzZPQy1XU0tnc2g2WkJhdjNCZmpicGt5ZURGYVZfcFpCMjZfdUVVMjRSVVZRN1I2UnNlS3dLdDZJdy14ZUFPbnFURFhHVENtNA?oc=5",
-        "source": "週刊ベースボールONLINE",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "2시간 전",
-        "published_iso": "2026-12-09T19:26:39+09:00"
-      },
-      {
-        "title": "[속보] 2026 프로야구 현역 드래프트, 선발 결과 발표. 어떤 선수가 이적을 결정했나요? ｜NPB 시사드라마 5회",
-        "original_title": "【速報】プロ野球現役ドラフト2026、指名結果が発表 移籍が決定した選手は？｜NPB第5回現ドラ",
-        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1ZR3kwQWgyRGxIZ1JPSGt5dWJJZkQtc09tVjN6NEFWTml5Ym9Ubl9SQ0VEVTAtVHNIZkVqUll5MFpqYko4VTZtNVRWQl9rdXFFTkZZZA?oc=5",
-        "source": "ベースボールチャンネル",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "4시간 전",
-        "published_iso": "2026-12-09T17:05:37+09:00"
-      },
-      {
-        "title": "[목록] 프로야구 12개 구단, 부진, 은퇴, FA, 좌, 현역 드래프트, 트레이드 등",
-        "original_title": "【一覧】プロ野球12球団 戦力外 引退 FA 退団 現役ドラフト トレードなど",
-        "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE91YjhMZmZOdG5nM2FTbkFXNHcyVWhFM3dXWUJGUUJKZmkzRG5HUmtUNldvQzZvR2tfSGdBM0llVnlaRU5NM3R0UzdKNi1TRFE4MjVDeC0tem13ajJBazVULWN4THEzR2RKSC1pWncyUDM?oc=5",
-        "source": "日刊スポーツ",
-        "category": "이적",
-        "team_ids": [],
-        "is_favorite": false,
-        "translated": true,
-        "age_label": "15시간 전",
-        "published_iso": "2026-12-09T06:31:00+09:00"
-      },
-      {
-        "title": "활성 드래프트의 두 번째 라운드를 만들려면 무엇이 필요합니까? \"우리는 한 단계 더 발전하고 싶습니다.\" 규칙 변경의 효과는 \"0이 아님\"이었습니다. NPB, 이적 활성화 분석(일간스포츠)",
+        "title": "NPB 현역 드래프트 2라운드 성립 과제…규정 개정 효과 분석",
         "original_title": "現役ドラフト ２巡目の成立には何が必要か？「もう一歩何か整備を進めていきたい」ルール変更の効果は「ゼロだったわけではない」ＮＰＢが移籍活性化へ分析（デイリースポーツ）",
         "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9zYmhENmJYUHBNWk4ySjM2dHRnZ1F4SjRGQVN3SGx3aU5CRmpqVWJHcmJkeGtvQkhEWVVGc29NNUd6UlN2bGxpeGc0ZXplRG5DTEI4MXBYVGprUlhrUExSVUpGRmxpUmVBS0tBWG5lZTdBaW1Lem1UV3dQWGdBSXc?oc=5",
         "source": "Yahoo!ニュース",
@@ -283,46 +262,75 @@
         "published_iso": "2026-12-09T21:22:22+09:00"
       },
       {
-        "title": "[프로야구] 나카지 레아는 현역 드래프트에서 옮겨진 9번째 '1차 드래프트 픽'이다. 카미차야 타이가는 이적 2년차 8승, 히라사와 타이가는 91승",
-        "original_title": "【プロ野球】現役ドラフトで動いた「ドラフト1位」は仲地礼亜で9人目 上茶谷大河は移籍2年目に8勝、平沢大河は91試合",
-        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBTc1RrZVBoQlRGWmxNWUpIYVVvaTdxUTJMbDR2T1V3ZktNbkQ1NEhRQ09iSlJFUkVVWHlGNUxfeWc2ZnRvczRXUWk4MVUtbThsMlZEdFh4YmRQZDUyR0t5Z1dsZ2ttU1llX1NhU2xBaXFuclpGTHVFTVlvdkZSUWs?oc=5",
+        "title": "삼성 우승 이끈 페덱, 일본 무대 진출에 팬들 아쉬움",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE11NUs0Qlg3RjdCeEtkN1N3ZE5kOXlLbGttSGRVazdrWHpzNG9nYXRMMlNwS1pVcU5BajdnVlJRUUxnbEtxZGdSZ3Uza3R6eGdhdk4tU2E2R2p1c1hFOGlOWQ?oc=5",
+        "source": "마이데일리",
+        "category": "이적",
+        "team_ids": [],
+        "is_favorite": false,
+        "translated": false,
+        "age_label": "20시간 전",
+        "published_iso": "2026-12-09T01:41:00+09:00"
+      },
+      {
+        "title": "일본 프로야구 외국인 선수, 도미니카공화국 출신 증가 배경",
+        "original_title": "プロ野球助っ人 なぜドミニカ勢増",
+        "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5qZnRvODJhc1ZJSldVWHRrckJDSUVxUEhkeDg0TEszUDgtcW12RkVnTXBKODFPbzlNY3Fqa2pqa1VUdjF3eURVQXl0cUZ5WUJX?oc=5",
         "source": "Yahoo!ニュース",
         "category": "이적",
         "team_ids": [],
         "is_favorite": false,
         "translated": true,
-        "age_label": "58분 전",
-        "published_iso": "2026-12-09T20:47:17+09:00"
+        "age_label": "1시간 전",
+        "published_iso": "2026-12-09T20:28:39+09:00"
       },
       {
-        "title": "DeNA 세키네 타이키, 현재 프로야구 드래프트에서 야쿠르트로 이적",
-        "original_title": "プロ野球現役ドラフト、DeNA関根大気がヤクルトへ 12人が移籍",
-        "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5yUnA1WFF6TG5ILTAxOVVBaTYyNFRCZ1RmTl9XNTd5UUdKRU15TnBqNkFWSVZ3VFQxS082Tk5LWWdtNXZUU3pQOTQwc3pPWFkwUWl2S2hlemIxa1cySFJvUGY3d0FNRGRRZVVRMg?oc=5",
-        "source": "日本経済新聞",
+        "title": "니혼햄-소프트뱅크, 현역 드래프트서 오오타케·카미카와바타 맞교환",
+        "original_title": "",
+        "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1OTEVTWmNNay1aOGFjSndHSmtZbTIwU2Rsa2ZSaDRMSjFFblZ3R1d6RHdtbmVOV3Z3cUN2Rk1BRVMwSmZnY1ZQR0huU2VhUnJHMGhnTWtRclc0NlptRjBv?oc=5",
+        "source": "パ・リーグ.com",
         "category": "이적",
         "team_ids": [
-          "npb-baystars",
-          "npb-swallows"
+          "npb-hawks"
         ],
         "is_favorite": false,
-        "translated": true,
-        "age_label": "3시간 전",
-        "published_iso": "2026-12-09T18:42:24+09:00"
+        "translated": false,
+        "age_label": "4시간 전",
+        "published_iso": "2026-12-09T17:13:35+09:00"
       },
       {
-        "title": "[현역 드래프트] 히로시마가 자이언츠의 우완 투수 이즈미 케이스케(29)를 영입하고, 지난 오프시즌에 영입한 이다텐의 타츠미 고노스케가 프로야구 신기록을 세워 사무라이 재팬에 발탁됐다. 그는 핀치러닝만으로 27개의 도루를 했다.",
-        "original_title": "【現役ドラフト】広島が巨人・泉圭輔を獲得 ２９歳右腕 昨オフ獲得の韋駄天・辰見鴻之介はプロ野球記録樹立＆侍ジャパン選出 代走だけで２７盗塁",
-        "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9MOS1hX2dqTWdNT29LNzRVanEya3ZUUXpDbnhlMkI2b21RV3Y3YVphUXNrUHZlRUExZm9wak9wdGhyM1JiLXp1RVBrODlRandZOVRZMzJjV0pVdDR1MDNFcXJB?oc=5",
-        "source": "スポーツ報知",
+        "title": "NPB 현역 드래프트, 3개 구단 간 사실상 트레이드 성사",
+        "original_title": "【現役ドラフト】オリックス＆中日、西武＆阪神、日本ハム＆ソフトバンク ３球団でトレード？（日刊スポーツ）",
+        "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9KVU9XcklLdWFvNy02LWFCTGQteE1xaGRjNWxZOHZiZV9QNkRYSmdPTDYyVjVyQlJxUkVYblk4X0hta2pKbTVGS2ZPdDdnRzRmQ3gtOS1JWlA5eURHRmh3dWU2aFgtOFV2ZXZobG1Qd3c5TmZNWm9raWNTT1BtQWc?oc=5",
+        "source": "Yahoo!ニュース",
         "category": "이적",
         "team_ids": [
-          "npb-giants",
-          "npb-carp"
+          "npb-tigers",
+          "npb-dragons",
+          "npb-hawks",
+          "npb-fighters",
+          "npb-buffaloes",
+          "npb-lions"
         ],
         "is_favorite": false,
         "translated": true,
         "age_label": "4시간 전",
-        "published_iso": "2026-12-09T17:01:00+09:00"
+        "published_iso": "2026-12-09T17:02:48+09:00"
+      },
+      {
+        "title": "야쿠르트 마스다, 연봉 3배 이상 오른 5000만 엔에 재계약",
+        "original_title": "ヤクルトの増田、３倍超の５０００万円＝プロ野球・契約更改",
+        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1EUXVpOE0xbVZsdDM1aUNSYnN1dWYzZzM4cFJwblFCZTF0MllINXluV0txOXhpZXBEYU9LZ3VHQWNxcUpxY0wxYzJLZ3FaNi1QNlpucg?oc=5",
+        "source": "時事通信ニュース",
+        "category": "이적",
+        "team_ids": [
+          "npb-swallows"
+        ],
+        "is_favorite": false,
+        "translated": true,
+        "age_label": "4시간 전",
+        "published_iso": "2026-12-09T17:39:00+09:00"
       }
     ]
   },
