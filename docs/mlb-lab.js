@@ -660,10 +660,10 @@
       const r = sv.get(code) || {};
       const usage = num(st.percentage) !== null ? (num(st.percentage) * 100).toFixed(1) : (num(r.pitch_usage) ?? "-");
       return `<tr><th>${esc(PITCH_KO[code] || st.type?.description || r.pitch_name || code)}</th><td>${esc(usage)}%</td><td>${esc(kmh(st.averageSpeed))}</td>
-        <td>${esc(r.whiff_percent ? `${r.whiff_percent}%` : "-")}</td><td>${esc(r.ba ? fmt(r.ba, "r3") : "-")}</td><td>${esc(r.put_away ? `${r.put_away}%` : "-")}</td><td>${esc(r.run_value ?? "-")}</td></tr>`;
+        <td>${esc(num(r.whiff_percent) !== null ? `${num(r.whiff_percent).toFixed(1)}%` : "-")}</td><td>${esc(r.ba ? fmt(r.ba, "r3") : "-")}</td><td>${esc(num(r.put_away) !== null ? `${num(r.put_away).toFixed(1)}%` : "-")}</td><td>${esc(num(r.run_value) !== null ? String(num(r.run_value)) : "-")}</td></tr>`;
     }).join("");
-    return `<div class="lab-scroll"><table class="lab-tbl"><thead><tr><th>구종</th><th>비율</th><th>평균 km/h</th><th>헛스윙</th><th>피안타율</th><th>결정구</th><th>득점가치</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="lab-note">득점가치(Run Value): 그 구종으로 막아낸 실점 (+일수록 좋음). 결정구: 2스트라이크에서 삼진으로 끝낸 비율.</p>`;
+    return `<div class="lab-scroll"><table class="lab-tbl"><thead><tr><th>구종</th><th>비율</th><th>구속</th><th>헛스윙</th><th>피안타율</th><th>결정구</th><th>득점가치</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="lab-note">구속: 평균 km/h. 표가 넘치면 옆으로 밀어 보세요. 득점가치(Run Value): 그 구종으로 막아낸 실점 (+일수록 좋음). 결정구: 2스트라이크에서 삼진으로 끝낸 비율.</p>`;
   }
 
   async function tabBatted(card) {
@@ -778,7 +778,7 @@
   .lab-tbl th,.lab-tbl td{padding:6px 6px;border-bottom:1px solid var(--border);text-align:right}
   .lab-tbl thead th{color:var(--text-muted);font-weight:600;font-size:.66rem}
   .lab-tbl tbody th{text-align:left;font-weight:700}
-  @media (max-width:420px){.lab-tiles{grid-template-columns:repeat(4,1fr)}.lab-grid{grid-template-columns:repeat(2,1fr)}.lab-tile b{font-size:.88rem}}
+  @media (max-width:420px){.lab-tile b{font-size:.88rem}.lab-kv b{font-size:.8rem}.lab-tbl{font-size:.7rem}}
   `;
 
   window.MlbLab = {

@@ -1,4 +1,4 @@
-name: TEMP preview MLB lab tab v2 (read-only)
+name: TEMP seed MLB Korean names + preview v3 (read-only)
 
 on:
   push:
@@ -14,6 +14,35 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Seed Korean names for all MLB players
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python -m pip install -q -r requirements.txt
+          python - <<'PY'
+          import os, json, main, player_names as pn
+          from datetime import datetime, timezone
+          main.MLB_ROSTER_NAMES_PER_RUN = 5000
+          book = pn.NameBook()
+          found = {}
+          n = main.add_mlb_roster_names(found, book, datetime.now(timezone.utc))
+          print("queued", n)
+          res = main.translate_player_names(found, book, os.environ["GEMINI_API_KEY"], os.getenv("GEMINI_MODEL", "gemini-4-hydrogen"))
+          print("applied", pn.apply_ai(book, res, found))
+          missing = [found[k]["name"] for k in found if not book.ko(*k)]
+          print("still missing", len(missing), missing[:20])
+          book.save()
+          d = json.load(open("docs/player_names_ko.json"))
+          print("registry mlb", len(d["mlb"]), "npb", len(d["npb"]))
+          for pid in ("660271", "592450", "682829", "808967", "673490", "808982", "694973", "665742"):
+              print(" ", pid, d["mlb"].get(pid))
+          PY
+      - name: Dump registry
+        run: |
+          echo "@@REG"; base64 -w 60000 docs/player_names_ko.json; echo "@@ENDREG"
       - uses: actions/setup-node@v4
         with:
           node-version: "20"

@@ -3163,6 +3163,28 @@ def make_gemini_json_caller(api_key: str, model: str) -> Any:
     return call
 
 
+MLB_ROSTER_NAMES_PER_RUN = 270  # 기록실용: 아직 한글명이 없는 MLB 선수를 수집마다 이만큼씩 미리 번역
+
+
+def add_mlb_roster_names(found: dict[tuple[str, str], dict[str, str]], book: Any, now_utc: datetime) -> int:
+    """Queue this season's MLB players without a Korean name (for the 📈 기록실 tab) behind the players already found."""
+    season = now_utc.astimezone(US_ET).year if now_utc.astimezone(US_ET).month >= 3 else now_utc.astimezone(US_ET).year - 1
+    try:
+        data = _mlb_json(f"https://statsapi.mlb.com/api/v1/sports/1/players?season={season}&fields=people,id,fullName")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] MLB roster for name translation failed: {exc}", file=sys.stderr)
+        return 0
+    added = 0
+    for p in data.get("people") or []:
+        pid, name = str(p.get("id") or ""), str(p.get("fullName") or "").strip()
+        if added >= MLB_ROSTER_NAMES_PER_RUN:
+            break
+        if pid.isdigit() and name and ("mlb", pid) not in found and not book.ko("mlb", pid):
+            found[("mlb", pid)] = {"name": name, "team": ""}
+            added += 1
+    return added
+
+
 def translate_player_names(found: dict[tuple[str, str], dict[str, str]], book: Any, api_key: str, model: str) -> dict[str, str]:
     items = player_names.ai_targets(book, found)
     if not items:
@@ -3398,6 +3420,8 @@ def main() -> int:
     t_names = time.monotonic()
     found_players = player_names.collect(scores_by_league, records_by_league)
     fetched_profiles = player_names.resolve_npb(name_book, found_players, _get_page)
+    if gemini_api_key:
+        add_mlb_roster_names(found_players, name_book, now_utc)
     name_call: BackgroundCall | None = None
     if gemini_api_key and player_names.ai_targets(name_book, found_players):
         name_call = BackgroundCall(translate_player_names, found_players, name_book, gemini_api_key, gemini_model)
