@@ -684,9 +684,26 @@ def build_team_rss_feed(team: dict[str, Any], league: str) -> dict[str, str]:
 
 
 FA_WATCH_HOURS = 72
-FA_WATCH_MAX = 8
+FA_WATCH_MAX = 10
+FA_WATCH_PER_PLAYER = 2
 FA_WATCH_CHUNK = 8
-FA_CONTRACT_RE = re.compile(r"계약|잔류|이적|도장|사인|합의|영입|FA|오피셜")
+FA_DONE_RE = re.compile(r"계약|잔류|이적|도장|사인|합의|확정|오피셜|영입")
+FA_TERMS_RE = re.compile(r"\d+\s*년\s*(?:총액\s*|최대\s*)?\d+(?:\.\d+)?\s*억|\d+(?:\.\d+)?\s*억")
+FA_SPECULATION_RE = re.compile(r"협상|관심|전망|노린|잡을까|어디까지|시선|무산|기류|얼마나|할까|\?|？|시간|딜레마|잠잠")
+
+
+def fa_watch_score(title: str) -> int:
+    """Rank FA-watch headlines: signing words and contract terms up, negotiation talk down."""
+    score = 0
+    if FA_DONE_RE.search(title):
+        score += 3
+    if FA_TERMS_RE.search(title):
+        score += 3
+    if re.search(r"\d+\s*년\s*(?:총액\s*|최대\s*)?\d+", title):
+        score += 1
+    if FA_SPECULATION_RE.search(title):
+        score -= 3
+    return score
 
 
 def build_fa_watch_feeds(names: list[str]) -> list[dict[str, Any]]:
@@ -796,13 +813,25 @@ def collect_all_candidates_parallel(
         in_pool_links = {x["link"] for x in pool}
         in_pool_titles = {normalize_title(x["title"]) for x in pool}
         picked: list[dict[str, Any]] = []
-        fa_raw.sort(key=lambda x: x["published_dt"].timestamp() if x["published_dt"] else 0.0, reverse=True)
+        per_player: dict[str, int] = {}
+        fa_raw.sort(
+            key=lambda x: (
+                fa_watch_score(x["title"]),
+                x["published_dt"].timestamp() if x["published_dt"] else 0.0,
+            ),
+            reverse=True,
+        )
         for entry in fa_raw:
             norm = normalize_title(entry["title"])
             if entry["link"] in in_pool_links or (norm and norm in in_pool_titles):
                 continue
-            if not any(n in entry["title"] for n in fa_watch_names) or not FA_CONTRACT_RE.search(entry["title"]):
+            named = [n for n in fa_watch_names if n in entry["title"]]
+            if not named or fa_watch_score(entry["title"]) < 3:
                 continue
+            if all(per_player.get(n, 0) >= FA_WATCH_PER_PLAYER for n in named):
+                continue
+            for n in named:
+                per_player[n] = per_player.get(n, 0) + 1
             in_pool_links.add(entry["link"])
             if norm:
                 in_pool_titles.add(norm)
@@ -1253,7 +1282,7 @@ def curate_with_gemini(
         "6. briefing에는 오늘 KBO·MLB·NPB 전체를 아우르는 핵심 이슈 3줄 요약을 작성.\n"
         "7. fa_updates: 위 '미계약 2027 KBO FA 선수' 중 KBO 후보 기사(최근 며칠 내 [FA확인용] 기사 포함)에서 **계약 완료**가 명시된 선수를 모두 추가하고, 반드시 그 선수 이름이 제목에 들어간 근거 KBO 기사 번호(source_index)를 포함. "
         "기사의 주제가 다른 선수·외국인 계약이더라도 제목에 해당 FA의 계약 완료가 함께 적혀 있으면(예: 'A+B 계약', 'B 잡은 KIA', 'B와 3년 25억 잔류') 반영할 것. "
-        "같은 선수 기사가 여러 개면 기간·금액이 적힌 기사를 근거로 고르고, 기간·금액을 알 수 없으면 years·amount_text는 빈 값, amount_eok는 0. 협상중·관심·루머·전망은 제외 (없으면 []).\n"
+        "같은 선수 기사가 여러 개면 이번 계약의 기간·금액(예: '3년 25억')이 적힌 기사를 근거로 고르고, 제목의 금액이 통산·누적·과거 계약 금액이거나 이번 계약 금액인지 불분명하면 years·amount_text는 빈 값, amount_eok는 0으로 둘 것. 협상중·관심·루머·전망은 제외 (없으면 []).\n"
         "7-1. [FA확인용] 표시 기사는 fa_updates 근거로만 쓰고 leagues 선별에는 넣지 말 것.\n"
         "8. foreign_updates: 오늘 KBO 기사에서 10개 구단(KIA/LG/삼성/두산/KT/SSG/롯데/한화/NC/키움)의 2027 외국인·아시아쿼터 **공식 계약·재계약 발표**가 명시된 신규 건만 추가하며 반드시 근거 KBO 기사 번호(source_index)를 포함 (이미 등록된 선수·협상중·루머 제외, 없으면 []).\n"
         "category는 반드시 이적, 캠프, 로스터, 오피셜, 경기, 주요 중 하나만 사용.\n"
