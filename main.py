@@ -3411,7 +3411,7 @@ def main() -> int:
         if not name_call:
             return
         try:
-            applied = player_names.apply_ai(name_book, name_call.result(timeout=wait_sec))
+            applied = player_names.apply_ai(name_book, name_call.result(timeout=wait_sec), found_players)
             print(f"[OK] Korean player names applied: {applied}")
         except Exception as exc:  # noqa: BLE001
             print(f"[WARN] Player-name translation failed: {exc}", file=sys.stderr)

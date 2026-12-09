@@ -96,10 +96,10 @@ def _kana_word(word: str) -> str:
                 sylls[-1][2] = 19  # ㅅ 받침
             i += 1
             continue
-        if ch in "ウオ" and sylls and not sylls[-1][2] and nxt not in _SMALL_VOWEL:
+        if ch in "ウオ" and sylls and not sylls[-1][2] and nxt not in _SMALL_VOWEL and not (ch == "ウ" and nxt == "エ"):
             prev_v = sylls[-1][1]
             if prev_v in (_O, _YO) or (ch == "ウ" and prev_v == _YU):
-                i += 1  # 장음(오우·오오·유우)은 적지 않음
+                i += 1  # 장음(오우·오오·유우)은 적지 않음 (イノウエ의 ウエ는 장음이 아님)
                 continue
         if ch in _SMALL_Y or ch in _SMALL_VOWEL:  # 앞 글자 없이 나온 작은 글자
             v = _SMALL_Y[ch][0] if ch in _SMALL_Y else _SMALL_VOWEL[ch]
@@ -165,6 +165,12 @@ class NameBook:
         for lg in LEAGUES:
             entries = raw.get(lg)
             self.data[lg] = {str(k): v for k, v in entries.items() if isinstance(v, dict)} if isinstance(entries, dict) else {}
+        for entry in self.data["npb"].values():  # 표기 규칙을 고치면 저장된 가나 읽기로 다시 계산
+            if entry.get("src") == "kana" and entry.get("kana") and not entry.get("manual"):
+                ko = kana_to_hangul(entry["kana"])
+                if ko and ko != entry.get("ko"):
+                    entry["ko"] = ko
+                    self.changed = True
 
     def entry(self, league: str, pid: str) -> dict[str, Any]:
         return self.data.get(league, {}).get(str(pid)) or {}
@@ -185,10 +191,15 @@ class NameBook:
     def save(self) -> bool:
         if not self.changed:
             return False
-        out = {"_note": self.data["_note"]}
-        for lg in LEAGUES:
-            out[lg] = dict(sorted(self.data[lg].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 0))
-        self.path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        def dump(v: Any) -> str:
+            return json.dumps(v, ensure_ascii=False)
+
+        parts = [f' "_note": {dump(self.data["_note"])}']
+        for lg in LEAGUES:  # 한 선수 = 한 줄 (직접 고치기 쉽고 diff가 작게)
+            items = sorted(self.data[lg].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 0)
+            body = ",\n".join(f"  {dump(k)}: {dump(v)}" for k, v in items)
+            parts.append(f' {dump(lg)}: {{\n{body}\n }}' if items else f" {dump(lg)}: {{}}")
+        self.path.write_text("{\n" + ",\n".join(parts) + "\n}\n", encoding="utf-8")
         self.changed = False
         return True
 
@@ -225,8 +236,8 @@ def render(obj: Any, book: NameBook | None) -> Any:
             return TOKEN_RE.sub(sub, o) if "⟦" in o else o
         if isinstance(o, dict):
             return {k: walk(v) for k, v in o.items()}
-        if isinstance(o, list):
-            return [walk(v) for v in o]
+        if isinstance(o, (list, tuple)):
+            return type(o)(walk(v) for v in o)
         return o
 
     return walk(copy.deepcopy(obj))
@@ -347,11 +358,12 @@ def translate_with_ai(items: list[dict[str, str]], llm_json: Callable[[str, str,
     return result
 
 
-def apply_ai(book: NameBook, translated: dict[str, str]) -> int:
+def apply_ai(book: NameBook, translated: dict[str, str], found: dict[tuple[str, str], dict[str, str]] | None = None) -> int:
     n = 0
     for key, ko in translated.items():
         lg, _, pid = key.partition(":")
         if lg in LEAGUES and pid.isdigit():
-            book.set(lg, pid, ko=ko, src="ai")
+            orig = (found or {}).get((lg, pid), {}).get("name", "") if lg == "mlb" else ""
+            book.set(lg, pid, ko=ko, orig=orig, src="ai")
             n += 1
     return n

@@ -349,6 +349,8 @@ def validate_player_names() -> None:
         "コンドウ ケンスケ": "곤도 겐스케",
         "ニシカワ リュウマ": "니시카와 류마",
         "ハットリ": "핫토리",
+        "イノウエ ハルト": "이노우에 하루토",
+        "ショウヘイ": "쇼헤이",
     }
     for kana, expected in cases.items():
         got = pn.kana_to_hangul(kana)
