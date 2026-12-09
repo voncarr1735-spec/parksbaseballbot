@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.08 (화) 15:39 KST",
-  "updated_ts": 1796711968,
+  "updated_kst": "2026.12.09 (수) 19:20 KST",
+  "updated_ts": 1796811627,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {
@@ -178,14 +178,15 @@
       "grade": "B",
       "origin_team": "KIA",
       "origin_team_id": "kbo-kia",
-      "status": "미계약",
-      "new_team": "",
-      "new_team_id": "",
-      "years": "",
-      "amount_eok": 0,
-      "amount_text": "-",
-      "detail": "협상 중",
-      "signed_date": ""
+      "status": "잔류",
+      "new_team": "KIA",
+      "new_team_id": "kbo-kia",
+      "years": "3년",
+      "amount_eok": 25.0,
+      "amount_text": "25억",
+      "detail": "3년 25억 원 FA 잔류 계약",
+      "signed_date": "2026-12-07",
+      "source_url": "https://www.wikitree.co.kr/articles/1181149"
     },
     {
       "name": "최재훈",
