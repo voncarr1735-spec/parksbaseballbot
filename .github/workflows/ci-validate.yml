@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "main.py"
+      - "player_names.py"
+      - "docs/player_names_ko.json"
       - "scripts/**"
       - "requirements.txt"
       - "docs/index.html"
@@ -45,7 +47,7 @@ jobs:
           .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
 
       - name: Syntax check Python files
-        run: .venv/bin/python -m py_compile main.py scripts/validate_data.py
+        run: .venv/bin/python -m py_compile main.py player_names.py scripts/validate_data.py
 
       - name: Validate JSON schemas & core bot logic
         run: .venv/bin/python scripts/validate_data.py

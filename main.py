@@ -25,6 +25,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from deep_translator import GoogleTranslator, MyMemoryTranslator
 
+import player_names
+
 KST = timezone(timedelta(hours=9))
 try:
     from zoneinfo import ZoneInfo
@@ -1695,14 +1697,15 @@ def _mlb_status(g: dict[str, Any]) -> tuple[str, str, str]:
 def _mlb_note_and_box(g: dict[str, Any], state: str, pk: Any) -> tuple[str, dict[str, Any]]:
     """Build the card note (W/L/S or probable starters) and the tap-to-open box (line score)."""
     decisions = g.get("decisions") or {}
-    dec = [
-        (label, str((decisions.get(key) or {}).get("fullName") or "").strip())
-        for key, label in (("winner", "승"), ("loser", "패"), ("save", "세"))
-    ]
+    def person(p: Any) -> str:
+        p = p if isinstance(p, dict) else {}
+        return player_names.token("mlb", p.get("id"), p.get("fullName"))
+
+    dec = [(label, person(decisions.get(key))) for key, label in (("winner", "승"), ("loser", "패"), ("save", "세"))]
     dec = [(label, name) for label, name in dec if name]
     teams = g.get("teams", {}) or {}
-    away_sp = str((teams.get("away", {}).get("probablePitcher") or {}).get("fullName") or "").strip()
-    home_sp = str((teams.get("home", {}).get("probablePitcher") or {}).get("fullName") or "").strip()
+    away_sp = person(teams.get("away", {}).get("probablePitcher"))
+    home_sp = person(teams.get("home", {}).get("probablePitcher"))
 
     note = ""
     if state == "final" and dec:
@@ -2232,29 +2235,64 @@ def parse_npb_yahoo_game(page: str, team_short_by_id: dict[str, str] | None = No
             if len(a_rhe) == 3 and len(h_rhe) == 3:
                 box["rhe"] = {"away": a_rhe, "home": h_rhe}
 
-    def section_rows(section_id: str) -> list[list[str]]:
+    def section_trs(section_id: str) -> list[tuple[str, str]]:
+        """(row header text, raw <td> html) of a section's table."""
         m = re.search(rf'<section[^>]*id="{section_id}"[^>]*>(.*?)</section>', page, re.S)
-        return _html_table_rows(m.group(1)) if m else []
+        out = []
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", m.group(1) if m else "", re.S):
+            th = re.search(r"<th[^>]*>(.*?)</th>", tr, re.S)
+            td = re.search(r"<td[^>]*>(.*?)</td>", tr, re.S)
+            if th and td:
+                out.append((_strip_tags(th.group(1)), td.group(1)))
+        return out
+
+    def players(td: str, team: str) -> list[tuple[str, str]]:
+        """(name token, trailing text) for each player link in a cell."""
+        found = []
+        for m in re.finditer(r'<a[^>]*href="[^"]*/npb/player/(\d+)/[^"]*"[^>]*>(.*?)</a>([^<]*)', td, re.S):
+            found.append((player_names.token("npb", m.group(1), _strip_tags(m.group(2)), team), _strip_tags(m.group(3))))
+        if not found:  # no links: keep the plain text
+            text = _strip_tags(re.sub(r'<span[^>]*bb-gameTable__team[^>]*>.*?</span>', "", td, flags=re.S))
+            if text:
+                name = re.split(r"\s*\(", text, 1)[0].strip()
+                found.append((name, text[len(name):]))
+        return found
 
     dec = []
     labels = {"勝利投手": "승", "敗戦投手": "패", "セーブ": "세"}
-    for r in section_rows("pit_rec"):
-        label = labels.get(r[0].strip()) if r else None
-        text = " ".join(r[1:]).strip()
-        m = re.match(r"\S+\s+(.+?)(?:\s*\(|$)", text)  # "<team> <pitcher> (1勝2敗0S)"
-        if label and m and m.group(1).strip():
-            dec.append(f"{label} {m.group(1).strip()}")
+    for head, td in section_trs("pit_rec"):
+        label = labels.get(head.strip())
+        team_m = re.search(r'bb-gameTable__team[^>]*>(.*?)</span>', td, re.S)
+        team_jp = _strip_tags(team_m.group(1)) if team_m else ""
+        team = team_short_by_id.get(NPB_YAHOO_TEAMS.get(team_jp, ""), team_jp)
+        found = players(td, team)
+        if label and found and found[0][0]:
+            dec.append(f"{label} {found[0][0]}")
     if dec:
-        box["notes"].append(["승·패·세", " · ".join(dec)])
+        box["decisions"] = " · ".join(dec)
+        box["notes"].append(["승·패·세", box["decisions"]])
 
     homers = []
-    for r in section_rows("homerun"):
-        if len(r) >= 2 and r[1].strip():
-            team = team_short_by_id.get(NPB_YAHOO_TEAMS.get(r[0].strip(), ""), r[0].strip())
-            homers.append(f"{team}: {r[1].strip()}")
+    for head, td in section_trs("homerun"):
+        team = team_short_by_id.get(NPB_YAHOO_TEAMS.get(head.strip(), ""), head.strip())
+        hits = [f"{name} {npb_homer_detail(rest)}".strip() for name, rest in players(td, team) if name]
+        if hits:
+            homers.append(f"{team}: " + ", ".join(hits[:6]))
     if homers:
-        box["notes"].append(["홈런", " / ".join(homers)[:200]])
+        box["notes"].append(["홈런", " / ".join(homers)])
     return box
+
+
+def npb_homer_detail(text: str) -> str:
+    """'8号(4回表ソロ)' → '8호(4회초 솔로)'."""
+    t = unicodedata.normalize("NFKC", text or "").strip()
+    t = re.sub(r"(\d+)号", r"\1호", t)
+    t = re.sub(r"(\d+)回表", r"\1회초 ", t)
+    t = re.sub(r"(\d+)回裏", r"\1회말 ", t)
+    t = re.sub(r"(\d+)回", r"\1회 ", t)
+    for jp, ko in (("ランニング", "러닝 "), ("満塁", "만루"), ("ソロ", "솔로"), ("2ラン", "투런"), ("3ラン", "스리런"), ("代打", "대타 "), ("サヨナラ", "끝내기 ")):
+        t = t.replace(jp, ko)
+    return re.sub(r"\s+\)", ")", re.sub(r"\s+", " ", t)).strip()
 
 
 def attach_npb_box(card: dict[str, Any], team_short_by_id: dict[str, str] | None = None) -> None:
@@ -2277,6 +2315,9 @@ def attach_npb_box(card: dict[str, Any], team_short_by_id: dict[str, str] | None
     for key in ("line", "rhe"):
         if parsed.get(key):
             box[key] = parsed[key]
+    if parsed.get("decisions") and card.get("state") == "final":
+        card["note"] = parsed.pop("decisions")
+    parsed.pop("decisions", None)
     innings = len((parsed.get("line") or {}).get("away") or [])
     if card.get("state") == "final" and innings > 9 and not card.get("detail"):
         card["detail"] = f"{innings}회"
@@ -2608,7 +2649,9 @@ def _mlb_leaders(season: int, group: str, cats: tuple[tuple[str, str], ...], tea
             tid = MLB_STATSAPI_TEAM_IDS.get((x.get("team") or {}).get("id"), "")
             rows.append({
                 "rank": x.get("rank", len(rows) + 1),
-                "name": (x.get("person") or {}).get("fullName", ""),
+                "name": player_names.token(
+                    "mlb", (x.get("person") or {}).get("id"), (x.get("person") or {}).get("fullName", "")
+                ),
                 "team": team_short_by_id.get(tid) or (x.get("team") or {}).get("name", ""),
                 "team_id": tid,
                 "value": str(x.get("value", "")),
@@ -2675,14 +2718,19 @@ NPB_PITCHING_CATS = (
 
 def _npb_player_rows(page: str, team_short_by_id: dict[str, str]) -> list[dict[str, Any]]:
     for table in re.findall(r"<table[^>]*>(.*?)</table>", page, re.S):
-        rows = _html_table_rows(table)
-        if not rows:
+        raw_rows = []
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S):
+            cells = [_strip_tags(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
+            if any(cells):
+                pid = re.search(r'href="[^"]*/npb/player/(\d+)/', tr)
+                raw_rows.append((cells, pid.group(1) if pid else ""))
+        if not raw_rows:
             continue
-        header = [re.sub(r"\s+", "", unicodedata.normalize("NFKC", c)) for c in rows[0]]
+        header = [re.sub(r"\s+", "", unicodedata.normalize("NFKC", c)) for c in raw_rows[0][0]]
         if "選手名" not in header:
             continue
         out = []
-        for r in rows[1:]:
+        for r, pid in raw_rows[1:]:
             if len(r) != len(header):
                 continue
             row = dict(zip(header, r))
@@ -2691,7 +2739,7 @@ def _npb_player_rows(page: str, team_short_by_id: dict[str, str]) -> list[dict[s
                 continue
             tid = NPB_TEAM_CHARS.get(m.group(2), "")
             row.update({
-                "name": m.group(1).strip(),
+                "name": player_names.token("npb", pid, m.group(1).strip(), team_short_by_id.get(tid, m.group(2))),
                 "team_char": m.group(2),
                 "team_id": tid,
                 "team": team_short_by_id.get(tid, m.group(2)),
@@ -3089,6 +3137,42 @@ def send_telegram_messages(
             )
 
 
+def make_gemini_json_caller(api_key: str, model: str) -> Any:
+    """Small JSON-only Gemini call (used for player-name translation)."""
+    def call(system_instruction: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        from google import genai
+
+        client = genai.Client(api_key=api_key)
+        thinking_level = os.getenv("GEMINI_THINKING_LEVEL", GEMINI_THINKING_LEVEL_DEFAULT).strip().lower()
+        kwargs: dict[str, Any] = {"timeout": GEMINI_FAST_TIMEOUT_SEC}
+        if thinking_level and thinking_level != "default":
+            kwargs["generation_config"] = {"thinking_level": thinking_level}
+        try:
+            interaction = client.interactions.create(
+                model=model, system_instruction=system_instruction, input=prompt, store=False,
+                response_format={"type": "text", "mime_type": "application/json", "schema": schema}, **kwargs,
+            )
+        except Exception as exc:  # noqa: BLE001
+            if "timeout" in type(exc).__name__.lower() or "timed out" in str(exc).lower():
+                raise
+            interaction = client.interactions.create(
+                model=model, system_instruction=system_instruction, input=prompt, store=False, **kwargs,
+            )
+        return extract_json_object((interaction.output_text or "").strip())
+
+    return call
+
+
+def translate_player_names(found: dict[tuple[str, str], dict[str, str]], book: Any, api_key: str, model: str) -> dict[str, str]:
+    items = player_names.ai_targets(book, found)
+    if not items:
+        return {}
+    t_call = time.monotonic()
+    result = player_names.translate_with_ai(items, make_gemini_json_caller(api_key, model))
+    print(f"[TIMING] player-name translation: {len(result)}/{len(items)} names in {time.monotonic() - t_call:.1f}s")
+    return result
+
+
 class BackgroundCall:
     """Run a function on a daemon thread so a hung network call can never block process exit."""
 
@@ -3243,7 +3327,8 @@ def main() -> int:
     # while YouTube & MLB scores finish in the background!
     t_fetch = time.monotonic()
     publish = args.publish and not args.dry_run
-    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH, FA2027_PATH, FOREIGN2027_PATH]
+    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH, FA2027_PATH, FOREIGN2027_PATH, player_names.REGISTRY_PATH]
+    name_book = player_names.NameBook()
     fa2027_data = load_fa2027_data()
     foreign2027_data = load_foreign2027_data()
     unsigned_fa_names = (
@@ -3308,6 +3393,33 @@ def main() -> int:
         videos_by_league = yt_fut.result()
         scores_by_league = scores_fut.result()
         records_by_league = records_fut.result()
+
+    # 선수명 한글화: NPB 신규 선수는 선수 페이지의 가나 읽기로 바로 변환, MLB·외국인은 Gemini가 백그라운드로 번역.
+    t_names = time.monotonic()
+    found_players = player_names.collect(scores_by_league, records_by_league)
+    fetched_profiles = player_names.resolve_npb(name_book, found_players, _get_page)
+    name_call: BackgroundCall | None = None
+    if gemini_api_key and player_names.ai_targets(name_book, found_players):
+        name_call = BackgroundCall(translate_player_names, found_players, name_book, gemini_api_key, gemini_model)
+    print(
+        f"[TIMING] player names: {len(found_players)} players, {fetched_profiles} NPB profiles fetched, "
+        f"AI translation {'started' if name_call else 'not needed'} ({time.monotonic() - t_names:.1f}s)"
+    )
+
+    def finish_names(wait_sec: float) -> None:
+        nonlocal name_call
+        if not name_call:
+            return
+        try:
+            applied = player_names.apply_ai(name_book, name_call.result(timeout=wait_sec))
+            print(f"[OK] Korean player names applied: {applied}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] Player-name translation failed: {exc}", file=sys.stderr)
+        name_call = None
+
+    def localized(obj: Any) -> Any:
+        return player_names.render(obj, name_book)
+
     fetch_sec = time.monotonic() - t_fetch
 
     # If Gemini already finished while YouTube/quick ran, skip the intermediate quick push!
@@ -3341,18 +3453,20 @@ def main() -> int:
             news_by_league = quick_news
             print(f"[WARN] Gemini curation failed: {exc}", file=sys.stderr)
         ai_wait_sec = time.monotonic() - t_ai
+        finish_names(20.0)
         payload = export_web_dashboard_data(
             news_by_league,
             videos_by_league,
-            scores_by_league,
+            localized(scores_by_league),
             ai_briefing=ai_briefing,
             favorite_ids=favorite_ids,
             now_kst=now_kst,
             ai_status=ai_status,
-            records=records_by_league,
+            records=localized(records_by_league),
             fa2027=fa2027_data,
             foreign2027=foreign2027_data,
         )
+        name_book.save()
         if publish:
             git_publish(publish_paths, "chore: update baseball dashboard data")
     else:
@@ -3360,15 +3474,16 @@ def main() -> int:
         payload = export_web_dashboard_data(
             quick_news,
             videos_by_league,
-            scores_by_league,
+            localized(scores_by_league),
             ai_briefing=[],
             favorite_ids=favorite_ids,
             now_kst=now_kst,
             ai_status=ai_status,
-            records=records_by_league,
+            records=localized(records_by_league),
             fa2027=fa2027_data,
             foreign2027=foreign2027_data,
         )
+        name_book.save()
         if publish:
             git_publish(
                 publish_paths,
@@ -3406,18 +3521,20 @@ def main() -> int:
                     f"[WARN] Gemini curation failed, keeping the standard dedup/translation result: {exc}",
                     file=sys.stderr,
                 )
+            finish_names(max(5.0, 30.0 - (time.monotonic() - t_ai)))
             payload = export_web_dashboard_data(
                 news_by_league,
                 videos_by_league,
-                scores_by_league,
+                localized(scores_by_league),
                 ai_briefing=ai_briefing,
                 favorite_ids=favorite_ids,
                 now_kst=now_kst,
                 ai_status=ai_status,
-                records=records_by_league,
+                records=localized(records_by_league),
                 fa2027=fa2027_data,
                 foreign2027=foreign2027_data,
             )
+            name_book.save()
             if publish:
                 git_publish(publish_paths, "chore: update baseball dashboard data")
         ai_wait_sec = time.monotonic() - t_ai

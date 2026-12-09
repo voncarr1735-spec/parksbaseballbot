@@ -1,4 +1,4 @@
-name: TEMP probe NPB player ids and names (read-only)
+name: TEMP probe Korean player names (read-only)
 
 on:
   push:
@@ -11,41 +11,52 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
-      - name: Probe
-        shell: python
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r requirements.txt
+      - name: Full collect (no publish)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python main.py --collect-only 2>&1 | grep -v "^\s*$" | tail -60
+      - name: Show localized names
         run: |
-          import re, html, urllib.request
-          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
-          def get(url, timeout=25):
-              try:
-                  with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout) as r:
-                      return r.status, r.read().decode("utf-8", "replace")
-              except Exception as e:
-                  return getattr(e, "code", str(e)[:80]), ""
-          def squash(s): return re.sub(r"\s+", " ", s)
-          for day in ("2026-09-20", "2026-08-15"):
-              st, t = get(f"https://baseball.yahoo.co.jp/npb/schedule/?date={day}")
-              print("#### schedule", day, st)
-              i = t.find("bb-score__player")
-              print("PLAYER HTML:", squash(t[i-200:i+900]) if i > 0 else None)
-              gids = re.findall(r"/npb/game/(\d+)/", t)
-              print("gids", gids[:6])
-              for gid in gids[:2]:
-                  st, g = get(f"https://baseball.yahoo.co.jp/npb/game/{gid}/top")
-                  print("## game", gid, st)
-                  for sid in ("pit_rec", "homerun"):
-                      m = re.search(rf'<section[^>]*id="{sid}"[^>]*>(.*?)</section>', g, re.S)
-                      print(sid, ":", squash(m.group(1))[:1500] if m else None)
-                  m = re.search(r'id="strt_pit"|予告先発|startingPitcher', g)
-                  print("starter marker:", m.group(0) if m else None)
-              break
-          for pid in ("1961052", "1500128", "2000051", "1561854", "1850183"):
-              st, t = get(f"https://baseball.yahoo.co.jp/npb/player/{pid}/top")
-              i = t.find("bb-profile__name")
-              print("#### player", pid, st, squash(t[i-100:i+500]) if i > 0 else None)
-              m = re.search(r"<title>(.*?)</title>", t, re.S); print("  title:", m.group(1) if m else None)
-          # schedule for an upcoming date to see probable starters format
-          st, t = get("https://baseball.yahoo.co.jp/npb/schedule/?date=2026-03-27")
-          i = t.find("bb-score__player"); print("#### opening day", st, squash(t[i-200:i+700]) if i > 0 else None)
+          python - <<'PY'
+          import json
+          d = json.load(open("docs/data.json"))
+          print("ai_status", d.get("ai_status"))
+          for lg in ("MLB", "NPB"):
+              for sec in d["records"][lg].get("leaders", []):
+                  for grp in ("hitting", "pitching"):
+                      for c in sec[grp][:4]:
+                          print(lg, sec.get("name"), c["cat"], [r["name"] for r in c["rows"]])
+          bad = [s for s in json.dumps(d, ensure_ascii=False).split('"') if "⟦" in s]
+          print("leaked tokens:", bad[:3])
+          PY
+      - name: Past games (MLB 2026-09-20, NPB 2021039438) through the name pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, json, main, player_names as pn
+          cat = main.load_teams_catalog()
+          shorts = {t["id"]: t.get("short") or t.get("name") for t in cat["NPB"]}
+          r = main.HTTP_SESSION.get("https://statsapi.mlb.com/api/v1/schedule", params={"sportId": 1, "date": "2026-09-20", "hydrate": "linescore,team,decisions,probablePitcher"}, timeout=20).json()
+          games = [g for d in r.get("dates", []) for g in d.get("games", [])][:4]
+          mlb = [main._mlb_note_and_box(g, "final", g.get("gamePk")) for g in games]
+          card = {"game_id": "2021039438", "state": "final", "note": "승 大野"}
+          main.attach_npb_box(card, shorts)
+          book = pn.NameBook()
+          found = pn.collect(mlb, card)
+          print("profiles", pn.resolve_npb(book, found, main._get_page))
+          res = main.translate_player_names(found, book, os.environ["GEMINI_API_KEY"], os.getenv("GEMINI_MODEL", "gemini-4-hydrogen"))
+          pn.apply_ai(book, res)
+          for note, box in pn.render(mlb, book):
+              print("MLB note:", note, "|", box["notes"][:2])
+          print("NPB:", json.dumps(pn.render(card, book), ensure_ascii=False))
+          PY
+      - name: Registry
+        run: cat docs/player_names_ko.json

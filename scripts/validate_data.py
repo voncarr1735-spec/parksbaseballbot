@@ -338,12 +338,59 @@ def validate_main_logic() -> None:
     print("[OK] main.py noise filter, category rules, dedup, and grounded tracker updates verified")
 
 
+def validate_player_names() -> None:
+    import player_names as pn
+
+    cases = {
+        "サトウ テルアキ": "사토 데루아키",
+        "オオタニ ショウヘイ": "오타니 쇼헤이",
+        "ヤナギタ ユウキ": "야나기타 유키",
+        "マツモト ゴウ": "마쓰모토 고",
+        "コンドウ ケンスケ": "곤도 겐스케",
+        "ニシカワ リュウマ": "니시카와 류마",
+        "ハットリ": "핫토리",
+    }
+    for kana, expected in cases.items():
+        got = pn.kana_to_hangul(kana)
+        assert got == expected, f"kana_to_hangul({kana}) = {got}, expected {expected}"
+
+    registry = ROOT / "docs" / "player_names_ko.json"
+    if registry.exists():
+        data = json.loads(registry.read_text(encoding="utf-8"))
+        for lg in ("mlb", "npb"):
+            for pid, entry in (data.get(lg) or {}).items():
+                assert pid.isdigit() and isinstance(entry, dict), f"Bad name entry {lg}:{pid}"
+                ko = entry.get("ko")
+                assert ko is None or pn.HANGUL_NAME_RE.fullmatch(ko), f"Non-Hangul name {lg}:{pid} = {ko}"
+
+    tmp = ROOT / "scripts" / ".tmp_names.json"
+    try:
+        book = pn.NameBook(tmp)
+        book.set("mlb", "592450", ko="애런 저지", orig="Aaron Judge", src="ai")
+        book.set("npb", "2000051", ko="수동 이름", manual=True)
+        book.set("npb", "2000051", ko="덮어쓰기", src="kana")
+        assert book.ko("npb", "2000051") == "수동 이름", "manual name must not be overwritten"
+        data = {"note": "승 " + pn.token("mlb", 592450, "Aaron Judge") + " · 패 " + pn.token("mlb", 1, "Unknown Guy"),
+                "rows": [{"name": pn.token("npb", "2000051", "佐藤", "한신")}]}
+        found = pn.collect(data)
+        assert set(found) == {("mlb", "592450"), ("mlb", "1"), ("npb", "2000051")}, found
+        out = pn.render(data, book)
+        assert out["note"] == "승 애런 저지 · 패 Unknown Guy", out
+        assert out["rows"][0]["name"] == "수동 이름", out
+        assert "⟦" in data["note"], "render must not mutate the input"
+        assert [it["key"] for it in pn.ai_targets(book, found)] == ["mlb:1"], pn.ai_targets(book, found)
+    finally:
+        tmp.unlink(missing_ok=True)
+    print("[OK] player-name localization (kana rules, registry, tokens) verified")
+
+
 def main() -> int:
     ids_by_league = validate_teams()
     validate_fa2027(ids_by_league["KBO"])
     validate_foreign2027(ids_by_league["KBO"])
     validate_other_json()
     validate_main_logic()
+    validate_player_names()
     print("[SUCCESS] All CI validations passed.")
     return 0
 
