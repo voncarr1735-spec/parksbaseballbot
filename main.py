@@ -640,7 +640,7 @@ def fetch_feed_entries(
         pub_dt = parse_published_dt(item)
         if pub_dt is not None:
             age_hours = (now_utc - pub_dt).total_seconds() / 3600
-            if age_hours > MAX_ARTICLE_AGE_HOURS:
+            if age_hours > float(feed_cfg.get("max_age_hours") or MAX_ARTICLE_AGE_HOURS):
                 continue
 
         category, score = classify_and_score(clean_title, final_source, rank)
@@ -683,15 +683,45 @@ def build_team_rss_feed(team: dict[str, Any], league: str) -> dict[str, str]:
     }
 
 
+FA_WATCH_HOURS = 72
+FA_WATCH_MAX = 8
+FA_WATCH_CHUNK = 8
+FA_CONTRACT_RE = re.compile(r"계약|잔류|이적|도장|사인|합의|영입|FA|오피셜")
+
+
+def build_fa_watch_feeds(names: list[str]) -> list[dict[str, Any]]:
+    """Google News queries for still-unsigned KBO FAs (last 3 days), so a signing reported
+    between two manual collections is still seen by the tracker update step."""
+    feeds = []
+    for i in range(0, len(names), FA_WATCH_CHUNK):
+        chunk = names[i:i + FA_WATCH_CHUNK]
+        who = " OR ".join(f'"{n}"' for n in chunk)
+        query = quote_plus(f"({who}) (계약 OR 잔류 OR 이적 OR FA) when:3d")
+        feeds.append({
+            "url": f"https://news.google.com/rss/search?q={query}&hl=ko&gl=KR&ceid=KR:ko",
+            "lang": "ko",
+            "default_source": "국내언론",
+            "max_age_hours": FA_WATCH_HOURS,
+        })
+    return feeds
+
+
 def collect_all_candidates_parallel(
     catalog: dict[str, list[dict[str, Any]]],
     favorite_ids: set[str],
     now_utc: datetime,
     pool_limit: int = 16,
     min_score: int = 2,
+    fa_watch_names: list[str] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Fetch ALL league RSS feeds and favorite-team feeds concurrently."""
+    """Fetch ALL league RSS feeds and favorite-team feeds concurrently.
+
+    Articles found by the unsigned-FA watch feeds are appended to the KBO pool (flagged
+    `fa_watch`) as grounding for FA tracker updates only; they are not shown as news.
+    """
     raw_by_league: dict[str, list[dict[str, Any]]] = {"KBO": [], "MLB": [], "NPB": []}
+    fa_raw: list[dict[str, Any]] = []
+    fa_watch_names = [n for n in (fa_watch_names or []) if n]
     tasks: list[tuple[str, dict[str, str], list[dict[str, Any]], int, str | None, int]] = []
 
     for league in ("KBO", "MLB", "NPB"):
@@ -702,6 +732,11 @@ def collect_all_candidates_parallel(
         fav_teams = [t for t in league_teams if t["id"] in favorite_ids][:4]
         for team in fav_teams:
             tasks.append((league, build_team_rss_feed(team, league), league_teams, 6, team["id"], 0))
+
+    fa_urls = set()
+    for feed_cfg in build_fa_watch_feeds(fa_watch_names):
+        fa_urls.add(feed_cfg["url"])
+        tasks.append(("KBO", feed_cfg, catalog.get("KBO", []), 25, None, 0))
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         future_map = {
@@ -720,7 +755,7 @@ def collect_all_candidates_parallel(
         for fut in as_completed(future_map):
             league, url = future_map[fut]
             try:
-                raw_by_league[league].extend(fut.result())
+                (fa_raw if url in fa_urls else raw_by_league[league]).extend(fut.result())
             except Exception as exc:  # noqa: BLE001
                 print(f"[WARN] Failed to fetch {league} feed ({url}): {exc}", file=sys.stderr)
 
@@ -756,6 +791,35 @@ def collect_all_candidates_parallel(
         pool_items = important if important else candidates[: min(5, pool_limit)]
         result[league] = pool_items[:pool_limit]
 
+    if fa_watch_names:
+        pool = result["KBO"]
+        in_pool_links = {x["link"] for x in pool}
+        in_pool_titles = {normalize_title(x["title"]) for x in pool}
+        picked: list[dict[str, Any]] = []
+        fa_raw.sort(key=lambda x: x["published_dt"].timestamp() if x["published_dt"] else 0.0, reverse=True)
+        for entry in fa_raw:
+            norm = normalize_title(entry["title"])
+            if entry["link"] in in_pool_links or (norm and norm in in_pool_titles):
+                continue
+            if not any(n in entry["title"] for n in fa_watch_names) or not FA_CONTRACT_RE.search(entry["title"]):
+                continue
+            in_pool_links.add(entry["link"])
+            if norm:
+                in_pool_titles.add(norm)
+            entry["fa_watch"] = True
+            picked.append(entry)
+            if len(picked) >= FA_WATCH_MAX:
+                break
+        pool.extend(picked)
+        related = [x for x in pool if any(n in x["title"] for n in fa_watch_names)]
+        print(
+            f"[FA-WATCH] unsigned={len(fa_watch_names)} raw={len(fa_raw)} added={len(picked)}; "
+            f"KBO candidates naming an unsigned FA: {len(related)}"
+        )
+        for x in related:
+            tag = "watch" if x.get("fa_watch") else "news"
+            print(f"[FA-WATCH]   ({tag}) {x['title'][:90]}")
+
     return result
 
 
@@ -766,6 +830,9 @@ def finalize_without_ai(
     max_per_league: int = 8,
 ) -> dict[str, list[dict[str, Any]]]:
     """Batch-translate foreign headlines and apply fuzzy story deduplication (non-AI mode)."""
+    candidates_by_league = {
+        lg: [x for x in items if not x.get("fa_watch")] for lg, items in candidates_by_league.items()
+    }
     finalized: dict[str, list[dict[str, Any]]] = {}
 
     # Batch-translate every (league, language) group concurrently: one HTTP call per group.
@@ -1076,6 +1143,14 @@ def apply_fa2027_updates(
                 file=sys.stderr,
             )
             continue
+        if kbo_candidates is not None:
+            src = kbo_candidates[int(upd.get("source_index")) - 1]
+            if name not in f"{src.get('title', '')} {src.get('display_title', '')}":
+                print(
+                    f"[WARN] Skipped FA update whose source headline does not name the player: {name} -> {raw_new_team}",
+                    file=sys.stderr,
+                )
+                continue
 
         norm_team_key = re.sub(r"\s+", "", raw_new_team)
         canonical_team = (
@@ -1147,8 +1222,9 @@ def curate_with_gemini(
         prompt_lines.append(f"=== {league} ===")
         for idx, item in enumerate(candidates_by_league[league], start=1):
             fav_tag = " [응원구단]" if item.get("is_favorite") else ""
+            fa_tag = f" [FA확인용·{item.get('age_label', '')}]" if item.get("fa_watch") else ""
             prompt_lines.append(
-                f"{idx}. [{item['lang']}][{item['category']}]{fav_tag} {item['title']} (출처: {item['source']})"
+                f"{idx}. [{item['lang']}][{item['category']}]{fav_tag}{fa_tag} {item['title']} (출처: {item['source']})"
             )
         prompt_lines.append("")
 
@@ -1175,7 +1251,10 @@ def curate_with_gemini(
         "4. [응원구단] 표시 기사는 중복이 아닌 한 최우선 선별.\n"
         "5. 각 리그당 최대 " + str(max_per_league) + "건까지 선별하되, 중요 기사가 적으면 억지로 채우지 말 것.\n"
         "6. briefing에는 오늘 KBO·MLB·NPB 전체를 아우르는 핵심 이슈 3줄 요약을 작성.\n"
-        "7. fa_updates: 위 '미계약 2027 KBO FA 선수' 중 오늘 KBO 기사에서 **공식 계약 완료 발표**가 명시된 선수만 추가하며 반드시 근거 KBO 기사 번호(source_index)를 포함 (협상중·루머 제외, 없으면 []).\n"
+        "7. fa_updates: 위 '미계약 2027 KBO FA 선수' 중 KBO 후보 기사(최근 며칠 내 [FA확인용] 기사 포함)에서 **계약 완료**가 명시된 선수를 모두 추가하고, 반드시 그 선수 이름이 제목에 들어간 근거 KBO 기사 번호(source_index)를 포함. "
+        "기사의 주제가 다른 선수·외국인 계약이더라도 제목에 해당 FA의 계약 완료가 함께 적혀 있으면(예: 'A+B 계약', 'B 잡은 KIA', 'B와 3년 25억 잔류') 반영할 것. "
+        "같은 선수 기사가 여러 개면 기간·금액이 적힌 기사를 근거로 고르고, 기간·금액을 알 수 없으면 years·amount_text는 빈 값, amount_eok는 0. 협상중·관심·루머·전망은 제외 (없으면 []).\n"
+        "7-1. [FA확인용] 표시 기사는 fa_updates 근거로만 쓰고 leagues 선별에는 넣지 말 것.\n"
         "8. foreign_updates: 오늘 KBO 기사에서 10개 구단(KIA/LG/삼성/두산/KT/SSG/롯데/한화/NC/키움)의 2027 외국인·아시아쿼터 **공식 계약·재계약 발표**가 명시된 신규 건만 추가하며 반드시 근거 KBO 기사 번호(source_index)를 포함 (이미 등록된 선수·협상중·루머 제외, 없으면 []).\n"
         "category는 반드시 이적, 캠프, 로스터, 오피셜, 경기, 주요 중 하나만 사용.\n"
         '출력 JSON 형식: {"briefing":["..."],"leagues":{"KBO":[{"index":1,"title":"...","category":"이적"}],"MLB":[...],"NPB":[...]},"fa_updates":[{"source_index":1,"name":"...","status":"잔류","new_team":"삼성","years":"4년","amount_eok":80,"amount_text":"80억","detail":"..."}],"foreign_updates":[{"source_index":1,"team":"SSG","name":"...","role":"투수","status":"신규","is_asian_quota":false,"amount":"$100만","note":"..."}]}'
@@ -1315,7 +1394,7 @@ def curate_with_gemini(
                 idx = int(entry.get("index", 0))
             except (TypeError, ValueError):
                 continue
-            if idx < 1 or idx > len(pool) or idx in used_indices:
+            if idx < 1 or idx > len(pool) or idx in used_indices or pool[idx - 1].get("fa_watch"):
                 continue
             used_indices.add(idx)
 
@@ -3162,7 +3241,7 @@ def main() -> int:
     ai_call: BackgroundCall | None = None
     with ThreadPoolExecutor(max_workers=5) as stage_pool:
         news_fut = stage_pool.submit(
-            collect_all_candidates_parallel, catalog, favorite_set, now_utc, 22, 2
+            collect_all_candidates_parallel, catalog, favorite_set, now_utc, 22, 2, unsigned_fa_names
         )
         yt_fut = stage_pool.submit(
             collect_all_youtube_parallel, catalog, favorite_set, now_utc

@@ -156,7 +156,7 @@ def validate_main_logic() -> None:
     try:
         kbo_candidates = [
             {"title": "롯데, 레이예스 180만 달러 재계약", "link": "https://example.com/reyes"},
-            {"title": "삼성, 구자욱 4년 80억 잔류 계약", "link": "https://example.com/koo"},
+            {"title": "삼성, 테스트B 4년 80억 잔류 계약", "link": "https://example.com/koo"},
             {"title": "두산, 새 외국인 투수 테스트 100만 달러 영입", "link": "https://example.com/doosan-p"},
         ]
 
@@ -258,6 +258,21 @@ def validate_main_logic() -> None:
                     "signed_date": "",
                 },
                 {
+                    "name": "테스트C",
+                    "pos": "투수",
+                    "grade": "B",
+                    "origin_team": "롯데",
+                    "origin_team_id": "kbo-lotte",
+                    "status": "미계약",
+                    "new_team": "",
+                    "new_team_id": "",
+                    "years": "",
+                    "amount_eok": 0,
+                    "amount_text": "-",
+                    "detail": "협상 중",
+                    "signed_date": "",
+                },
+                {
                     "name": "테스트B",
                     "pos": "외야수",
                     "grade": "A",
@@ -288,6 +303,12 @@ def validate_main_logic() -> None:
                     "amount_text": "100억",
                 },
                 {
+                    "source_index": 1,
+                    "name": "테스트C",
+                    "status": "잔류",
+                    "new_team": "롯데",
+                },
+                {
                     "source_index": 2,
                     "name": "테스트B",
                     "status": "잔류",
@@ -304,6 +325,8 @@ def validate_main_logic() -> None:
         )
         p_a = next(p for p in fa_data["players"] if p["name"] == "테스트A")
         assert p_a["status"] == "미계약", "Ungrounded FA update without source_index should be blocked"
+        p_c = next(p for p in fa_data["players"] if p["name"] == "테스트C")
+        assert p_c["status"] == "미계약", "FA update whose source headline doesn't name the player should be blocked"
         p_b = next(p for p in fa_data["players"] if p["name"] == "테스트B")
         assert p_b["status"] == "잔류" and p_b["new_team"] == "삼성", f"Team not normalized: {p_b}"
         assert p_b.get("source_url") == "https://example.com/koo", f"Missing source_url: {p_b}"
