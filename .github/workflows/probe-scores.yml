@@ -1,4 +1,4 @@
-name: TEMP probe FA watch (read-only)
+name: TEMP probe FA watch (read-only) r2
 
 on:
   push:
