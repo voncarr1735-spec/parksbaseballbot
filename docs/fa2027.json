@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.09 (수) 19:20 KST",
-  "updated_ts": 1796811627,
+  "updated_kst": "2026.12.10 (목) 19:35 KST",
+  "updated_ts": 1796898934,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {
@@ -103,14 +103,15 @@
       "grade": "A",
       "origin_team": "LG",
       "origin_team_id": "kbo-lg",
-      "status": "미계약",
-      "new_team": "",
-      "new_team_id": "",
-      "years": "",
-      "amount_eok": 0,
-      "amount_text": "-",
-      "detail": "협상 중",
-      "signed_date": ""
+      "status": "이적",
+      "new_team": "KIA",
+      "new_team_id": "kbo-kia",
+      "years": "4년",
+      "amount_eok": 100.0,
+      "amount_text": "100억",
+      "detail": "4년 총액 100억 원(보장 80억 원)에 KIA 타이거즈와 FA 계약",
+      "signed_date": "2026-12-10",
+      "source_url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1feVpndHBmNnRkX2x6X2Q3UGstX0UxTGo3QnBzdmxEWTQtbFotaGJEVW5Lb2l0U0JWWTRKZ3pBT0xrYU1fZDg1ejBEdFdRX0loQlF1UEtPV2Fkd25SV1h0QmQ0RTY1ZWRBbzBsSm5B0gFuQVVfeXFMTV95Wmd0cGY2dGRfbHpfZDdQay1fRTFMajdCcHN2bERZNC1sWi1oYkRVbktvaXRTQlZZNEpnekFPTGthTV9kODV6MER0V1FfSWhCUXVQS09XYWR3blJXWHRCZDRFNjVlZEFvMGxKbkE?oc=5"
     },
     {
       "name": "김민혁",
