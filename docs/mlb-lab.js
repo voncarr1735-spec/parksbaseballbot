@@ -146,7 +146,7 @@
   function parseCsv(text) {
     const rows = [];
     let row = [], cell = "", quoted = false;
-    const s = String(text || "").replace(/^﻿/, "");
+    const s = String(text || "").replace(/^\uFEFF/, "");
     for (let i = 0; i < s.length; i++) {
       const c = s[i];
       if (quoted) {
@@ -217,7 +217,7 @@
       case "d1": return n.toFixed(1);
       case "d2": return n.toFixed(2);
       case "r3": return n.toFixed(3).replace(/^0\./, ".").replace(/^-0\./, "-.");
-      case "pct": return `${(n <= 1.5 ? n * 100 : n).toFixed(1)}%`;
+      case "pct": return `${(Math.abs(n) <= 1.5 ? n * 100 : n).toFixed(1)}%`;
       default: return String(v);
     }
   }
@@ -323,15 +323,24 @@
   async function renderTable() {
     const box = lab.root.querySelector(".lab-table");
     const group = lab.group, season = lab.season, pool = lab.pool;
-    const cat = CATS[group].find((c) => c[0] === lab.cat[group]) || CATS[group][0];
+    const catKey = lab.cat[group], favOnly = lab.favOnly, shown = lab.shown;
+    const cat = CATS[group].find((c) => c[0] === catKey) || CATS[group][0];
     let list;
     try {
       list = await loadLeaderboard(group, season, pool);
     } catch (err) {
+      if (group !== lab.group || season !== lab.season || pool !== lab.pool || catKey !== lab.cat[group]) return;
       box.innerHTML = `<div class="lab-empty">MLB 서버에서 기록을 받지 못했습니다 (${esc(err.message)}). 잠시 후 다시 시도해 주세요.</div>`;
       return;
     }
-    if (group !== lab.group || season !== lab.season || pool !== lab.pool) return; // 그 사이 다른 버튼을 누름
+    if (
+      group !== lab.group ||
+      season !== lab.season ||
+      pool !== lab.pool ||
+      catKey !== lab.cat[group] ||
+      favOnly !== lab.favOnly ||
+      shown !== lab.shown
+    ) return; // 그 사이 다른 버튼을 누름
     const [, label, block, field, asc, f] = cat;
     const favs = lab.ctx.favorites();
     let rows = list.filter((p) => sortValue(p[block][field], f) !== null);
@@ -426,7 +435,7 @@
 
   // ---------------------------------------------------------------- 선수 검색
   function fold(s) {
-    return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s.'-]/g, "");
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s.'-]/g, "");
   }
   function loadPlayerIndex() {
     const season = lab.season;
@@ -796,7 +805,11 @@
         .then((r) => (r.ok ? r.json() : {}))
         .then((d) => {
           lab.namesKo = Object.fromEntries(Object.entries(d.mlb || {}).map(([id, e]) => [id, e && e.ko]).filter(([, ko]) => ko));
-          render();
+          if (lab.root) {
+            renderTable();
+            if (lab.query) renderSuggest();
+            if (lab.card && lab.card.data) renderCard();
+          }
         })
         .catch(() => {});
       render();

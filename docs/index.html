@@ -1868,7 +1868,7 @@
     const RECORDS_SOURCES = {
       KBO: "KBO 공식 기록실 · 비율 기록(타율·출루율·평균자책 등)은 규정타석·규정이닝 충족 선수 기준",
       MLB: "MLB Stats API · 비율 기록은 규정타석·규정이닝 충족 선수 기준",
-      NPB: "스포츠나비(Yahoo! JAPAN) · 선수명은 일본어 표기 · 비율 기록은 규정타석·규정이닝 충족 선수 기준",
+      NPB: "스포츠나비(Yahoo! JAPAN) · 선수명 한글 자동 변환 · 비율 기록은 규정타석·규정이닝 충족 선수 기준",
     };
 
     function getRecords(league = state.league) {
@@ -2672,6 +2672,8 @@
             },
             favorites: () => new Set(state.favorites || []),
           });
+        } else {
+          window.MlbLab.render();
         }
         return;
       }
@@ -2679,7 +2681,7 @@
         root.innerHTML = '<div class="empty-state">📈 MLB 기록실을 불러오는 중…</div>';
         mlbLabLoading = new Promise((resolve, reject) => {
           const tag = document.createElement("script");
-          tag.src = "./mlb-lab.js?v=1";
+          tag.src = "./mlb-lab.js?v=2";
           tag.onload = resolve;
           tag.onerror = reject;
           document.head.appendChild(tag);
@@ -3414,7 +3416,7 @@
         setTimeout(hideToast, 3000);
       } else if (trackerUpdated && state.league === "FA2027") {
         renderAll();
-      } else if (state.data && state.league !== "FA2027") {
+      } else if (state.data && state.league !== "FA2027" && state.league !== "MLBLAB") {
         renderNews();
         renderYouTube();
       }

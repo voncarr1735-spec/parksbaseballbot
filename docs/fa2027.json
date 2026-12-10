@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.10 (목) 19:35 KST",
-  "updated_ts": 1796898934,
+  "updated_kst": "2026.12.10 (목) 20:25 KST",
+  "updated_ts": 1796901900,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {
@@ -91,9 +91,9 @@
       "new_team": "삼성",
       "new_team_id": "kbo-samsung",
       "years": "4년",
-      "amount_eok": 200.0,
-      "amount_text": "200억 원 안팎",
-      "detail": "삼성 잔류 확정, 류현진 170억 원 넘는 투수 FA 최고액 전망",
+      "amount_eok": 195,
+      "amount_text": "195억",
+      "detail": "계약금 100억 · 연봉 80억 · 옵션 15억 (투수 FA 역대 최고액)",
       "signed_date": "2026-12-06",
       "source_url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1Vck9NaVhRY0RtOXg4YnA3RWZTVHBRMnpSWnJVWlAtLTZtakgtdVltMGFDWnlCTmMzd3JNTFQ0SUJmd1hUUE5LcWxuTktSRVBCekljWmN2SWxHYktHRlhhcGJwTlQ3MnM3YTBxUQ?oc=5"
     },

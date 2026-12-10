@@ -1111,7 +1111,17 @@ def apply_foreign2027_updates(
         ):
             continue
 
-        target_slot["name"] = name
+        existing_name = str(target_slot.get("name") or "").strip()
+        if (
+            existing_name
+            and existing_name not in ("물색 중", "협상 중", "미확정")
+            and _same_foreign_player(existing_name, name)
+            and len(_norm_player_key(existing_name)) > len(_norm_player_key(name))
+        ):
+            # Keep the fuller existing name (e.g. '앤더스 톨허스트' over '톨허스트').
+            pass
+        else:
+            target_slot["name"] = name
         if role in ("투수", "타자"):
             target_slot["role"] = role
         target_slot["status"] = status
@@ -3061,7 +3071,7 @@ def export_web_dashboard_data(
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
     return payload

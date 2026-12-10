@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.08 (화) 15:39 KST",
-  "updated_ts": 1796711968,
+  "updated_kst": "2026.12.10 (목) 20:25 KST",
+  "updated_ts": 1796901900,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -98,10 +98,10 @@
         {
           "slot": "외국인 2",
           "role": "투수",
-          "name": "톨허스트",
+          "name": "앤더스 톨허스트",
           "status": "재계약",
           "amount": "$120만",
-          "note": "3년째 동행",
+          "note": "12/7 재계약 (계약금 30·연봉 70·옵션 20)",
           "source_url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80c2dvRjFFSU1JcnltWlp1MDdsbHItb2V1M2xCRmpHWGxVNTBJUnBFM1JROHZUdFhER1l2MEV1N1JGZGVxSWJmRkhJUWdDQ2k2MkhWTlBIRXJlTGvSAWBBVV95cUxPNEdtSDFueGJTRmhHWERHVmxjQy1nOVZiTkJ2bzFZajlOdWZCMzlEbEVCbVhMdlpEa3AwZG5yNDJXNUVkM1BRZ2o0Qkc0NkUwSlBSU0dNR3pZTjFOMU5RZkI?oc=5"
         },
         {
@@ -271,10 +271,10 @@
         {
           "slot": "아시아쿼터",
           "role": "투수",
-          "name": "시라카와",
+          "name": "시라카와 케이쇼",
           "status": "재계약",
           "amount": "$20만",
-          "note": "총액 20만 달러 재계약",
+          "note": "일본 · 총액 20만 달러 재계약",
           "source_url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE40T2FCWGlvTVhhV1p3YkE3UjluQU04UXR5U0hRU0RMTmRmNlU4cWswMm41NnB4OFdDQmFBejlmWEZNcUxtVUs0M1R6eWM5MTFMUS1jOGlnb0xKNWRLY1RUYkVIZU5qRXpmWTRKdmRYZEs?oc=5"
         }
       ]
@@ -287,10 +287,10 @@
         {
           "slot": "외국인 1",
           "role": "투수",
-          "name": "크리스 페덱",
-          "status": "보류·협상",
+          "name": "물색 중",
+          "status": "미확정",
           "amount": "-",
-          "note": "보류권 유지"
+          "note": "크리스 페덱 NPB 지바 롯데 이적"
         },
         {
           "slot": "외국인 2",

@@ -236,6 +236,28 @@ def validate_main_logic() -> None:
         assert added and added.get("source_url") == "https://example.com/doosan-p", (
             f"Grounded foreign update missing source_url: {added}"
         )
+        # Shorter surname update on a retained player must preserve the existing full name
+        bot.apply_foreign2027_updates(
+            fg_data,
+            [
+                {
+                    "source_index": 1,
+                    "team": "롯데",
+                    "name": "비슬리",
+                    "role": "투수",
+                    "status": "재계약",
+                    "is_asian_quota": False,
+                    "amount": "$120만",
+                },
+            ],
+            now_kst,
+            path=fg_out,
+            kbo_candidates=kbo_candidates,
+        )
+        beasley = next(s for s in lotte["slots"] if s["slot"] == "외국인 2")
+        assert beasley["name"] == "제레미 비슬리" and beasley["status"] == "재계약", (
+            f"Shorter surname overwrote full name: {beasley}"
+        )
 
         fa_data = {
             "active": True,
