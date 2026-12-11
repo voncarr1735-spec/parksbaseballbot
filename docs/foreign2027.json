@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.10 (목) 20:25 KST",
-  "updated_ts": 1796901900,
+  "updated_kst": "2026.12.11 (금) 17:19 KST",
+  "updated_ts": 1796977175,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -248,25 +248,28 @@
           "slot": "외국인 1",
           "role": "투수",
           "name": "제임스 네일",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "status": "재계약",
+          "amount": "$180만",
+          "note": "20만 달러 삭감 후 4년 연속 동행",
+          "source_url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5yTUU3RXYwaDA5SGY2Rzd4RlJOMnRsQzZUR0xZVEkwb2ZOMTIwVlZFek9senYtZ2k3UFhFa3FNaXdwWVl4eEJmSTR6WjRnYWlsVzZLNDZsTWlvR0FDMEF6ZzVYWDVrQlViTXfSAW9BVV95cUxQUlpja3pTVlBiMkNvVll0ZWQtRlJVckdnUXN1ODVlZXJPN3V1U1F2aXIxSEJObVRoUGJrVDZDWVh4b2NRcVVzY3RxZC14YUIzanhaZjZnTDMtbF84ZkhMOE0zR2ZYUjBpX25Ock0zbTQ?oc=5"
         },
         {
           "slot": "외국인 2",
           "role": "투수",
           "name": "아담 올러",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "status": "재계약",
+          "amount": "$150만",
+          "note": "KIA 외인 삼총사 잔류",
+          "source_url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5hUlZmWTFJb3NaWXIxYk1qTjRuaS0wbUducXREaXJ0ZFpnZTVLMndJWWttcEpxYlBZTXNnT3haOGJoVEUtaW1kaXlGeU1IUGNBMTdyNGxXWFlvTDhLaGVuQUpaSkIzZw?oc=5"
         },
         {
           "slot": "외국인 3",
           "role": "타자",
-          "name": "헤럴드 카스트로",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "name": "해럴드 카스트로",
+          "status": "재계약",
+          "amount": "$130만",
+          "note": "21홈런 강타자 잔류",
+          "source_url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5Vd1pwZkdVdmEwbE5GeHhCRjZ5cE9LeHBSVG4yczQ0X3hvVUNpVWt3cnh3Y0I4TVE0dlptbzc1R2o3YWJ2SHI0THdYc3FqMXZfWVhzNExjVHJTVXNnZFFxd3pMdERrdw?oc=5"
         },
         {
           "slot": "아시아쿼터",
@@ -370,17 +373,19 @@
           "slot": "외국인 1",
           "role": "투수",
           "name": "엘빈 로드리게스",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "status": "재계약",
+          "amount": "$130만",
+          "note": "10승 원투펀치 재계약",
+          "source_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBtUFFRWnBSRWphUUpTeUcwd0ZqNlNkbEFIN09GZVg1VEl1X0NxS1Jqa2JjcUpXdGFLX3RJaUpBWmF3LUtXa2VqMXRuMC1WQ19DM296TnVIMkdtU0NjWERRVW53WDUtNG9SWi12dzdvdkJKN1BlYU5kN1ZKUkFZZw?oc=5"
         },
         {
           "slot": "외국인 2",
           "role": "투수",
           "name": "제레미 비슬리",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "status": "재계약",
+          "amount": "$110만",
+          "note": "롯데 2027 외인 구성 완료",
+          "source_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBtUFFRWnBSRWphUUpTeUcwd0ZqNlNkbEFIN09GZVg1VEl1X0NxS1Jqa2JjcUpXdGFLX3RJaUpBWmF3LUtXa2VqMXRuMC1WQ19DM296TnVIMkdtU0NjWERRVW53WDUtNG9SWi12dzdvdkJKN1BlYU5kN1ZKUkFZZw?oc=5"
         },
         {
           "slot": "외국인 3",

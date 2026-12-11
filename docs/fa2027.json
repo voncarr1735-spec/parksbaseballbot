@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.10 (목) 20:25 KST",
-  "updated_ts": 1796901900,
+  "updated_kst": "2026.12.11 (금) 17:19 KST",
+  "updated_ts": 1796977175,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {
@@ -149,14 +149,15 @@
       "grade": "A",
       "origin_team": "한화",
       "origin_team_id": "kbo-hanwha",
-      "status": "미계약",
-      "new_team": "",
-      "new_team_id": "",
-      "years": "",
-      "amount_eok": 0,
-      "amount_text": "-",
-      "detail": "협상 중",
-      "signed_date": ""
+      "status": "잔류",
+      "new_team": "한화",
+      "new_team_id": "kbo-hanwha",
+      "years": "2+2년",
+      "amount_eok": 27.0,
+      "amount_text": "27억",
+      "detail": "한화와 2+2년 최대 27억원에 FA 잔류 계약",
+      "signed_date": "2026-12-11",
+      "source_url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPcldKS0ZOd0JYVlJaMmUzVnE4TGhGSm5iT3JKT3hMQUx2Rkwwc29Uck8wcU9VUGNGMUZVb0JwNzk0dkNySFJTT2VzYUYzOEg4bUpxTVgxQ1EyLUtCSktCZGNCMlZpMUFjenFReVFHVWxhQmNkakJ6czQwWkpYenpXXzdUbw?oc=5"
     },
     {
       "name": "박동원",
