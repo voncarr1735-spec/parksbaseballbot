@@ -7,6 +7,7 @@
 
   const API = "https://statsapi.mlb.com/api/v1";
   const SAVANT = "https://baseballsavant.mlb.com/leaderboard";
+  const SAVANT_SEARCH = "https://baseballsavant.mlb.com/statcast_search/csv";
   const TEAM_IDS = {
     108: "mlb-laa", 109: "mlb-az", 110: "mlb-bal", 111: "mlb-bos", 112: "mlb-chc",
     113: "mlb-cin", 114: "mlb-cle", 115: "mlb-col", 116: "mlb-det", 117: "mlb-hou",
@@ -120,9 +121,38 @@
       ],
     },
   };
+  // [키, 한글명, 영문 약칭, 한 줄 설명]
   const PERCENTILES = {
-    hitting: [["xwoba", "기대 wOBA"], ["xba", "기대 타율"], ["exit_velocity", "평균 타구속도"], ["max_ev", "최고 타구속도"], ["brl_percent", "배럴%"], ["hard_hit_percent", "하드히트%"], ["bat_speed", "배트 스피드"], ["chase_percent", "볼 참기"], ["whiff_percent", "컨택(헛스윙)"], ["k_percent", "삼진 억제"], ["bb_percent", "볼넷%"], ["sprint_speed", "스프린트 속도"], ["oaa", "수비(OAA)"], ["arm_strength", "어깨"]],
-    pitching: [["xera", "기대 평균자책"], ["xwoba", "기대 피wOBA"], ["fb_velocity", "직구 구속"], ["fb_spin", "직구 회전수"], ["k_percent", "삼진%"], ["bb_percent", "볼넷 억제"], ["whiff_percent", "헛스윙 유도"], ["chase_percent", "볼 유인"], ["brl_percent", "배럴 억제"], ["hard_hit_percent", "하드히트 억제"], ["exit_velocity", "타구속도 억제"], ["curve_spin", "커브 회전수"]],
+    hitting: [
+      ["xwoba", "기대 wOBA", "xwOBA", "타구속도·발사각·볼넷·삼진으로 계산한 종합 타격 질"],
+      ["xba", "기대 타율", "xBA", "타구의 질로 추정한 '운을 뺀' 기대 타율"],
+      ["exit_velocity", "평균 타구속도", "Avg EV", "방망이에 맞은 타구의 평균 속도 (높을수록 강한 타구)"],
+      ["max_ev", "최고 타구속도", "Max EV", "시즌 최고 타구 속도 (순수 파워 지표)"],
+      ["brl_percent", "정타율", "Barrel%", "홈런·장타 확률이 가장 높은 이상적 속도·발사각 타구 비율"],
+      ["hard_hit_percent", "강한 타구", "Hard-Hit%", "시속 95마일(153km/h) 이상 강하게 맞은 타구 비율"],
+      ["bat_speed", "배트 스피드", "Bat Speed", "스윙 시 배트 헤드 속도 (빠를수록 장타 잠재력 높음)"],
+      ["chase_percent", "선구안", "Chase%", "존 밖 유인구에 속지 않고 참는 능력 (100일수록 나쁜 공에 안 속음)"],
+      ["whiff_percent", "헛스윙 억제", "Whiff%", "스윙 시 헛스윙을 줄이는 컨택 능력 (100일수록 헛스윙 적음)"],
+      ["k_percent", "삼진 억제", "K%", "타석당 삼진을 당하지 않는 비율 (100일수록 삼진 적음)"],
+      ["bb_percent", "볼넷 유도", "BB%", "타석당 볼넷을 골라내는 출루 능력"],
+      ["sprint_speed", "주력", "Sprint", "전력 질주 시 최고 달리기 속도"],
+      ["oaa", "수비 범위", "OAA", "평균 야수보다 아웃을 얼마나 더 잡아냈는지 (Statcast 수비 지표)"],
+      ["arm_strength", "송구 강도", "Arm", "수비 시 가장 강한 송구 구속 (어깨 힘)"],
+    ],
+    pitching: [
+      ["xera", "기대 평균자책", "xERA", "허용한 타구 질과 삼진·볼넷으로 추정한 기대 평균자책"],
+      ["xwoba", "피타구질 억제", "xwOBA", "상대 타자에게 내준 타구 질 억제력 (100일수록 정타 억제)"],
+      ["fb_velocity", "직구 구속", "FB Velo", "포심·싱커 등 패스트볼 평균 구속"],
+      ["fb_spin", "직구 회전수", "FB Spin", "직구 분당 회전수 (높을수록 떠오르는 구위 효과)"],
+      ["k_percent", "탈삼진율", "K%", "상대 타자당 삼진을 잡아내는 비율"],
+      ["bb_percent", "제구력", "BB%", "볼넷을 내주지 않는 제구 능력 (100일수록 볼넷 적음)"],
+      ["whiff_percent", "헛스윙 유도", "Whiff%", "타자 스윙 중 헛스윙을 이끌어내는 구위"],
+      ["chase_percent", "유인구 능력", "Chase%", "존 밖 볼에 타자 배트를 끌어내는 유인 능력"],
+      ["brl_percent", "정타 억제", "Barrel%", "상대에게 배럴(홈런성 정타)을 덜 맞는 능력"],
+      ["hard_hit_percent", "강타 억제", "Hard-Hit%", "95마일 이상 강한 타구 허용을 억제하는 능력"],
+      ["exit_velocity", "타구속도 억제", "Avg EV", "상대 평균 타구속도를 낮게 억누르는 능력"],
+      ["curve_spin", "커브 회전수", "Curve Spin", "커브 분당 회전수 (높을수록 낙폭이 큼)"],
+    ],
   };
 
   // ---------------------------------------------------------------- 데이터 받기 (페이지 안에서만 캐시)
@@ -176,11 +206,12 @@
         statcast: `${SAVANT}/statcast?type=${type}&year=${year}&position=&team=&min=1&csv=true`,
         expected: `${SAVANT}/expected_statistics?type=${type}&year=${year}&position=&team=&min=1&csv=true`,
         arsenal: `${SAVANT}/pitch-arsenal-stats?type=pitcher&pitchType=&year=${year}&team=&min=1&csv=true`,
+        batted: `${SAVANT}/batted-ball?type=${type}&csv=true&season%5B%5D=${year}`,
       };
       const p = load(urls[board], "text").then((t) => {
         const byId = new Map();
         for (const row of parseCsv(t)) {
-          const id = String(row.player_id || "");
+          const id = String(row.player_id || row.id || "");
           if (!id) continue;
           if (board === "arsenal") {
             if (!byId.has(id)) byId.set(id, []);
@@ -188,6 +219,40 @@
           } else byId.set(id, row);
         }
         return byId;
+      });
+      p.catch(() => savantCache.delete(key));
+      savantCache.set(key, p);
+    }
+    return savantCache.get(key);
+  }
+
+  function loadSpray(pid, year) {
+    const key = `spray|${pid}|${year}`;
+    if (!savantCache.has(key)) {
+      const url =
+        `${SAVANT_SEARCH}?all=true&hfSea=${year}%7C&player_type=batter` +
+        `&batters_lookup%5B%5D=${pid}&hfGT=R%7C` +
+        `&hfAB=single%7Cdouble%7Ctriple%7Chome_run%7Cfield_out%7Cforce_out%7Cgrounded_into_double_play%7Csac_fly%7C&type=details`;
+      const p = load(url, "text").then((t) => {
+        const dots = [];
+        for (const row of parseCsv(t)) {
+          const x = num(row.hc_x);
+          const y = num(row.hc_y);
+          if (x === null || y === null) continue;
+          const evName = row.events || "";
+          const kind =
+            evName === "home_run" ? "hr"
+              : (evName === "double" || evName === "triple") ? "xbh"
+                : evName === "single" ? "hit" : "out";
+          dots.push({
+            x: Math.max(8, Math.min(242, x)),
+            y: Math.max(10, Math.min(208, y)),
+            kind,
+            ev: num(row.launch_speed),
+            dist: num(row.hit_distance_sc),
+          });
+        }
+        return dots;
       });
       p.catch(() => savantCache.delete(key));
       savantCache.set(key, p);
@@ -386,6 +451,20 @@
     });
   }
 
+  function syncMainControls() {
+    const root = lab.root;
+    if (!root) return;
+    const catKey = lab.cat[lab.group];
+    root.querySelectorAll(".lab-cats .filter-chip").forEach((b) => {
+      b.classList.toggle("active", b.dataset.cat === catKey);
+    });
+    root.querySelectorAll("[data-pool]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.pool === lab.pool);
+    });
+    const favBtn = root.querySelector("[data-fav]");
+    if (favBtn) favBtn.classList.toggle("active", lab.favOnly);
+  }
+
   function bindMain() {
     const root = lab.root;
     root.querySelectorAll(".lab-seg button").forEach((b) =>
@@ -406,19 +485,22 @@
         const cat = CATS[lab.group].find((c) => c[0] === b.dataset.cat);
         if (cat && cat[6] === "all") lab.pool = "all"; // 세이브·홀드는 불펜 투수까지 봐야 함
         lab.shown = 30;
-        render();
+        syncMainControls();
+        renderTable();
       })
     );
     root.querySelectorAll("[data-pool]").forEach((b) =>
       b.addEventListener("click", () => {
         lab.pool = b.dataset.pool;
         lab.shown = 30;
-        render();
+        syncMainControls();
+        renderTable();
       })
     );
     root.querySelector("[data-fav]").addEventListener("click", () => {
       lab.favOnly = !lab.favOnly;
-      render();
+      syncMainControls();
+      renderTable();
     });
     const input = root.querySelector(".lab-search-input");
     let timer = 0;
@@ -603,10 +685,99 @@
     const body = el.querySelector(".lab-tab-body");
     const renderers = { summary: tabSummary, detail: tabDetail, pitches: tabPitches, batted: tabBatted, splits: tabSplits, logs: tabLogs };
     Promise.resolve(renderers[card.tab](card)).then((html) => {
-      if (lab.card === card) body.innerHTML = html;
+      if (lab.card !== card) return;
+      body.innerHTML = html;
+      bindCardBody(body, card);
     }).catch((err) => {
       if (lab.card === card) body.innerHTML = `<div class="lab-empty">기록을 받지 못했습니다 (${esc(err.message)}).</div>`;
     });
+  }
+
+  function bindCardBody(body, card) {
+    // 백분위 막대 탭 시 한 줄 지표 설명 토글
+    body.querySelectorAll(".lab-bar-btn").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const help = btn.nextElementSibling;
+        if (!help || !help.classList.contains("lab-bar-help")) return;
+        const open = !help.classList.contains("hidden");
+        help.classList.toggle("hidden", open);
+        btn.setAttribute("aria-expanded", String(!open));
+      })
+    );
+    // 타구 탭: 실제 스프레이 차트 점 비동기 오버레이 + 필터 버튼
+    const sprayBox = body.querySelector(".lab-spray-wrap");
+    if (sprayBox && card.tab === "batted") {
+      hydrateSprayDots(sprayBox, card);
+    }
+  }
+
+  function renderSprayDotsSvg(dots, filter) {
+    const filtered =
+      filter === "hr" ? dots.filter((d) => d.kind === "hr")
+        : filter === "hit" ? dots.filter((d) => d.kind !== "out")
+          : dots;
+    // 아웃 → 단타 → 장타 → 홈런 순으로 그려 홈런이 맨 위에 선명하게 보이도록 정렬
+    const order = { out: 0, hit: 1, xbh: 2, hr: 3 };
+    const sorted = [...filtered].sort((a, b) => order[a.kind] - order[b.kind]);
+    const style = {
+      hr: { fill: "#fb7185", stroke: "#fff", r: 4.1, op: 0.96, label: "홈런" },
+      xbh: { fill: "#fbbf24", stroke: "#0f172a", r: 3.3, op: 0.92, label: "장타" },
+      hit: { fill: "#34d399", stroke: "#0f172a", r: 2.9, op: 0.88, label: "단타" },
+      out: { fill: "#94a3b8", stroke: "none", r: 2.1, op: 0.42, label: "아웃" },
+    };
+    return sorted
+      .map((d) => {
+        const st = style[d.kind];
+        const tip = [
+          st.label,
+          d.ev !== null ? `${(d.ev * MPH).toFixed(1)}km/h` : "",
+          d.dist !== null ? `${Math.round(d.dist * 0.3048)}m` : "",
+        ].filter(Boolean).join(" · ");
+        return `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${st.r}" fill="${st.fill}" fill-opacity="${st.op}" stroke="${st.stroke}" stroke-width="${d.kind === "hr" ? "0.9" : "0.5"}"><title>${esc(tip)}</title></circle>`;
+      })
+      .join("");
+  }
+
+  function hydrateSprayDots(sprayBox, card) {
+    const statusEl = sprayBox.querySelector(".lab-spray-status");
+    const dotsGroup = sprayBox.querySelector(".spray-dots");
+    const filterBtns = sprayBox.querySelectorAll("[data-sfilter]");
+    let currentFilter = "all";
+    let loadedDots = null;
+
+    const applyFilter = () => {
+      if (!loadedDots || !dotsGroup) return;
+      dotsGroup.innerHTML = renderSprayDotsSvg(loadedDots, currentFilter);
+      const hrCnt = loadedDots.filter((d) => d.kind === "hr").length;
+      const hitCnt = loadedDots.filter((d) => d.kind !== "out").length;
+      if (statusEl) {
+        statusEl.textContent = `타구 ${loadedDots.length}개 · 안타 ${hitCnt} (홈런 ${hrCnt})`;
+      }
+    };
+
+    filterBtns.forEach((btn) =>
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.sfilter;
+        filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        applyFilter();
+      })
+    );
+
+    loadSpray(card.pid, card.season)
+      .then((dots) => {
+        if (lab.card !== card || !sprayBox.isConnected) return;
+        loadedDots = dots;
+        if (!dots.length) {
+          if (statusEl) statusEl.textContent = "정규시즌 타구 좌표 데이터 없음";
+          return;
+        }
+        applyFilter();
+      })
+      .catch(() => {
+        if (lab.card === card && statusEl) {
+          statusEl.textContent = "방향 비율만 표시 (세부 좌표 응답 지연)";
+        }
+      });
   }
 
   function tiles(items) {
@@ -627,13 +798,23 @@
       if (row) {
         const bars = PERCENTILES[card.group]
           .filter(([k]) => num(row[k]) !== null)
-          .map(([k, l]) => {
+          .map(([k, l, sub, help]) => {
             const v = Math.round(num(row[k]));
             const hue = Math.round(220 - (v / 100) * 220); // 낮음 파랑 → 높음 빨강 (Savant 방식)
-            return `<div class="lab-bar"><span class="lab-bar-l">${esc(l)}</span><span class="lab-bar-t"><i style="width:${Math.max(4, v)}%;background:hsl(${hue} 75% 52%)"></i></span><b>${v}</b></div>`;
+            return `
+              <div class="lab-bar-wrap">
+                <button type="button" class="lab-bar lab-bar-btn" aria-expanded="false">
+                  <span class="lab-bar-l"><span>${esc(l)}</span><small class="lab-bar-sub">${esc(sub)}</small></span>
+                  <span class="lab-bar-t"><i style="width:${Math.max(4, v)}%;background:hsl(${hue} 75% 52%)"></i></span>
+                  <b>${v}</b>
+                </button>
+                <div class="lab-bar-help hidden">${esc(help)}</div>
+              </div>`;
           })
           .join("");
-        if (bars) pct = `<p class="lab-h">리그 백분위 (Baseball Savant · 100이 최고)</p>${bars}`;
+        if (bars) {
+          pct = `<div class="lab-h-row"><p class="lab-h">리그 백분위 (100이 최고)</p><span class="lab-h-tip">항목 탭 시 설명</span></div>${bars}`;
+        }
       }
     } catch (err) {
       pct = `<p class="lab-note">Savant 백분위를 받지 못했습니다.</p>`;
@@ -675,22 +856,126 @@
       <p class="lab-note">구속: 평균 km/h. 표가 넘치면 옆으로 밀어 보세요. 득점가치(Run Value): 그 구종으로 막아낸 실점 (+일수록 좋음). 결정구: 2스트라이크에서 삼진으로 끝낸 비율.</p>`;
   }
 
+  function renderSprayFieldHtml(bb, batCode) {
+    const pull = num(bb?.pull_rate);
+    const cent = num(bb?.straight_rate);
+    const oppo = num(bb?.oppo_rate);
+    const hasDir = pull !== null && cent !== null && oppo !== null;
+    const isLeft = batCode === "L";
+    const isSwitch = batCode === "S";
+    // 좌타자는 좌측=밀어치기·우측=당겨치기, 우타자는 좌측=당겨치기·우측=밀어치기
+    const leftVal = isLeft ? oppo : pull;
+    const rightVal = isLeft ? pull : oppo;
+    const leftSub = isSwitch ? "당겨치기" : isLeft ? "좌측·밀어" : "좌측·당김";
+    const rightSub = isSwitch ? "밀어치기" : isLeft ? "우측·당김" : "우측·밀어";
+    const pctStr = (v) => (v === null ? "-" : `${(v <= 1.5 ? v * 100 : v).toFixed(1)}%`);
+    const zoneAlpha = (v) => {
+      if (v === null) return 0.08;
+      const r = v <= 1.5 ? v : v / 100;
+      return Math.max(0.08, Math.min(0.42, (r - 0.12) * 1.1)).toFixed(2);
+    };
+    // 3등분 외야 섹터 (홈플레이트 125.4, 198.3 기준 ±45°를 3등분: -45~-15°, -15~+15°, +15~+45°)
+    const zonesSvg = hasDir
+      ? `
+        <path d="M 125.4 198.3 L 22 95 A 146 146 0 0 1 87.6 57.3 Z" fill="#38bdf8" fill-opacity="${zoneAlpha(leftVal)}" />
+        <path d="M 125.4 198.3 L 87.6 57.3 A 146 146 0 0 1 163.2 57.3 Z" fill="#38bdf8" fill-opacity="${zoneAlpha(cent)}" />
+        <path d="M 125.4 198.3 L 163.2 57.3 A 146 146 0 0 1 228.8 95 Z" fill="#38bdf8" fill-opacity="${zoneAlpha(rightVal)}" />
+        <line x1="125.4" y1="198.3" x2="87.6" y2="57.3" stroke="rgba(148,163,184,.28)" stroke-width="0.8" stroke-dasharray="3 3" />
+        <line x1="125.4" y1="198.3" x2="163.2" y2="57.3" stroke="rgba(148,163,184,.28)" stroke-width="0.8" stroke-dasharray="3 3" />
+        <text x="64" y="102" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="800">${pctStr(leftVal)}</text>
+        <text x="64" y="114" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="600">${leftSub}</text>
+        <text x="125.4" y="76" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="800">${pctStr(cent)}</text>
+        <text x="125.4" y="88" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="600">중견</text>
+        <text x="187" y="102" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="800">${pctStr(rightVal)}</text>
+        <text x="187" y="114" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="600">${rightSub}</text>
+      `
+      : "";
+
+    const gb = num(bb?.gb_rate);
+    const ld = num(bb?.ld_rate);
+    const fb = num(bb?.fb_rate);
+    const pu = num(bb?.pu_rate);
+    const bbTypes = [
+      ["땅볼", gb, "#38bdf8"],
+      ["라인", ld, "#34d399"],
+      ["뜬공", fb, "#fbbf24"],
+      ["팝업", pu, "#94a3b8"],
+    ].filter(([, v]) => v !== null);
+    const typeBarHtml = bbTypes.length
+      ? `
+        <div class="lab-bbbar">
+          ${bbTypes.map(([l, v, col]) => {
+            const pct = (v <= 1.5 ? v * 100 : v);
+            return `<i style="width:${pct.toFixed(1)}%;background:${col}" title="${l} ${pct.toFixed(1)}%"></i>`;
+          }).join("")}
+        </div>
+        <div class="lab-bblegend">
+          ${bbTypes.map(([l, v, col]) => `<span><b style="background:${col}"></b>${l} ${(v <= 1.5 ? v * 100 : v).toFixed(1)}%</span>`).join("")}
+        </div>`
+      : "";
+
+    return `
+      <div class="lab-spray-wrap">
+        <div class="lab-spray-top">
+          <span class="lab-h" style="margin:0!important">타구 방향 · 스프레이 차트</span>
+          <div class="lab-spray-filters">
+            <button type="button" class="lab-spill active" data-sfilter="all">전체</button>
+            <button type="button" class="lab-spill" data-sfilter="hit">안타</button>
+            <button type="button" class="lab-spill" data-sfilter="hr">홈런</button>
+          </div>
+        </div>
+        <div class="lab-spray-box">
+          <svg class="lab-spray-svg" viewBox="0 0 250 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MLB 타구 방향 스프레이 차트">
+            <path d="M 125.4 198.3 L 18 91 A 152 152 0 0 1 232.8 91 Z" fill="#0f2922" stroke="rgba(148,163,184,.35)" stroke-width="1.2" />
+            <path d="M 125.4 198.3 L 22 95 A 146 146 0 0 1 228.8 95 Z" fill="#133329" />
+            <path d="M 125.4 198.3 L 83 156 A 60 60 0 0 1 167.8 156 Z" fill="#2a241d" stroke="rgba(148,163,184,.22)" stroke-width="0.8" />
+            <polygon points="125.4,198.3 155,168.7 125.4,139.1 95.8,168.7" fill="#15392d" stroke="rgba(226,232,240,.35)" stroke-width="0.9" />
+            ${zonesSvg}
+            <line x1="125.4" y1="198.3" x2="18" y2="91" stroke="rgba(226,232,240,.5)" stroke-width="1" />
+            <line x1="125.4" y1="198.3" x2="232.8" y2="91" stroke="rgba(226,232,240,.5)" stroke-width="1" />
+            <rect x="153.2" y="166.9" width="3.6" height="3.6" transform="rotate(45 155 168.7)" fill="#f8fafc" />
+            <rect x="123.6" y="137.3" width="3.6" height="3.6" transform="rotate(45 125.4 139.1)" fill="#f8fafc" />
+            <rect x="94" y="166.9" width="3.6" height="3.6" transform="rotate(45 95.8 168.7)" fill="#f8fafc" />
+            <circle cx="125.4" cy="198.3" r="2.8" fill="#f8fafc" />
+            <g class="spray-dots"></g>
+          </svg>
+        </div>
+        <div class="lab-spray-meta">
+          <div class="lab-spray-dots-legend">
+            <span><b style="background:#fb7185"></b>홈런</span>
+            <span><b style="background:#fbbf24"></b>2·3루타</span>
+            <span><b style="background:#34d399"></b>단타</span>
+            <span><b style="background:#94a3b8"></b>아웃</span>
+          </div>
+          <span class="lab-spray-status">실제 타구 좌표 불러오는 중…</span>
+        </div>
+        ${typeBarHtml}
+      </div>`;
+  }
+
   async function tabBatted(card) {
-    const [sc, ex] = await Promise.allSettled([savant("statcast", "batter", card.season), savant("expected", "batter", card.season)]);
+    const [sc, ex, bbRes] = await Promise.allSettled([
+      savant("statcast", "batter", card.season),
+      savant("expected", "batter", card.season),
+      savant("batted", "batter", card.season),
+    ]);
     const a = sc.status === "fulfilled" ? sc.value.get(String(card.pid)) : null;
     const b = ex.status === "fulfilled" ? ex.value.get(String(card.pid)) : null;
-    if (!a && !b) return `<div class="lab-empty">Statcast 타구 데이터가 없습니다 (타석이 적거나 시즌 전).</div>`;
+    const bb = bbRes.status === "fulfilled" ? bbRes.value.get(String(card.pid)) : null;
+    if (!a && !b && !bb) return `<div class="lab-empty">Statcast 타구 데이터가 없습니다 (타석이 적거나 시즌 전).</div>`;
+    const batCode = card.data.person?.batSide?.code || "R";
+    const sprayHtml = renderSprayFieldHtml(bb, batCode);
     const items = [];
     if (a) items.push(
       ["평균 타구속도", `${kmh(a.avg_hit_speed)} km/h`], ["최고 타구속도", `${kmh(a.max_hit_speed)} km/h`], ["평균 발사각", `${a.avg_hit_angle || "-"}°`],
-      ["스위트스팟%", `${a.anglesweetspotpercent || "-"}%`], ["배럴", a.barrels || "-"], ["배럴%", `${a.brl_percent || "-"}%`],
-      ["95마일+ 타구%", `${a.ev95percent || "-"}%`], ["평균 비거리", a.avg_distance ? `${Math.round(num(a.avg_distance) * 0.3048)} m` : "-"], ["홈런 평균 비거리", a.avg_hr_distance ? `${Math.round(num(a.avg_hr_distance) * 0.3048)} m` : "-"]
+      ["스위트스팟%", `${a.anglesweetspotpercent || "-"}%`], ["정타(배럴)", a.barrels || "-"], ["정타율(배럴%)", `${a.brl_percent || "-"}%`],
+      ["95마일+ 강타%", `${a.ev95percent || "-"}%`], ["평균 비거리", a.avg_distance ? `${Math.round(num(a.avg_distance) * 0.3048)} m` : "-"], ["홈런 평균 비거리", a.avg_hr_distance ? `${Math.round(num(a.avg_hr_distance) * 0.3048)} m` : "-"]
     );
     if (b) items.push(
       ["타율 / 기대 타율", `${fmt(b.ba, "r3")} / ${fmt(b.est_ba, "r3")}`], ["장타율 / 기대", `${fmt(b.slg, "r3")} / ${fmt(b.est_slg, "r3")}`], ["wOBA / 기대", `${fmt(b.woba, "r3")} / ${fmt(b.est_woba, "r3")}`]
     );
-    return `<div class="lab-grid">${items.map(([l, v]) => `<div class="lab-kv"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join("")}</div>
-      <p class="lab-note">기대 기록은 타구속도·발사각으로 계산한 '운을 뺀' 성적입니다.</p>`;
+    return `${sprayHtml}<div class="lab-grid" style="margin-top:10px">${items.map(([l, v]) => `<div class="lab-kv"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join("")}</div>
+      <p class="lab-note">기대 기록은 타구속도·발사각으로 계산한 '운을 뺀' 성적입니다. 출처: Baseball Savant.</p>`;
   }
 
   function tabSplits(card) {
@@ -773,11 +1058,33 @@
   .lab-tile small{display:block;font-size:.64rem;color:var(--text-muted)}
   .lab-tile b{font-size:.98rem}
   .lab-h{font-size:.76rem!important;font-weight:700;color:var(--text)!important;margin:12px 0 6px!important}
-  .lab-bar{display:grid;grid-template-columns:92px 1fr 28px;align-items:center;gap:8px;margin-bottom:5px;font-size:.72rem}
-  .lab-bar-l{color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lab-h-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 6px}
+  .lab-h-row .lab-h{margin:0!important}
+  .lab-h-tip{font-size:.64rem;color:var(--text-muted)}
+  .lab-bar-wrap{margin-bottom:4px}
+  .lab-bar{display:grid;grid-template-columns:116px 1fr 26px;align-items:center;gap:8px;font-size:.72rem}
+  .lab-bar-btn{width:100%;border:0;background:transparent;color:inherit;padding:3px 2px;border-radius:7px;cursor:pointer;text-align:left}
+  .lab-bar-btn:hover{background:rgba(148,163,184,.08)}
+  .lab-bar-l{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .lab-bar-l span{color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lab-bar-sub{font-size:.6rem;color:var(--text-muted)}
   .lab-bar-t{height:8px;background:var(--surface-soft);border-radius:99px;overflow:hidden}
   .lab-bar-t i{display:block;height:100%;border-radius:99px}
-  .lab-bar b{text-align:right}
+  .lab-bar b{text-align:right;font-variant-numeric:tabular-nums}
+  .lab-bar-help{font-size:.68rem;color:#cbd5e1;background:var(--surface-soft);border-left:2px solid var(--accent);border-radius:6px;padding:5px 8px;margin:2px 0 5px 2px;line-height:1.45}
+  .lab-spray-wrap{background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:10px}
+  .lab-spray-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+  .lab-spray-filters{display:inline-flex;gap:4px}
+  .lab-spill{border:1px solid var(--border);background:var(--surface);color:var(--text-muted);border-radius:999px;padding:3px 9px;font-size:.68rem;font-weight:700;cursor:pointer}
+  .lab-spill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .lab-spray-box{display:flex;justify-content:center}
+  .lab-spray-svg{width:100%;max-width:300px;height:auto;display:block}
+  .lab-spray-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:.66rem;color:var(--text-muted)}
+  .lab-spray-dots-legend,.lab-bblegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.66rem;color:var(--text-muted)}
+  .lab-spray-dots-legend span,.lab-bblegend span{display:inline-flex;align-items:center;gap:4px}
+  .lab-spray-dots-legend b,.lab-bblegend b{display:inline-block;width:7px;height:7px;border-radius:50%}
+  .lab-bbbar{display:flex;height:7px;border-radius:99px;overflow:hidden;gap:1px;margin:8px 0 5px;background:var(--surface)}
+  .lab-bbbar i{display:block;height:100%}
   .lab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
   .lab-kv{background:var(--surface-soft);border:1px solid var(--border);border-radius:9px;padding:6px 8px;display:flex;flex-direction:column}
   .lab-kv span{font-size:.62rem;color:var(--text-muted)}

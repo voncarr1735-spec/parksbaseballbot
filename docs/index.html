@@ -1495,6 +1495,9 @@
       <a class="portal-btn" href="https://www.mlbtraderumors.com/" target="_blank" rel="noopener">🔥 MLBTR</a>
       <a class="portal-btn" href="https://baseballsavant.mlb.com/" target="_blank" rel="noopener">📊 Savant</a>
       <a class="portal-btn" href="https://baseball.yahoo.co.jp/npb/" target="_blank" rel="noopener">🇯🇵 스포츠나비</a>
+      <a class="portal-btn" href="http://www.kbreport.com/" target="_blank" rel="noopener">🇰🇷 KBReport</a>
+      <a class="portal-btn" href="https://www.spotrac.com/mlb/" target="_blank" rel="noopener">💰 Spotrac</a>
+      <a class="portal-btn" href="https://baseballdata.jp/" target="_blank" rel="noopener">📊 데이터야구</a>
     </section>
 
     <p class="footer-note">⚡ 지금 수집을 누를 때만 업데이트 · 공식 RSS · 스코어·기록: MLB Stats API · KBO 공식 · 스포츠나비</p>
@@ -2681,7 +2684,7 @@
         root.innerHTML = '<div class="empty-state">📈 MLB 기록실을 불러오는 중…</div>';
         mlbLabLoading = new Promise((resolve, reject) => {
           const tag = document.createElement("script");
-          tag.src = "./mlb-lab.js?v=2";
+          tag.src = "./mlb-lab.js?v=3";
           tag.onload = resolve;
           tag.onerror = reject;
           document.head.appendChild(tag);
