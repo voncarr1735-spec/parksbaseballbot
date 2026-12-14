@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.11 (금) 17:19 KST",
-  "updated_ts": 1796977175,
+  "updated_kst": "2026.12.14 (월) 18:56 KST",
+  "updated_ts": 1797242199,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {
@@ -301,14 +301,15 @@
       "grade": "C",
       "origin_team": "KT",
       "origin_team_id": "kbo-kt",
-      "status": "미계약",
-      "new_team": "",
-      "new_team_id": "",
-      "years": "",
-      "amount_eok": 0,
-      "amount_text": "-",
-      "detail": "협상 중",
-      "signed_date": ""
+      "status": "잔류",
+      "new_team": "KT",
+      "new_team_id": "kbo-kt",
+      "years": "2+1년",
+      "amount_eok": 18.0,
+      "amount_text": "18억",
+      "detail": "KT 위즈와 2+1년 최대 18억 원에 FA 재계약",
+      "signed_date": "2026-12-14",
+      "source_url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE53N2g0THhxR1ZOU2tRamt2QVJCVmFzVnRHUG5qUzFEOFA1V0VXaEMxN2xXSVhjN25jak5TU2k5emlfNWFkNERGWEcwODZESHZkTE5fQmk0UmNBY2_SAWBBVV95cUxNcHVKSFlDY1JoaUhSUFJ5dENfUTU5cmtZNE1BMVlmYUVEUjJNWEVpQnV3MGw5SlJzclY5NnZZMVE0aTFwVzJib1F2LVQzTmhqNllaOU5FbmxHaEVhOHhtZHY?oc=5"
     },
     {
       "name": "김호령",
