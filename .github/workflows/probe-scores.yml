@@ -1,4 +1,4 @@
-name: TEMP verify KBO stats collection (read-only)
+name: TEMP compare KBO player lists (read-only)
 on:
   push:
     branches: [ccr-045e6703-m0zknx]
@@ -8,20 +8,20 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
-      - name: Collect (forced KBO stats refresh, no publish)
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          rm docs/kbo_stats.json
-          python main.py --collect-only --dry-run 2>&1 | grep -v '^\[DEBUG' | grep -E "TIMING|OK|WARN|INFO|ERROR|Traceback|Error" | tail -30
-          ls -la docs/kbo_stats.json && python scripts/validate_data.py | tail -3
-      - name: Second run reuses the fresh file
-        run: |
-          python main.py --collect-only --dry-run 2>&1 | grep -E "KBO|TIMING\] news" | tail -5
+      - run: |
+          python - <<'PY'
+          import json, main
+          from datetime import datetime
+          old = json.load(open("docs/kbo_stats.json"))
+          d = main.update_kbo_player_stats(main.load_teams_catalog(), datetime.now(main.KST))
+          for g in ("hitters", "pitchers"):
+              a = {r[0]: r for r in old[g]["rows"]}; b = {r[0]: r for r in d[g]["rows"]}
+              print(g, len(a), len(b), "only_committed:", [a[k][:6] for k in a.keys() - b.keys()], "only_runner:", [b[k][:6] for k in b.keys() - a.keys()])
+          PY
