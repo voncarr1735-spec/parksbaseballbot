@@ -1,4 +1,4 @@
-"""Daily KBO, MLB, and NPB news collector, AI curator, parallel YouTube RSS fetcher, and Telegram/Web Dashboard builder."""
+"""Daily KBO, MLB, and NPB news collector, AI curator, parallel YouTube RSS fetcher, and web dashboard builder."""
 
 from __future__ import annotations
 
@@ -36,11 +36,9 @@ try:
 except Exception:  # noqa: BLE001 - tz 데이터가 없는 환경 대비
     US_ET = timezone(timedelta(hours=-5))
 WEEKDAYS_KO = ("월", "화", "수", "목", "금", "토", "일")
-TELEGRAM_VISIBLE_MAX = 3600
 RSS_TIMEOUT = 9
 YOUTUBE_TIMEOUT = 8
 TRANSLATE_TIMEOUT = 7
-TELEGRAM_TIMEOUT = 15
 MAX_ARTICLE_AGE_HOURS = 36
 MAX_WORKERS = 16
 USER_AGENT = "BaseballNewsBot/8.0 (+https://github.com)"
@@ -2875,120 +2873,6 @@ def parse_iso_utc(value: Any) -> datetime | None:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-def shorten_for_telegram(title: str, max_chars: int = 58) -> str:
-    """Keep Telegram headlines crisp and scannable on mobile screens."""
-    cleaned = re.sub(r"\s+", " ", title).strip()
-    if len(cleaned) <= max_chars:
-        return cleaned
-    return cleaned[: max_chars - 1].rstrip() + "…"
-
-
-def render_league_card(league: str, items: list[dict[str, Any]]) -> str:
-    """Render a league news section as an expandable Telegram blockquote card."""
-    cfg = LEAGUE_FEEDS[league]
-    header = f"{cfg['flag']} <b>{cfg['title']}</b>  <code>{len(items)}건</code>"
-
-    if not items:
-        return f"{header}\n<blockquote>선별된 주요 뉴스가 없습니다.</blockquote>"
-
-    body_lines: list[str] = []
-    for idx, item in enumerate(items, start=1):
-        title_val = item.get("display_title") or item.get("title", "")
-        safe_title = html.escape(shorten_for_telegram(title_val))
-        safe_link = html.escape(item["link"], quote=True)
-        safe_source = html.escape(item["source"])
-        safe_cat = html.escape(item["category"])
-        star = "⭐ " if item.get("is_favorite") else ""
-
-        meta_parts = [safe_source]
-        if item.get("translated"):
-            meta_parts.append("번역")
-        if item.get("age_label"):
-            meta_parts.append(item["age_label"])
-        meta_str = " · ".join(meta_parts)
-
-        body_lines.append(
-            f'{star}<b>{idx:02d}</b> <b>[{safe_cat}]</b> {safe_title} <a href="{safe_link}">[기사↗]</a>\n'
-            f"└ <i>{meta_str}</i>"
-        )
-
-    return f"{header}\n<blockquote expandable>{chr(10).join(body_lines)}</blockquote>"
-
-
-def render_league_youtube_card(
-    league: str, videos: list[dict[str, Any]], max_items: int = 10
-) -> str | None:
-    """Render a dedicated expandable Telegram YouTube card for one league sector."""
-    if not videos:
-        return None
-    cfg = LEAGUE_FEEDS[league]
-    selected = videos[:max_items]
-    lines: list[str] = []
-    for idx, v in enumerate(selected, start=1):
-        safe_title = html.escape(shorten_for_telegram(v["title"], max_chars=46))
-        safe_link = html.escape(v["link"], quote=True)
-        safe_ch = html.escape(v["channel"])
-        age = f" · {html.escape(v['age_label'])}" if v.get("age_label") else ""
-        lines.append(
-            f'<b>{idx:02d}</b> {safe_title} <a href="{safe_link}">[영상↗]</a>\n'
-            f"└ <i>{safe_ch}{age}</i>"
-        )
-
-    return (
-        f"🎥 {cfg['flag']} <b>{league} 구단 공식 유튜브</b>  <code>{len(lines)}건</code>\n"
-        f"<blockquote expandable>{chr(10).join(lines)}</blockquote>"
-    )
-
-
-def build_dashboard_sections_from_payload(
-    payload: dict[str, Any],
-    team_index: dict[str, dict[str, Any]],
-) -> list[str]:
-    """Build Telegram HTML sections directly from a docs/data.json payload."""
-    news_by_league = payload.get("leagues", {})
-    videos_by_league = payload.get("youtube", {})
-    ai_briefing = payload.get("ai_briefing", [])
-    favorite_ids = payload.get("favorite_teams", [])
-    favorite_names = [team_index[tid]["short"] for tid in favorite_ids if tid in team_index]
-
-    date_str = payload.get("updated_kst", "")
-    counts = payload.get("counts", {})
-    total_count = sum(counts.get(lg, 0) for lg in ("KBO", "MLB", "NPB"))
-    counts_bar = (
-        f"KBO {counts.get('KBO', 0)} · "
-        f"MLB {counts.get('MLB', 0)} · "
-        f"NPB {counts.get('NPB', 0)}"
-    )
-
-    header_lines = [
-        "⚾ <b>BASEBALL DAILY BRIEFING</b>",
-        f"<code>{date_str} │ 총 {total_count}건 ({counts_bar})</code>",
-    ]
-    if favorite_names:
-        safe_favs = html.escape(", ".join(favorite_names[:6]))
-        header_lines.append(f"⭐ <b>응원 구단</b>: {safe_favs}")
-
-    sections = ["\n".join(header_lines)]
-
-    if ai_briefing:
-        brief_lines = "\n".join(f"• {html.escape(line)}" for line in ai_briefing)
-        sections.append(f"🧠 <b>오늘 야구계 3줄 브리핑</b>\n<blockquote>{brief_lines}</blockquote>")
-
-    for league in ("KBO", "MLB", "NPB"):
-        sections.append(render_league_card(league, news_by_league.get(league, [])))
-
-    yt_limits = {"KBO": 10, "NPB": 12, "MLB": 5}
-    for league in ("KBO", "NPB", "MLB"):
-        yt_card = render_league_youtube_card(
-            league, videos_by_league.get(league, []), max_items=yt_limits[league]
-        )
-        if yt_card:
-            sections.append(yt_card)
-
-    sections.append("<i>※ 각 카드를 탭하면 전체 목록이 펼쳐집니다 (수동 발송본)</i>")
-    return sections
-
-
 def export_web_dashboard_data(
     news_by_league: dict[str, list[dict[str, Any]]],
     videos_by_league: dict[str, list[dict[str, Any]]],
@@ -3075,76 +2959,6 @@ def export_web_dashboard_data(
         encoding="utf-8",
     )
     return payload
-
-
-def visible_length(html_text: str) -> int:
-    """Calculate approximate Telegram rendered text length (excluding HTML tags)."""
-    without_tags = re.sub(r"<[^>]+>", "", html_text)
-    return len(html.unescape(without_tags))
-
-
-def pack_sections(sections: list[str], max_visible: int = TELEGRAM_VISIBLE_MAX) -> list[str]:
-    """Pack complete HTML sections into Telegram messages without splitting cards."""
-    messages: list[str] = []
-    current: list[str] = []
-    current_len = 0
-
-    for section in sections:
-        sec_len = visible_length(section) + 2
-        if current and current_len + sec_len > max_visible:
-            messages.append("\n\n".join(current))
-            current = [section]
-            current_len = sec_len
-        else:
-            current.append(section)
-            current_len += sec_len
-
-    if current:
-        messages.append("\n\n".join(current))
-
-    return messages
-
-
-def build_portal_keyboard(dashboard_url: str) -> dict[str, Any]:
-    """Create the requested 6-button (2x3) inline keyboard."""
-    return {
-        "inline_keyboard": [
-            [
-                {"text": "📊 웹대시보드", "url": dashboard_url},
-                {"text": "📈 스탯티즈", "url": PORTAL_LINKS["statiz"]},
-                {"text": "⚾ 네이버스포츠", "url": PORTAL_LINKS["naver"]},
-            ],
-            [
-                {"text": "🇰🇷 KBO공식", "url": PORTAL_LINKS["kbo"]},
-                {"text": "🇺🇸 MLB공식", "url": PORTAL_LINKS["mlb"]},
-                {"text": "🇯🇵 NPB공식", "url": PORTAL_LINKS["npb"]},
-            ],
-        ]
-    }
-
-
-def send_telegram_messages(
-    bot_token: str, chat_id: str, messages: list[str], dashboard_url: str
-) -> None:
-    """Send one or more dashboard card messages to Telegram (HTML parse mode)."""
-    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-    keyboard = build_portal_keyboard(dashboard_url)
-
-    for idx, text in enumerate(messages):
-        payload: dict[str, Any] = {
-            "chat_id": chat_id,
-            "text": text,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        }
-        if idx == len(messages) - 1:
-            payload["reply_markup"] = keyboard
-
-        resp = HTTP_SESSION.post(url, json=payload, timeout=TELEGRAM_TIMEOUT)
-        if not resp.ok:
-            raise RuntimeError(
-                f"Telegram API error ({resp.status_code}): {resp.text}"
-            )
 
 
 def make_gemini_json_caller(api_key: str, model: str) -> Any:
@@ -3276,17 +3090,12 @@ def main() -> int:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Collect news and update docs/data.json without sending to Telegram.",
+        help="Collect and write docs/data.json locally, but never git commit/push (overrides --publish).",
     )
     parser.add_argument(
         "--collect-only",
         action="store_true",
-        help="Collect news/YouTube and write docs/data.json without sending Telegram yet.",
-    )
-    parser.add_argument(
-        "--notify-only",
-        action="store_true",
-        help="Send Telegram briefing using the already-generated docs/data.json.",
+        help="Kept for backward compatibility (collecting is now the only mode); has no effect.",
     )
     parser.add_argument(
         "--publish",
@@ -3312,35 +3121,11 @@ def main() -> int:
 
     load_local_env()
 
-    bot_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
-    dashboard_url = os.getenv("DASHBOARD_URL", DEFAULT_DASHBOARD_URL).strip()
 
     catalog = load_teams_catalog()
     team_index = index_teams(catalog)
-
-    if args.notify_only:
-        if not bot_token or not chat_id:
-            print("[ERROR] TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are required.", file=sys.stderr)
-            return 1
-        if not DEFAULT_DATA_OUTPUT.exists():
-            print(f"[ERROR] {DEFAULT_DATA_OUTPUT} not found.", file=sys.stderr)
-            return 1
-        payload = json.loads(DEFAULT_DATA_OUTPUT.read_text(encoding="utf-8"))
-        sections = build_dashboard_sections_from_payload(payload, team_index)
-        messages = pack_sections(sections)
-        send_telegram_messages(bot_token, chat_id, messages, dashboard_url=dashboard_url)
-        print(f"[OK] Sent Telegram briefing from {DEFAULT_DATA_OUTPUT} ({time.monotonic() - t0:.1f}s).")
-        return 0
-
-    if not args.dry_run and not args.collect_only and (not bot_token or not chat_id):
-        print(
-            "[ERROR] TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID environment variables are required.",
-            file=sys.stderr,
-        )
-        return 1
 
     override_raw = args.favorite_teams
     if override_raw is None:
@@ -3488,7 +3273,7 @@ def main() -> int:
             print(f"[WARN] Gemini curation failed: {exc}", file=sys.stderr)
         ai_wait_sec = time.monotonic() - t_ai
         finish_names(20.0)
-        payload = export_web_dashboard_data(
+        export_web_dashboard_data(
             news_by_league,
             videos_by_league,
             localized(scores_by_league),
@@ -3505,7 +3290,7 @@ def main() -> int:
             git_publish(publish_paths, "chore: update baseball dashboard data")
     else:
         ai_status = "pending" if ai_call else "off"
-        payload = export_web_dashboard_data(
+        export_web_dashboard_data(
             quick_news,
             videos_by_league,
             localized(scores_by_league),
@@ -3556,7 +3341,7 @@ def main() -> int:
                     file=sys.stderr,
                 )
             finish_names(max(5.0, 30.0 - (time.monotonic() - t_ai)))
-            payload = export_web_dashboard_data(
+            export_web_dashboard_data(
                 news_by_league,
                 videos_by_league,
                 localized(scores_by_league),
@@ -3586,20 +3371,6 @@ def main() -> int:
         f"ai_wait={ai_wait_sec:.1f}s, total={time.monotonic() - t0:.1f}s ({counts}; yt: {yt_counts}; ai={ai_status})"
     )
 
-    if args.collect_only:
-        return 0
-
-    sections = build_dashboard_sections_from_payload(payload, team_index)
-    messages = pack_sections(sections)
-
-    if args.dry_run:
-        for i, msg in enumerate(messages, start=1):
-            print(f"--- MESSAGE {i} (visible={visible_length(msg)} chars) ---")
-            print(msg)
-        return 0
-
-    send_telegram_messages(bot_token, chat_id, messages, dashboard_url=dashboard_url)
-    print(f"[OK] Sent Telegram briefing ({time.monotonic() - t0:.1f}s).")
     return 0
 
 

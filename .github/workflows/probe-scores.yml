@@ -1,0 +1,67 @@
+name: TEMP verify telegram removal and link checks (read-only)
+
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install -q -r requirements.txt
+      - name: Collect without publishing (same flags as the real workflow, minus --publish)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python main.py --collect-only --dry-run 2>&1 | grep -v '^\[DEBUG' | tail -40
+          python main.py --help
+          git status --short
+          python scripts/validate_data.py | tail -2
+      - name: Browser check
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i -s playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null 2>&1
+          cd "$GITHUB_WORKSPACE/docs" && (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 1
+          cat > /tmp/pw/check.js <<'JS'
+          const { chromium } = require("playwright");
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+            const errors = [];
+            page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+            page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text()); });
+            await page.goto("http://localhost:8765/", { waitUntil: "networkidle" });
+            await page.waitForTimeout(1500);
+            const unit = await page.evaluate(() => ({
+              js: linkAttrs("javascript:alert(1)"),
+              data: linkAttrs("data:text/html,<b>x</b>"),
+              rel: linkAttrs("/relative"),
+              https: linkAttrs("https://ex.com/a?b=1&c='x'"),
+              http: linkAttrs("http://www.kbreport.com/"),
+              esc0: escapeHtml(0), escNull: escapeHtml(null), escFalse: escapeHtml(false),
+              escQ: escapeHtml(`a'b"<c>&`),
+            }));
+            console.log("UNIT", JSON.stringify(unit));
+            const tabs = await page.$$eval(".tabs button, .tabs [data-league]", (b) => b.map((x) => x.dataset.league).filter(Boolean));
+            for (const lg of tabs) {
+              await page.click(`[data-league="${lg}"]`);
+              await page.waitForTimeout(lg === "MLBLAB" ? 3000 : 400);
+              const links = await page.$$eval("a", (as) => as.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+              const bad = links.filter((h) => h && !/^(https?:|#|\.\/|mailto:)/.test(h));
+              const noHref = links.filter((h) => h == null).length;
+              console.log(`TAB ${lg}: visible links=${links.length}, without href=${noHref}, non-http=${JSON.stringify(bad.slice(0, 5))}`);
+            }
+            console.log("ERRORS", JSON.stringify(errors.slice(0, 10)));
+            await browser.close();
+          })();
+          JS
+          cd /tmp/pw && node check.js

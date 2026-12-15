@@ -1,6 +1,6 @@
 # ⚾ Daily Baseball News Bot (KBO / MLB / NPB)
 
-대시보드의 **⚡ 지금 수집** 버튼을 누를 때만 KBO, MLB, NPB의 최근 주요 뉴스와 22개 구단+MLB 공식 유튜브를 수집해 **모바일 웹 대시보드(GitHub Pages)**로 보여주는 **100% 무료 GitHub Actions 봇**입니다. (예약 자동 수집·텔레그램 자동 발송 없음)
+대시보드의 **⚡ 지금 수집** 버튼을 누를 때만 KBO, MLB, NPB의 최근 주요 뉴스와 22개 구단+MLB 공식 유튜브를 수집해 **모바일 웹 대시보드(GitHub Pages)**로 보여주는 **100% 무료 GitHub Actions 봇**입니다. (예약 자동 수집 없음)
 
 - **모바일 웹 대시보드**: KBO / MLB / NPB 탭 + 한시적 **🔥 스토브리그 탭(2027 FA 총괄표 · 10개 구단 외국인·아시아쿼터 현황표)** + 52개 팀 응원 구단 필터 + 지난 방문 이후 새 기사·영상 `NEW` 표시 + 원터치 `⚡ 지금 수집`
 - **스코어 · 기록지 · 순위**: 어제·오늘 경기 스코어 카드(KBO 공식 · MLB Stats API · 스포츠나비) → 카드를 누르면 이닝별 점수·R/H/E·승패세·결승타·홈런 요약과 공식 기록지 링크, `📊 순위 · 기록` 패널에서 팀 순위(최근 10경기·연속·홈/원정·득실 등)와 타자·투수 부문별 TOP 5
@@ -13,7 +13,7 @@
 ## GitHub Actions 배포 방법 (3분 설정)
 
 ### 1. GitHub 저장소 생성 및 푸시
-**Public(공개) 저장소**를 사용하면 GitHub Actions 실행 시간과 GitHub Pages 웹 대시보드를 **무료 무제한**으로 이용할 수 있습니다. (봇 토큰·API 키는 GitHub Secrets로 안전하게 분리 관리됩니다.)
+**Public(공개) 저장소**를 사용하면 GitHub Actions 실행 시간과 GitHub Pages 웹 대시보드를 **무료 무제한**으로 이용할 수 있습니다. (API 키는 GitHub Secrets로 안전하게 분리 관리됩니다.)
 
 ```bash
 cd baseball-news-bot
@@ -31,7 +31,6 @@ GitHub 저장소 페이지 → **Settings** → **Secrets and variables** → **
 | Secret 이름 | 필수 여부 | 설명 |
 |---|---|---|
 | `GEMINI_API_KEY` | 선택 | 설정하면 AI 핵심 요약 활성화 (Google AI Studio에서 발급) |
-| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | 사용 안 함 | 워크플로는 텔레그램을 보내지 않습니다. 로컬에서 `python main.py --notify-only`로 수동 발송할 때만 필요 |
 
 ### 3. 수동 테스트 실행
 1. GitHub 저장소 상단 **Actions** 탭 이동
@@ -49,10 +48,7 @@ GitHub 저장소 페이지 → **Settings** → **Secrets and variables** → **
 ```bash
 pip install -r requirements.txt
 
-# 텔레그램 전송 없이 수집 결과만 터미널에서 확인
+# 수집해서 docs/data.json만 갱신 (git 커밋·푸시 없음)
+cp .env.example .env   # GEMINI_API_KEY를 넣으면 AI 정리까지 확인 가능
 python main.py --dry-run
-
-# 실제 텔레그램 전송 테스트 (.env 파일 작성 후 실행)
-cp .env.example .env
-python main.py
 ```

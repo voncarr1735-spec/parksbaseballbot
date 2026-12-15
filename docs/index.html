@@ -1685,11 +1685,30 @@
     }
 
     function escapeHtml(str) {
-      return String(str || "")
+      // null/undefined/false → 빈칸. 숫자 0은 "0"으로 그대로 보여 줍니다.
+      return (str == null || str === false ? "" : String(str))
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // 외부 데이터(뉴스·유튜브·AI가 고른 근거 기사)의 링크는 http/https 주소만 허용합니다.
+    // javascript:, data: 같은 주소가 섞여 들어와도 눌러서 실행되지 않게 막는 장치입니다.
+    function safeWebUrl(value) {
+      try {
+        const url = new URL(String(value || ""));
+        return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    // <a> 태그용: 안전한 주소면 href·새 탭 속성을, 아니면 빈 문자열(누를 수 없는 링크)을 돌려줍니다.
+    function linkAttrs(value) {
+      const url = safeWebUrl(value);
+      return url ? `href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"` : "";
     }
 
     function showToast(message, type = "info") {
@@ -2048,7 +2067,7 @@
             <strong>${escapeHtml(guide.title)}</strong><br />
             <span>${escapeHtml(guide.desc)}</span>
           </div>
-          <a class="status-link" href="${guide.url}" target="_blank" rel="noopener">${escapeHtml(guide.label)}</a>
+          <a class="status-link" ${linkAttrs(guide.url)}>${escapeHtml(guide.label)}</a>
         </div>
       `;
     }
@@ -2186,7 +2205,7 @@
             : "";
 
           return `
-            <a class="news-card ${isFav ? "is-fav" : ""}" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">
+            <a class="news-card ${isFav ? "is-fav" : ""}" ${linkAttrs(item.link)}>
               <div class="card-top">
                 <div class="card-badges">
                   ${item.isNew ? `<span class="badge badge-new">NEW</span>` : ""}
@@ -2268,9 +2287,9 @@
       strip.innerHTML = videos
         .map(
           (v) => `
-          <a class="yt-card" href="${escapeHtml(v.link)}" target="_blank" rel="noopener">
+          <a class="yt-card" ${linkAttrs(v.link)}>
             ${isNewLink(v.link) ? `<span class="yt-new">NEW</span>` : ""}
-            ${v.thumbnail ? `<img class="yt-thumb" src="${escapeHtml(v.thumbnail)}" alt="" loading="lazy" />` : ""}
+            ${safeWebUrl(v.thumbnail) ? `<img class="yt-thumb" src="${escapeHtml(safeWebUrl(v.thumbnail))}" alt="" loading="lazy" />` : ""}
             <div class="yt-body">
               <div class="yt-title">${escapeHtml(v.title)}</div>
               <div class="yt-meta">
@@ -2419,8 +2438,8 @@
                       ${
                         s.note || s.source_url
                           ? `<div class="slot-note">${escapeHtml(s.note || "")}${
-                              s.source_url
-                                ? `${s.note ? " · " : ""}<a class="tracker-source-link" href="${escapeHtml(s.source_url)}" target="_blank" rel="noopener">공식기사 ↗</a>`
+                              safeWebUrl(s.source_url)
+                                ? `${s.note ? " · " : ""}<a class="tracker-source-link" ${linkAttrs(s.source_url)}>공식기사 ↗</a>`
                                 : ""
                             }</div>`
                           : ""
@@ -2563,8 +2582,8 @@
               p.status === "미계약"
                 ? `<span class="fa-contract unsigned">협상 중</span>`
                 : `<span class="fa-contract">${escapeHtml(p.years)} ${escapeHtml(p.amount_text)}</span>`;
-            const sourceAnchor = p.source_url
-              ? `<a class="tracker-source-link" href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener">공식기사 ↗</a>`
+            const sourceAnchor = safeWebUrl(p.source_url)
+              ? `<a class="tracker-source-link" ${linkAttrs(p.source_url)}>공식기사 ↗</a>`
               : "";
             const detailHtml = p.detail || sourceAnchor
               ? `<div class="fa-detail"><span>${escapeHtml(p.detail || "")}</span>${sourceAnchor}</div>`
