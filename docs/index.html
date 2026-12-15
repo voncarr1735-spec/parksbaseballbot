@@ -10,7 +10,9 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>BASEBALL DAILY BRIEFING</title>
+  <title>야구 브리핑</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
       --bg: #0b1220;
@@ -27,6 +29,15 @@
       --ok: #34d399;
       --err: #fb7185;
       --radius: 16px;
+      /* 글자 크기 6단계 (11 · 12 · 13 · 14 · 16 · 19px) */
+      --fs-xs: 0.6875rem;
+      --fs-sm: 0.75rem;
+      --fs-md: 0.8125rem;
+      --fs-base: 0.875rem;
+      --fs-lg: 1rem;
+      --fs-xl: 1.1875rem;
+      --tap: 44px;    /* 주요 버튼·탭 최소 높이 */
+      --tap-sm: 40px; /* 칩·작은 버튼 최소 높이 */
     }
 
     * {
@@ -38,8 +49,11 @@
       margin: 0;
       background: radial-gradient(circle at top, #13203b 0%, var(--bg) 52%);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
       min-height: 100vh;
+      /* 한글은 단어 단위로 줄바꿈("재계/약"처럼 끊기지 않게). 긴 영문·주소만 필요할 때 끊음 */
+      word-break: keep-all;
+      overflow-wrap: break-word;
       padding: 16px 14px 44px;
       line-height: 1.45;
     }
@@ -71,18 +85,17 @@
     }
 
     .brand-title {
-      font-size: 1.12rem;
+      font-size: var(--fs-xl);
       font-weight: 800;
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
 
     .brand-meta {
-      font-size: 0.75rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: pre-line;
+      line-height: 1.4;
       min-width: 0;
     }
 
@@ -99,7 +112,7 @@
       color: var(--gold);
       border-radius: 9px;
       padding: 6px 9px;
-      font-size: 0.75rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
@@ -115,7 +128,7 @@
       color: #ffffff;
       border-radius: 9px;
       padding: 7px 10px;
-      font-size: 0.75rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
@@ -133,7 +146,7 @@
       color: var(--text-muted);
       border-radius: 10px;
       padding: 7px 8px;
-      font-size: 0.8rem;
+      font-size: var(--fs-md);
       cursor: pointer;
     }
 
@@ -147,7 +160,7 @@
       margin-bottom: 12px;
       padding: 9px 11px;
       border-radius: 10px;
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       font-weight: 600;
       line-height: 1.45;
       background: var(--surface-soft);
@@ -175,7 +188,7 @@
       border-radius: 12px;
       background: rgba(251, 191, 36, 0.08);
       border: 1px solid rgba(251, 191, 36, 0.24);
-      font-size: 0.76rem;
+      font-size: var(--fs-sm);
     }
 
     .fav-bar.show {
@@ -188,7 +201,7 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.72rem;
+      font-size: var(--fs-sm);
     }
 
     /* AI 3-Line Briefing Card */
@@ -206,7 +219,7 @@
     }
 
     .briefing-title {
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       font-weight: 800;
       color: #93c5fd;
       margin-bottom: 6px;
@@ -218,7 +231,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      font-size: 0.82rem;
+      font-size: var(--fs-md);
       color: var(--text);
     }
 
@@ -228,7 +241,7 @@
       margin-bottom: 12px;
       padding: 10px 13px;
       border-radius: 12px;
-      font-size: 0.8rem;
+      font-size: var(--fs-md);
       font-weight: 600;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -257,7 +270,7 @@
     }
 
     .tabs.five-col .tab-btn {
-      font-size: 0.74rem;
+      font-size: var(--fs-sm);
       padding: 9px 2px;
       gap: 2px;
     }
@@ -281,7 +294,7 @@
       background: transparent;
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: var(--fs-base);
       padding: 8px 0;
       border-radius: 9px;
       cursor: pointer;
@@ -306,7 +319,7 @@
       background: transparent;
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: var(--fs-md);
       padding: 9px 4px;
       border-radius: 10px;
       cursor: pointer;
@@ -339,7 +352,7 @@
     }
 
     .tab-count {
-      font-size: 0.68rem;
+      font-size: var(--fs-xs);
       padding: 1px 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
@@ -364,13 +377,13 @@
     }
 
     .fa-kpi-label {
-      font-size: 0.68rem;
+      font-size: var(--fs-xs);
       color: var(--text-muted);
       margin-bottom: 2px;
     }
 
     .fa-kpi-val {
-      font-size: 0.92rem;
+      font-size: var(--fs-lg);
       font-weight: 800;
       color: var(--text);
       font-variant-numeric: tabular-nums;
@@ -416,18 +429,18 @@
     }
 
     .fa-name {
-      font-size: 0.96rem;
+      font-size: var(--fs-lg);
       font-weight: 800;
       color: var(--text);
     }
 
     .fa-pos {
-      font-size: 0.74rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
     }
 
     .grade-badge {
-      font-size: 0.68rem;
+      font-size: var(--fs-xs);
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 6px;
@@ -438,7 +451,7 @@
     .grade-C { background: rgba(52, 211, 153, 0.18); color: #34d399; }
 
     .status-pill {
-      font-size: 0.72rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
@@ -454,7 +467,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.82rem;
+      font-size: var(--fs-md);
     }
 
     .fa-team-move {
@@ -479,7 +492,7 @@
     }
 
     .fa-detail {
-      font-size: 0.73rem;
+      font-size: var(--fs-sm);
       color: #64748b;
       display: flex;
       align-items: center;
@@ -492,7 +505,7 @@
       color: #60a5fa;
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.71rem;
+      font-size: var(--fs-xs);
       white-space: nowrap;
     }
 
@@ -505,7 +518,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 0.73rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
       line-height: 1.55;
       margin-bottom: 20px;
@@ -525,7 +538,7 @@
       color: var(--text-muted);
       border-radius: 11px;
       padding: 8px 10px;
-      font-size: 0.8rem;
+      font-size: var(--fs-md);
       font-weight: 700;
       cursor: pointer;
     }
@@ -558,30 +571,30 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px;
     }
     .sum-row.is-fav { border-color: rgba(251, 191, 36, 0.45); box-shadow: inset 3px 0 0 var(--gold); }
-    .sum-rank { width: 22px; text-align: center; font-weight: 800; color: var(--text-muted); font-size: 0.85rem; }
+    .sum-rank { width: 22px; text-align: center; font-weight: 800; color: var(--text-muted); font-size: var(--fs-base); }
     .sum-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-    .sum-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-muted); }
-    .sum-top strong { font-size: 0.92rem; color: var(--text); }
+    .sum-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: var(--fs-md); color: var(--text-muted); }
+    .sum-top strong { font-size: var(--fs-lg); color: var(--text); }
     .sum-bar { height: 7px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
     .sum-bar i { display: block; height: 100%; border-radius: 99px; background: #34d399; }
     .sum-bar i.move { background: #38bdf8; }
     .sum-val { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
-    .sum-val b { font-size: 1rem; color: #fbbf24; font-variant-numeric: tabular-nums; }
-    .sum-val small { font-size: 0.66rem; color: var(--text-muted); }
-    .sum-legend { display: flex; gap: 12px; font-size: 0.7rem; color: var(--text-muted); margin: 0 2px 2px; }
+    .sum-val b { font-size: var(--fs-lg); color: #fbbf24; font-variant-numeric: tabular-nums; }
+    .sum-val small { font-size: var(--fs-xs); color: var(--text-muted); }
+    .sum-legend { display: flex; gap: 12px; font-size: var(--fs-xs); color: var(--text-muted); margin: 0 2px 2px; }
     .sum-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .sum-legend i { width: 10px; height: 6px; border-radius: 3px; background: #34d399; display: inline-block; }
     .sum-legend i.move { background: #38bdf8; }
     .tl-day { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; }
-    .tl-date { font-size: 0.74rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
-    .tl-item { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 0.8rem; padding: 4px 0; border-top: 1px solid rgba(148, 163, 184, 0.09); }
+    .tl-date { font-size: var(--fs-sm); font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+    .tl-item { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: var(--fs-md); padding: 4px 0; border-top: 1px solid rgba(148, 163, 184, 0.09); }
     .tl-item:first-of-type { border-top: 0; }
-    .tl-item strong { font-size: 0.88rem; }
+    .tl-item strong { font-size: var(--fs-base); }
     .tl-item .tl-deal { margin-left: auto; color: #fbbf24; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .sum-club-body { padding: 8px 13px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 0.79rem; }
+    .sum-club-body { padding: 8px 13px 10px; display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-md); }
     .sum-line { display: flex; gap: 7px; align-items: baseline; line-height: 1.45; }
     .sum-line > span:last-child { min-width: 0; }
-    .sum-tag { flex: 0 0 auto; font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .sum-tag { flex: 0 0 auto; font-size: var(--fs-xs); font-weight: 800; padding: 2px 7px; border-radius: 999px; }
     .sum-tag.in { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
     .sum-tag.keep { background: rgba(52, 211, 153, 0.18); color: #34d399; }
     .sum-tag.out { background: rgba(248, 113, 113, 0.18); color: #f87171; }
@@ -623,13 +636,13 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      font-size: 0.92rem;
+      font-size: var(--fs-lg);
       font-weight: 800;
       color: var(--text);
     }
 
     .club-progress {
-      font-size: 0.72rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
@@ -655,7 +668,7 @@
       gap: 8px;
       padding: 9px 13px;
       border-top: 1px solid rgba(148, 163, 184, 0.09);
-      font-size: 0.8rem;
+      font-size: var(--fs-md);
     }
 
     .slot-row:first-child {
@@ -677,7 +690,7 @@
     }
 
     .slot-tag {
-      font-size: 0.67rem;
+      font-size: var(--fs-xs);
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 5px;
@@ -701,7 +714,7 @@
     }
 
     .slot-note {
-      font-size: 0.71rem;
+      font-size: var(--fs-xs);
       color: #64748b;
     }
 
@@ -714,7 +727,7 @@
     }
 
     .slot-amount {
-      font-size: 0.76rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       color: #fbbf24;
       font-variant-numeric: tabular-nums;
@@ -753,7 +766,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.72rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
     }
 
@@ -766,7 +779,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
+      font-size: var(--fs-base);
       font-weight: 700;
     }
 
@@ -783,7 +796,7 @@
     .score-status.is-live { color: #f87171; }
     .score-note {
       max-width: 210px;
-      font-size: 0.68rem;
+      font-size: var(--fs-xs);
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -803,7 +816,7 @@
       gap: 6px;
       min-height: 14px;
     }
-    .score-more { font-size: 0.66rem; color: #60a5fa; flex-shrink: 0; margin-left: auto; }
+    .score-more { font-size: var(--fs-xs); color: #60a5fa; flex-shrink: 0; margin-left: auto; }
 
     /* Standings & leaders panel */
     .records {
@@ -823,12 +836,12 @@
       border: 0;
       color: var(--text);
       padding: 11px 13px;
-      font-size: 0.84rem;
+      font-size: var(--fs-base);
       font-weight: 700;
       cursor: pointer;
       text-align: left;
     }
-    .records-toggle .records-sub { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; margin-left: 6px; }
+    .records-toggle .records-sub { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 500; margin-left: 6px; }
     .records-caret { color: var(--text-muted); transition: transform 0.15s ease; }
     .records.open .records-caret { transform: rotate(180deg); }
     .records-body { padding: 0 12px 12px; }
@@ -844,7 +857,7 @@
       color: var(--text-muted);
       border-radius: 10px;
       padding: 7px 6px;
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       font-weight: 700;
       cursor: pointer;
     }
@@ -856,7 +869,7 @@
     .records-table {
       border-collapse: collapse;
       width: 100%;
-      font-size: 0.74rem;
+      font-size: var(--fs-sm);
       font-variant-numeric: tabular-nums;
     }
     .records-table th,
@@ -893,31 +906,31 @@
       padding: 8px 9px;
       min-width: 0;
     }
-    .leader-cat { font-size: 0.74rem; font-weight: 800; color: #93c5fd; margin-bottom: 5px; }
+    .leader-cat { font-size: var(--fs-sm); font-weight: 800; color: #93c5fd; margin-bottom: 5px; }
     .leader-row {
       display: grid;
       grid-template-columns: 16px minmax(0, 1fr) auto;
       gap: 5px;
       align-items: baseline;
-      font-size: 0.73rem;
+      font-size: var(--fs-sm);
       padding: 2px 0;
     }
     .leader-row .lr-rank { color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .leader-row .lr-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
-    .leader-row .lr-team { color: var(--text-muted); font-size: 0.66rem; margin-left: 3px; }
+    .leader-row .lr-team { color: var(--text-muted); font-size: var(--fs-xs); margin-left: 3px; }
     .leader-row .lr-val { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
     .leader-row.top .lr-val { color: #fbbf24; }
     .leader-row.is-fav .lr-name,
     .leader-row.is-fav .lr-team { color: var(--gold); }
-    .records-foot { margin: 9px 2px 0; font-size: 0.68rem; color: #64748b; line-height: 1.45; }
+    .records-foot { margin: 9px 2px 0; font-size: var(--fs-xs); color: #64748b; line-height: 1.45; }
 
     /* Box score modal */
     .box-modal { max-width: 560px; }
     .box-modal h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .box-modal .box-status { font-size: 0.72rem; font-weight: 700; color: #38bdf8; }
+    .box-modal .box-status { font-size: var(--fs-sm); font-weight: 700; color: #38bdf8; }
     .box-modal .box-status.is-live { color: #f87171; }
     .box-modal .box-status.is-off { color: var(--text-muted); }
-    .box-sub { margin: 0 0 10px; font-size: 0.74rem; color: var(--text-muted); }
+    .box-sub { margin: 0 0 10px; font-size: var(--fs-sm); color: var(--text-muted); }
     .box-line-wrap {
       overflow-x: auto;
       margin-bottom: 12px;
@@ -928,7 +941,7 @@
     .box-line {
       border-collapse: collapse;
       width: 100%;
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       font-variant-numeric: tabular-nums;
     }
     .box-line th,
@@ -958,12 +971,12 @@
       display: grid;
       grid-template-columns: auto 1fr;
       gap: 7px 12px;
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       overflow-y: auto;
     }
     .box-notes dt { color: var(--text-muted); font-weight: 700; white-space: nowrap; }
     .box-notes dd { margin: 0; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
-    .box-empty { grid-column: 1 / -1; font-size: 0.78rem; color: var(--text-muted); }
+    .box-empty { grid-column: 1 / -1; font-size: var(--fs-md); color: var(--text-muted); }
     .box-notes:empty { display: none; }
     .modal a.btn-primary { color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
 
@@ -977,7 +990,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.8rem;
+      font-size: var(--fs-md);
       color: var(--text-muted);
     }
 
@@ -988,7 +1001,7 @@
       text-decoration: none;
       color: #60a5fa;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       padding: 5px 9px;
       border-radius: 8px;
       background: var(--accent-soft);
@@ -1007,7 +1020,7 @@
       color: var(--text);
       border-radius: 12px;
       padding: 9px 34px 9px 13px;
-      font-size: 0.82rem;
+      font-size: var(--fs-md);
       outline: none;
     }
 
@@ -1031,7 +1044,7 @@
       width: 20px;
       height: 20px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: var(--fs-sm);
       line-height: 20px;
       text-align: center;
       cursor: pointer;
@@ -1056,7 +1069,7 @@
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text-muted);
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       font-weight: 600;
       padding: 6px 12px;
       border-radius: 999px;
@@ -1121,14 +1134,6 @@
       transform: translateY(-1px);
     }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
     .card-badges {
       display: flex;
       align-items: center;
@@ -1139,7 +1144,7 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      font-size: 0.72rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 7px;
@@ -1147,22 +1152,9 @@
 
     .badge-fav { background: var(--gold-soft); color: var(--gold); }
     .badge-new { background: #ef4444; color: #fff; letter-spacing: 0.02em; }
-    .badge-이적 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .badge-캠프 { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-    .badge-로스터 { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
-    .badge-오피셜 { background: rgba(129, 140, 248, 0.2); color: #a5b4fc; }
-    .badge-경기 { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
-    .badge-주요 { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
-
-    .card-index {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
 
     .card-title {
-      font-size: 0.98rem;
+      font-size: var(--fs-lg);
       font-weight: 700;
       color: var(--text);
       margin: 0 0 8px;
@@ -1170,7 +1162,7 @@
     }
 
     .card-orig {
-      font-size: 0.76rem;
+      font-size: var(--fs-sm);
       color: #64748b;
       margin: -3px 0 8px;
       display: -webkit-box;
@@ -1183,13 +1175,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.76rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
-    }
-
-    .card-arrow {
-      color: #60a5fa;
-      font-weight: 700;
     }
 
     .empty-state {
@@ -1199,12 +1186,12 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: var(--fs-base);
     }
 
     /* Official YouTube Carousel */
     .section-label {
-      font-size: 0.8rem;
+      font-size: var(--fs-md);
       font-weight: 700;
       color: var(--text-muted);
       margin: 0 0 8px 2px;
@@ -1229,7 +1216,7 @@
       top: 7px;
       left: 7px;
       z-index: 1;
-      font-size: 0.66rem;
+      font-size: var(--fs-xs);
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 6px;
@@ -1267,7 +1254,7 @@
     }
 
     .yt-title {
-      font-size: 0.82rem;
+      font-size: var(--fs-md);
       font-weight: 700;
       color: var(--text);
       margin: 0 0 6px;
@@ -1279,7 +1266,7 @@
     }
 
     .yt-meta {
-      font-size: 0.72rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
@@ -1301,7 +1288,7 @@
       border-radius: 12px;
       padding: 11px 6px;
       text-align: center;
-      font-size: 0.8rem;
+      font-size: var(--fs-md);
       font-weight: 700;
     }
 
@@ -1310,7 +1297,7 @@
     .footer-note {
       margin-top: 18px;
       text-align: center;
-      font-size: 0.74rem;
+      font-size: var(--fs-sm);
       color: #64748b;
     }
 
@@ -1342,8 +1329,8 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
-    .modal h3 { margin: 0 0 8px; font-size: 1rem; }
-    .modal p { margin: 0 0 12px; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+    .modal h3 { margin: 0 0 8px; font-size: var(--fs-lg); }
+    .modal p { margin: 0 0 12px; font-size: var(--fs-md); color: var(--text-muted); line-height: 1.5; }
     .modal a { color: #60a5fa; }
 
     .modal input {
@@ -1353,7 +1340,7 @@
       color: var(--text);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.85rem;
+      font-size: var(--fs-base);
       margin-bottom: 12px;
     }
 
@@ -1370,7 +1357,7 @@
       color: var(--text-muted);
       border-radius: 9px;
       padding: 7px 4px;
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       font-weight: 700;
       cursor: pointer;
     }
@@ -1397,7 +1384,7 @@
       color: var(--text);
       border-radius: 10px;
       padding: 9px 10px;
-      font-size: 0.8rem;
+      font-size: var(--fs-md);
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -1426,7 +1413,7 @@
       color: var(--text-muted);
       border-radius: 10px;
       padding: 8px 11px;
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       font-weight: 600;
       cursor: pointer;
     }
@@ -1437,7 +1424,7 @@
       color: #fb7185;
       border-radius: 10px;
       padding: 8px 11px;
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       font-weight: 600;
       cursor: pointer;
       margin-right: auto;
@@ -1449,24 +1436,97 @@
       color: #fff;
       border-radius: 10px;
       padding: 8px 13px;
-      font-size: 0.78rem;
+      font-size: var(--fs-md);
       font-weight: 700;
       cursor: pointer;
     }
+    /* ===== 디자인 정리 (아이콘 · 터치 영역 · 탭 고정 · 뉴스 카드) ===== */
+    .ico { width: 1.1em; height: 1.1em; flex: 0 0 auto; vertical-align: -0.17em; }
+    .fav-star { color: var(--gold); width: 0.95em; height: 0.95em; margin-right: 2px; }
+    .brand-title { display: flex; align-items: center; gap: 7px; }
+    .brand-logo { width: 26px; height: 26px; border-radius: 7px; flex: 0 0 auto; }
+    .card-title, .briefing-list li, .tl-item strong, .sum-line { text-wrap: pretty; }
+
+    /* 터치 영역: 주요 버튼·탭 44px, 칩·작은 버튼 40px */
+    .icon-btn, .fav-btn, .collect-btn { min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .icon-btn { min-width: var(--tap); padding: 0 10px; position: relative; font-size: var(--fs-lg); }
+    .fav-btn, .collect-btn { padding: 0 12px; border-radius: 11px; font-size: var(--fs-md); }
+    .tab-btn, .lab-league button { min-height: var(--tap); }
+    .stove-subtab, .btn-primary, .btn-secondary { min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .records-tab, .filter-chip, .status-link { min-height: var(--tap-sm); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .portal-btn { min-height: var(--tap); display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .portal-ico { width: 0.85em; height: 0.85em; opacity: 0.55; }
+    .token-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 2px var(--surface); }
+
+    /* 리그 탭: 스크롤해도 화면 위에 고정 */
+    .tabs {
+      position: sticky;
+      top: max(6px, env(safe-area-inset-top));
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.97);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      transition: box-shadow 0.15s ease;
+    }
+    /* 화면 위에 붙었을 때만: 위쪽 빈틈을 배경색 띠로 덮고 그림자 */
+    .tabs.is-stuck { box-shadow: 0 -10px 0 4px var(--bg), 0 6px 18px rgba(2, 6, 23, 0.45); }
+
+    /* 검색창 안 돋보기 */
+    .search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .search-wrap .search-input { padding-left: 36px; min-height: var(--tap); }
+
+    .section-title { display: inline-flex; align-items: center; gap: 6px; }
+    .records-ico { margin-right: 5px; color: #93c5fd; }
+    .briefing-title { display: flex; align-items: center; gap: 6px; }
+    .tl-date { display: flex; align-items: center; gap: 5px; }
+    .fav-tag, .badge-fav { display: inline-flex; align-items: center; gap: 4px; }
+    .fav-tag svg:not(.ico), .badge-fav svg:not(.ico) { width: 16px; height: 16px; flex: 0 0 auto; }
+
+    /* 뉴스 카드: 번호·"기사 보기" 제거, 분류는 하단 글자색으로 */
+    .news-card .card-badges { margin-bottom: 8px; }
+    .card-footer { justify-content: flex-start; gap: 7px; }
+    .card-meta { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-cat { flex: 0 0 auto; font-weight: 800; }
+    .card-cat::after { content: "·"; margin-left: 7px; color: var(--text-muted); font-weight: 400; }
+    .cat-이적 { color: #fbbf24; }
+    .cat-캠프 { color: #34d399; }
+    .cat-로스터 { color: #fb7185; }
+    .cat-오피셜 { color: #a5b4fc; }
+    .cat-경기 { color: #38bdf8; }
+    .cat-주요 { color: #cbd5e1; }
+    .card-ext { flex: 0 0 auto; width: 0.95em; height: 0.95em; opacity: 0.5; }
+    .news-card:hover .card-ext { opacity: 0.9; color: #60a5fa; }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17.03 6.62 19.85l1.03-6L3.3 9.6l6-.9z"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13.2 2.5L4.8 13.4h6.1l-1.1 8.1 8.4-10.9h-6.1z"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 2.4c.4 3.2 4.9 5.3 4.9 10.6a5.5 5.5 0 0 1-11 0c0-2.6 1.3-4.4 2.6-5.6.1 1.7.9 2.9 2.2 3.1-.2-3.2.3-5.7 1.3-8.1z"/></symbol>
+      <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5l6-6 4 4 7-7.5"/><path d="M15 8h5.5v5.5"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor"><path d="M11 2.5l1.9 5.6 5.6 1.9-5.6 1.9L11 17.5l-1.9-5.6L3.5 10l5.6-1.9zM18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></symbol>
+      <symbol id="i-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5.5 20v-7M12 20V5M18.5 20v-10"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14.5V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V7.5A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+    </defs>
+  </svg>
   <main class="container">
     <header class="header">
       <div class="header-top">
-        <div class="brand-title">⚾ BASEBALL BRIEFING</div>
-        <button class="icon-btn" id="settings-btn" type="button" title="GitHub 토큰 설정">⚙️</button>
+        <div class="brand-title"><img class="brand-logo" src="./icon.svg" alt="" width="26" height="26" />야구 브리핑</div>
+        <button class="icon-btn" id="settings-btn" type="button" title="GitHub 토큰 설정" aria-label="GitHub 토큰 설정"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg></button>
       </div>
       <div class="header-bottom">
         <div class="brand-meta" id="updated-meta">데이터 불러오는 중...</div>
         <div class="header-actions">
-          <button class="fav-btn" id="fav-btn" type="button">⭐ 응원</button>
-          <button class="collect-btn" id="collect-btn" type="button">⚡ 지금 수집</button>
+          <button class="fav-btn" id="fav-btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><span class="btn-label">응원</span></button>
+          <button class="collect-btn" id="collect-btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span class="btn-label">지금 수집</span></button>
         </div>
       </div>
     </header>
@@ -1478,26 +1538,26 @@
 
     <nav class="tabs" id="main-tabs" role="tablist" aria-label="리그 선택">
       <button class="tab-btn active" data-league="KBO" type="button">
-        🇰🇷 KBO <span class="tab-count" id="count-KBO">0</span><span class="tab-new-dot hidden" id="new-KBO" title="새 기사 있음"></span>
+        KBO <span class="tab-count" id="count-KBO">0</span><span class="tab-new-dot hidden" id="new-KBO" title="새 기사 있음"></span>
       </button>
       <button class="tab-btn" data-league="MLB" type="button">
-        🇺🇸 MLB <span class="tab-count" id="count-MLB">0</span><span class="tab-new-dot hidden" id="new-MLB" title="새 기사 있음"></span>
+        MLB <span class="tab-count" id="count-MLB">0</span><span class="tab-new-dot hidden" id="new-MLB" title="새 기사 있음"></span>
       </button>
       <button class="tab-btn" data-league="NPB" type="button">
-        🇯🇵 NPB <span class="tab-count" id="count-NPB">0</span><span class="tab-new-dot hidden" id="new-NPB" title="새 기사 있음"></span>
+        NPB <span class="tab-count" id="count-NPB">0</span><span class="tab-new-dot hidden" id="new-NPB" title="새 기사 있음"></span>
       </button>
       <button class="tab-btn fa-tab" id="fa-tab-btn" data-league="FA2027" type="button">
-        🔥 스토브 <span class="tab-count" id="count-FA2027">22</span>
+        <svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg>스토브 <span class="tab-count" id="count-FA2027">22</span>
       </button>
       <button class="tab-btn lab-tab" id="lab-tab-btn" data-league="MLBLAB" type="button" title="MLB·KBO 기록실">
-        📈 기록실
+        <svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>기록실
       </button>
     </nav>
 
     <section class="strip" id="score-strip" aria-label="경기 및 캠프 현황"></section>
     <section class="records hidden" id="records-panel" aria-label="팀 순위 및 개인 기록">
       <button type="button" class="records-toggle" id="records-toggle" aria-expanded="false" aria-controls="records-body">
-        <span><span id="records-title">📊 순위 · 기록</span><span class="records-sub" id="records-sub"></span></span>
+        <span><svg class="ico records-ico" aria-hidden="true"><use href="#i-bars"/></svg><span id="records-title">순위 · 기록</span><span class="records-sub" id="records-sub"></span></span>
         <span class="records-caret" aria-hidden="true">▾</span>
       </button>
       <div class="records-body hidden" id="records-body">
@@ -1512,11 +1572,12 @@
       </div>
     </section>
     <div class="search-wrap">
+      <svg class="ico search-ico" aria-hidden="true"><use href="#i-search"/></svg>
       <input
         type="search"
         id="search-input"
         class="search-input"
-        placeholder="🔍 선수·구단·키워드 빠른 검색..."
+        placeholder="선수·구단·키워드 검색"
         autocomplete="off"
       />
       <button type="button" id="search-clear" class="search-clear" aria-label="검색어 지우기">×</button>
@@ -1527,17 +1588,17 @@
       <section class="news-list" id="news-list" aria-live="polite"></section>
 
       <div class="section-label">
-        <span id="yt-section-title">🎥 KBO 구단 공식 유튜브</span>
-        <span id="yt-subtitle" style="font-weight:500;font-size:0.72rem;">공식 RSS</span>
+        <span class="section-title"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span id="yt-section-title">KBO 구단 공식 유튜브</span></span>
+        <span id="yt-subtitle" style="font-weight:500;font-size:var(--fs-sm);">공식 RSS</span>
       </div>
       <section class="yt-strip" id="yt-strip" aria-label="공식 유튜브 영상"></section>
     </div>
 
     <div id="fa-view" class="hidden" aria-live="polite">
       <div class="stove-subtabs" id="stove-subtabs">
-        <button class="stove-subtab active" data-stove="FA" type="button">📋 FA 총괄표</button>
-        <button class="stove-subtab" data-stove="FOREIGN" type="button">🌍 외국인·아쿼</button>
-        <button class="stove-subtab" data-stove="SUMMARY" type="button">📊 현황·순위</button>
+        <button class="stove-subtab active" data-stove="FA" type="button"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>FA 총괄표</button>
+        <button class="stove-subtab" data-stove="FOREIGN" type="button"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>외국인·아쿼</button>
+        <button class="stove-subtab" data-stove="SUMMARY" type="button"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>현황·순위</button>
       </div>
       <section class="fa-kpis" id="fa-kpis"></section>
       <section class="filters" id="fa-filter-bar" aria-label="스토브리그 필터"></section>
@@ -1549,8 +1610,8 @@
 
     <div id="mlb-lab-view" class="hidden" aria-live="polite">
       <div class="lab-league" role="tablist" aria-label="기록실 리그">
-        <button type="button" data-lab-league="MLB">🇺🇸 MLB</button>
-        <button type="button" data-lab-league="KBO">🇰🇷 KBO</button>
+        <button type="button" data-lab-league="MLB">MLB</button>
+        <button type="button" data-lab-league="KBO">KBO</button>
       </div>
       <div id="mlb-lab-root"></div>
       <div id="kbo-lab-root" class="hidden"></div>
@@ -1558,27 +1619,27 @@
 
     <p class="section-label">바로가기</p>
     <section class="portal-grid">
-      <a class="portal-btn" href="https://statiz.co.kr/" target="_blank" rel="noopener">📈 스탯티즈</a>
-      <a class="portal-btn" href="https://m.sports.naver.com/kbaseball/index" target="_blank" rel="noopener">⚾ 네이버스포츠</a>
-      <a class="portal-btn" href="https://www.sooplive.co.kr/search?szKeyword=야구중립" target="_blank" rel="noopener">🎥 캠프중계</a>
-      <a class="portal-btn" href="https://www.koreabaseball.com/" target="_blank" rel="noopener">🇰🇷 KBO공식</a>
-      <a class="portal-btn" href="https://www.mlb.com/news" target="_blank" rel="noopener">🇺🇸 MLB공식</a>
-      <a class="portal-btn" href="https://npb.jp/" target="_blank" rel="noopener">🇯🇵 NPB공식</a>
-      <a class="portal-btn" href="https://www.mlbtraderumors.com/" target="_blank" rel="noopener">🔥 MLBTR</a>
-      <a class="portal-btn" href="https://baseballsavant.mlb.com/" target="_blank" rel="noopener">📊 Savant</a>
-      <a class="portal-btn" href="https://baseball.yahoo.co.jp/npb/" target="_blank" rel="noopener">🇯🇵 스포츠나비</a>
-      <a class="portal-btn" href="http://www.kbreport.com/" target="_blank" rel="noopener">🇰🇷 KBReport</a>
-      <a class="portal-btn" href="https://www.spotrac.com/mlb/" target="_blank" rel="noopener">💰 Spotrac</a>
-      <a class="portal-btn" href="https://baseballdata.jp/" target="_blank" rel="noopener">📊 데이터야구</a>
+      <a class="portal-btn" href="https://statiz.co.kr/" target="_blank" rel="noopener"><span>스탯티즈</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://m.sports.naver.com/kbaseball/index" target="_blank" rel="noopener"><span>네이버스포츠</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://www.sooplive.co.kr/search?szKeyword=야구중립" target="_blank" rel="noopener"><span>캠프중계</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://www.koreabaseball.com/" target="_blank" rel="noopener"><span>KBO공식</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://www.mlb.com/news" target="_blank" rel="noopener"><span>MLB공식</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://npb.jp/" target="_blank" rel="noopener"><span>NPB공식</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://www.mlbtraderumors.com/" target="_blank" rel="noopener"><span>MLBTR</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://baseballsavant.mlb.com/" target="_blank" rel="noopener"><span>Savant</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://baseball.yahoo.co.jp/npb/" target="_blank" rel="noopener"><span>스포츠나비</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="http://www.kbreport.com/" target="_blank" rel="noopener"><span>KBReport</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://www.spotrac.com/mlb/" target="_blank" rel="noopener"><span>Spotrac</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="portal-btn" href="https://baseballdata.jp/" target="_blank" rel="noopener"><span>데이터야구</span><svg class="ico portal-ico" aria-hidden="true"><use href="#i-external"/></svg></a>
     </section>
 
-    <p class="footer-note">⚡ 지금 수집을 누를 때만 업데이트 · 공식 RSS · 스코어·기록: MLB Stats API · KBO 공식 · 스포츠나비</p>
+    <p class="footer-note">지금 수집을 누를 때만 업데이트 · 공식 RSS · 스코어·기록: MLB Stats API · KBO 공식 · 스포츠나비</p>
   </main>
 
   <!-- Favorite Teams Modal (KBO 10 + MLB 30 + NPB 12) -->
   <div class="modal-backdrop" id="fav-modal" role="dialog" aria-modal="true" aria-labelledby="fav-modal-title">
     <div class="modal">
-      <h3 id="fav-modal-title">⭐ 내 응원 구단 선택 (KBO·MLB·NPB 52개 팀)</h3>
+      <h3 id="fav-modal-title">내 응원 구단 선택 (KBO·MLB·NPB 52개 팀)</h3>
       <p>
         <strong>저장 (즉시 필터)</strong>을 누르면 재수집 없이 화면에서 바로 응원 구단 하이라이트 및 필터링이 적용됩니다.<br />
         <em>※ 응원 구단 맞춤 기사를 추가로 모으려면 <strong>저장 + 맞춤 재수집</strong>을 눌러주세요.</em>
@@ -1601,9 +1662,9 @@
   <!-- One-time PAT Setup Modal -->
   <div class="modal-backdrop" id="pat-modal" role="dialog" aria-modal="true" aria-labelledby="pat-modal-title">
     <div class="modal">
-      <h3 id="pat-modal-title">⚙️ 원터치 즉시 수집 설정</h3>
+      <h3 id="pat-modal-title">원터치 즉시 수집 설정</h3>
       <p>
-        GitHub에 들어가지 않고 바로 <strong>⚡ 지금 수집</strong>을 실행하려면,
+        GitHub에 들어가지 않고 바로 <strong>지금 수집</strong>을 실행하려면,
         GitHub <strong>Fine-grained 토큰(PAT)</strong>을 본인 기기 브라우저에 1번만 저장해 주세요.<br />
         • <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 발급 페이지 열기 ↗</a><br />
         • Repository access: <strong>Only select repositories → parksbaseballbot</strong><br />
@@ -1689,7 +1750,7 @@
         <span class="team-emblem" style="width:${size}px;height:${size}px;" aria-hidden="true">
           <svg width="${size}" height="${size}" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
             <circle cx="16" cy="16" r="14.5" fill="${e.bg}" stroke="${e.ring}" stroke-width="2.2"/>
-            <text x="16" y="19.5" text-anchor="middle" fill="${e.fg}" font-size="${e.fs}" font-weight="800" font-family="-apple-system,BlinkMacSystemFont,Pretendard,sans-serif">${e.label}</text>
+            <text x="16" y="19.5" text-anchor="middle" fill="${e.fg}" font-size="${e.fs}" font-weight="800" font-family="Pretendard Variable,Pretendard,-apple-system,BlinkMacSystemFont,sans-serif">${e.label}</text>
           </svg>
         </span>
       `;
@@ -1756,6 +1817,26 @@
       if (hours < 24) return `${hours}시간 전`;
       return `${Math.floor(hours / 24)}일 전`;
     }
+
+    // 같은 모양의 아이콘(문서 맨 위 <symbol>)을 씁니다. 기기마다 다르게 그려지는 이모지 대신.
+    function icon(name, cls = "") {
+      return `<svg class="ico${cls ? ` ${cls}` : ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    }
+    const FAV_STAR = '<svg class="ico fav-star" aria-hidden="true"><use href="#i-star"/></svg>';
+
+    // 리그 탭이 화면 위에 붙었는지 표시(붙었을 때만 그림자·배경 띠)
+    (function watchStickyTabs() {
+      const tabs = document.querySelector(".tabs");
+      if (!tabs) return;
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const top = parseFloat(getComputedStyle(tabs).top) || 0;
+        tabs.classList.toggle("is-stuck", window.scrollY > 0 && tabs.getBoundingClientRect().top <= top + 0.5);
+      };
+      window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+      update();
+    })();
 
     function escapeHtml(str) {
       // null/undefined/false → 빈칸. 숫자 0은 "0"으로 그대로 보여 줍니다.
@@ -1942,7 +2023,7 @@
     function renderFavBar() {
       const bar = document.getElementById("fav-bar");
       const btn = document.getElementById("fav-btn");
-      btn.textContent = state.favorites.length > 0 ? `⭐ 응원(${state.favorites.length})` : "⭐ 응원";
+      btn.querySelector(".btn-label").textContent = state.favorites.length > 0 ? `응원 ${state.favorites.length}` : "응원";
 
       if (state.favorites.length === 0) {
         bar.className = "fav-bar";
@@ -1953,7 +2034,7 @@
       const tags = state.favorites
         .map((tid) => state.teamById[tid])
         .filter(Boolean)
-        .map((t) => `<span class="fav-tag">⭐ ${escapeHtml(t.short)}</span>`)
+        .map((t) => `<span class="fav-tag">${renderTeamEmblem(t.id, 16) || FAV_STAR}${escapeHtml(t.short)}</span>`)
         .join("");
       bar.innerHTML = `<span style="color:var(--gold);font-weight:700;">내 응원 구단:</span> ${tags}`;
       bar.className = "fav-bar show";
@@ -1994,7 +2075,7 @@
       panel.classList.toggle("open", state.recordsOpen);
       document.getElementById("records-toggle").setAttribute("aria-expanded", String(state.recordsOpen));
       document.getElementById("records-body").classList.toggle("hidden", !state.recordsOpen);
-      document.getElementById("records-title").textContent = `📊 ${rec.season ? `${rec.season} ` : ""}${state.league} 순위 · 기록`;
+      document.getElementById("records-title").textContent = `${rec.season ? `${rec.season} ` : ""}${state.league} 순위 · 기록`;
       document.getElementById("records-sub").textContent = state.recordsOpen ? "" : "팀 순위 · 타자 · 투수 부문별 TOP 5";
       if (!state.recordsOpen) return;
 
@@ -2027,7 +2108,7 @@
         const body = (group.rows || [])
           .map((r) => {
             const cells = (r.cells || []).map((v, i) => `<td class="${keyCols.has(cols[i]) ? "key" : ""}">${escapeHtml(String(v ?? ""))}</td>`).join("");
-            return `<tr class="${favSet.has(r.team_id) ? "is-fav" : ""}"><td class="rk">${escapeHtml(String(r.rank ?? ""))}</td><td class="tm">${favSet.has(r.team_id) ? "⭐ " : ""}${escapeHtml(r.team || "")}</td>${cells}</tr>`;
+            return `<tr class="${favSet.has(r.team_id) ? "is-fav" : ""}"><td class="rk">${escapeHtml(String(r.rank ?? ""))}</td><td class="tm">${favSet.has(r.team_id) ? FAV_STAR : ""}${escapeHtml(r.team || "")}</td>${cells}</tr>`;
           })
           .join("");
         content.innerHTML = `<div class="records-table-wrap"><table class="records-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
@@ -2162,7 +2243,7 @@
             class="filter-chip new-chip ${state.onlyNew ? "active" : ""}"
             id="new-only-chip"
             type="button"
-          >🆕 NEW ${leagueNew}</button>
+          >NEW ${leagueNew}</button>
         `;
       }
       if (hasLeagueFavs) {
@@ -2171,7 +2252,7 @@
             class="filter-chip fav-chip ${state.onlyFavorites ? "active" : ""}"
             id="fav-only-chip"
             type="button"
-          >⭐ 응원구단만</button>
+          >${FAV_STAR}응원구단만</button>
         `;
       }
 
@@ -2253,7 +2334,7 @@
           : state.onlyNew
             ? `<div class="empty-state">지난 방문 이후 새로 들어온 기사가 없습니다.</div>`
           : state.onlyFavorites
-            ? `<div class="empty-state">현재 수집된 기사 중 선택한 응원 구단 기사가 없습니다.<br /><strong>⭐ 응원구단 → 저장 + 맞춤 재수집</strong>을 누르면 해당 구단 맞춤 뉴스를 추가로 수집합니다.</div>`
+            ? `<div class="empty-state">현재 수집된 기사 중 선택한 응원 구단 기사가 없습니다.<br /><strong>응원 → 저장 + 맞춤 재수집</strong>을 누르면 해당 구단 맞춤 뉴스를 추가로 수집합니다.</div>`
             : `<div class="empty-state">해당 조건의 주요 뉴스가 없습니다.</div>`;
         return;
       }
@@ -2266,7 +2347,7 @@
             .slice(0, 2)
             .map((tid) => {
               const t = state.teamById[tid];
-              return t ? `<span class="badge badge-fav">⭐ ${escapeHtml(t.short)}</span>` : "";
+              return t ? `<span class="badge badge-fav">${renderTeamEmblem(t.id, 16) || FAV_STAR}${escapeHtml(t.short)}</span>` : "";
             })
             .join("");
           const metaParts = [escapeHtml(item.source)];
@@ -2279,19 +2360,13 @@
 
           return `
             <a class="news-card ${isFav ? "is-fav" : ""}" ${linkAttrs(item.link)}>
-              <div class="card-top">
-                <div class="card-badges">
-                  ${item.isNew ? `<span class="badge badge-new">NEW</span>` : ""}
-                  ${favBadges}
-                  <span class="badge badge-${cat}">${cat}</span>
-                </div>
-                <span class="card-index">${String(idx + 1).padStart(2, "0")}</span>
-              </div>
+              ${item.isNew || favBadges ? `<div class="card-badges">${item.isNew ? `<span class="badge badge-new">NEW</span>` : ""}${favBadges}</div>` : ""}
               <h2 class="card-title">${escapeHtml(item.title)}</h2>
               ${origBlock}
               <div class="card-footer">
-                <span>${metaParts.join(" · ")}</span>
-                <span class="card-arrow">기사 보기 ↗</span>
+                <span class="card-cat cat-${cat}">${cat}</span>
+                <span class="card-meta">${metaParts.join(" · ")}</span>
+                ${icon("external", "card-ext")}
               </div>
             </a>
           `;
@@ -2304,8 +2379,8 @@
       const lines = state.data?.ai_briefing || [];
       if ((!Array.isArray(lines) || lines.length === 0) && state.data?.ai_status === "pending") {
         card.innerHTML = `
-          <div class="briefing-title">🧠 오늘 야구계 핵심 3줄 브리핑</div>
-          <div style="font-size:0.8rem;color:var(--text-muted);">AI가 기사를 정리하는 중입니다. 완료되면 자동으로 반영됩니다…</div>
+          <div class="briefing-title">${icon("sparkle")}오늘 야구계 핵심 3줄 브리핑</div>
+          <div style="font-size:var(--fs-md);color:var(--text-muted);">AI가 기사를 정리하는 중입니다. 완료되면 자동으로 반영됩니다…</div>
         `;
         card.className = "briefing-card show";
         return;
@@ -2316,7 +2391,7 @@
         return;
       }
       card.innerHTML = `
-        <div class="briefing-title">🧠 오늘 야구계 핵심 3줄 브리핑</div>
+        <div class="briefing-title">${icon("sparkle")}오늘 야구계 핵심 3줄 브리핑</div>
         <ul class="briefing-list">
           ${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
         </ul>
@@ -2337,11 +2412,11 @@
         : rawVideos;
 
       const ytHeaders = {
-        KBO: "🎥 🇰🇷 KBO 10개 구단 공식 유튜브",
-        MLB: "🎥 🇺🇸 MLB 공식 유튜브",
-        NPB: "🎥 🇯🇵 NPB 12개 구단 공식 유튜브",
+        KBO: "KBO 10개 구단 공식 유튜브",
+        MLB: "MLB 공식 유튜브",
+        NPB: "NPB 12개 구단 공식 유튜브",
       };
-      titleEl.textContent = ytHeaders[state.league] || "🎥 구단 공식 유튜브";
+      titleEl.textContent = ytHeaders[state.league] || "구단 공식 유튜브";
 
       if (videos.length === 0) {
         subtitle.textContent = "수집 대기";
@@ -2349,7 +2424,7 @@
           <div class="status-banner">
             <div>
               <strong>공식 유튜브 영상 준비 중</strong><br />
-              <span>⚡ 지금 수집을 1회 실행하면 구단·리그 공식 유튜브 최신 영상이 표시됩니다.</span>
+              <span>지금 수집을 1회 실행하면 구단·리그 공식 유튜브 최신 영상이 표시됩니다.</span>
             </div>
           </div>
         `;
@@ -2499,7 +2574,7 @@
         cardsEl.innerHTML = displayClubs
           .map((c) => {
             const isComplete = c.doneCount === c.totalSlots;
-            const star = c.isFav ? "⭐ " : "";
+            const star = c.isFav ? FAV_STAR : "";
             const slotsHtml = c.visibleSlots
               .map((s) => {
                 const isAq = s.slot === "아시아쿼터";
@@ -2547,7 +2622,7 @@
       }
 
       footEl.innerHTML = `
-        <strong>🌍 2027 KBO 외국인·아시아쿼터 총괄표 (${escapeHtml(fData.updated_kst || "")})</strong> · 공식 발표 시 자동 업데이트<br />
+        <strong>2027 KBO 외국인·아시아쿼터 총괄표 (${escapeHtml(fData.updated_kst || "")})</strong> · 공식 발표 시 자동 업데이트<br />
         • 구단당 외국인 3명(투수·타자, 동일 포지션 최대 2명) + <strong>아시아쿼터 1명</strong> 보유 가능<br />
         • 구단 배지는 각 10개 구단 공식 팀 컬러 기반 자체 제작 엠블럼입니다.
       `;
@@ -2630,13 +2705,13 @@
               .map(
                 ([day, list]) => `
                 <div class="tl-day">
-                  <div class="tl-date">🗓️ ${escapeHtml(day)} · ${list.length}명</div>
+                  <div class="tl-date">${icon("calendar")}${escapeHtml(day)} · ${list.length}명</div>
                   ${list
                     .map(
                       (p) => `
                     <div class="tl-item">
                       <span class="status-pill status-${escapeHtml(p.status)}">${escapeHtml(p.status)}</span>
-                      <strong>${isFavPlayer(p) ? "⭐ " : ""}${escapeHtml(p.name)}</strong>
+                      <strong>${isFavPlayer(p) ? FAV_STAR : ""}${escapeHtml(p.name)}</strong>
                       <span class="sum-muted">${moveText(p)}</span>
                       <span class="tl-deal">${escapeHtml(dealText(p))}</span>
                     </div>`
@@ -2683,7 +2758,7 @@
                 return `
                 <article class="club-card ${c.isFav ? "is-fav" : ""}">
                   <div class="club-head">
-                    <div class="club-head-left">${renderTeamEmblem(c.t.id, 24)}${c.isFav ? "⭐ " : ""}${escapeHtml(c.t.name)}</div>
+                    <div class="club-head-left">${renderTeamEmblem(c.t.id, 24)}${c.isFav ? FAV_STAR : ""}${escapeHtml(c.t.name)}</div>
                     <span class="club-progress ${c.invest > 0 ? "done" : ""}">FA ${c.invest}억 · ${net > 0 ? "+" : ""}${net}명</span>
                   </div>
                   <div class="sum-club-body">${body || `<span class="sum-muted">FA 계약·외국인 소식이 아직 없습니다.</span>`}</div>
@@ -2709,7 +2784,7 @@
                   <span class="sum-rank">${amt > 0 ? rank : "-"}</span>
                   <div class="sum-main">
                     <div class="sum-top">
-                      <strong>${isFavPlayer(p) ? "⭐ " : ""}${escapeHtml(p.name)}</strong>
+                      <strong>${isFavPlayer(p) ? FAV_STAR : ""}${escapeHtml(p.name)}</strong>
                       <span class="grade-badge grade-${escapeHtml(p.grade)}">${escapeHtml(p.grade)}</span>
                       <span>${escapeHtml(p.pos)} · ${moveText(p)}</span>
                     </div>
@@ -2723,7 +2798,7 @@
       }
 
       footEl.innerHTML = `
-        <strong>📊 2027 스토브리그 현황 (${escapeHtml(fa.updated_kst || "")})</strong> · FA 총괄표·외국인 현황표와 같은 데이터<br />
+        <strong>2027 스토브리그 현황 (${escapeHtml(fa.updated_kst || "")})</strong> · FA 총괄표·외국인 현황표와 같은 데이터<br />
         • 계약 날짜는 자동 반영된 날 기준입니다. 11월 초기 입력분은 월 단위만 있습니다.<br />
         • 금액 비공개 계약은 총액·평균 계산에서 빠집니다. 외국인 계약은 날짜 정보가 없어 타임라인에 넣지 않습니다.
       `;
@@ -2819,7 +2894,7 @@
             const isFav =
               state.favorites.includes(p.origin_team_id) ||
               (p.new_team_id && state.favorites.includes(p.new_team_id));
-            const star = isFav ? "⭐ " : "";
+            const star = isFav ? FAV_STAR : "";
             const originChip = `<span class="team-chip-inline">${renderTeamEmblem(p.origin_team_id || p.origin_team, 20)}<strong>${escapeHtml(p.origin_team)}</strong></span>`;
             const newChip = p.new_team
               ? `<span class="team-chip-inline">${renderTeamEmblem(p.new_team_id || p.new_team, 20)}<strong>${escapeHtml(p.new_team)}</strong></span>`
@@ -2863,7 +2938,7 @@
       }
 
       footEl.innerHTML = `
-        <strong>📌 2027 KBO FA 총괄표 (${escapeHtml(fa.updated_kst || "")})</strong> · 공식 계약 발표 시 자동 업데이트<br />
+        <strong>2027 KBO FA 총괄표 (${escapeHtml(fa.updated_kst || "")})</strong> · 공식 계약 발표 시 자동 업데이트<br />
         • <strong>A등급</strong>: 보호 20인 외 1명 + 전년연봉 200% (또는 300%)<br />
         • <strong>B등급</strong>: 보호 25인 외 1명 + 전년연봉 100% (또는 200%)<br />
         • <strong>C등급</strong>: 보상선수 없음 (전년연봉 150%)<br />
@@ -2896,11 +2971,11 @@
           .replace(/^\d{4}\./, "")
           .replace(/\s*\((.)\)\s*/, "($1) ")
           .replace(/\s*KST$/, "");
-        const aiPending = state.data.ai_status === "pending" ? " · 🧠AI정리중" : "";
+        const aiPending = state.data.ai_status === "pending" ? " · AI 정리 중" : "";
         const newTotal = ["KBO", "MLB", "NPB"].reduce((sum, lg) => sum + countNewItems(lg), 0);
-        const newMeta = newTotal > 0 ? ` · 🆕${newTotal}` : "";
+        const newMeta = newTotal > 0 ? ` · 새 글 ${newTotal}` : "";
         document.getElementById("updated-meta").textContent =
-          `${compactTime} · ${total}건${newMeta}${aiPending}`;
+          `업데이트 ${compactTime}\n기사 ${total}건${newMeta}${aiPending}`;
 
         ["KBO", "MLB", "NPB"].forEach((lg) => {
           document.getElementById(`count-${lg}`).textContent =
@@ -2935,8 +3010,8 @@
     // 각 리그 스크립트는 그 리그를 처음 고를 때만 불러옵니다.
     const LAB_LEAGUE_KEY = "baseball_dashboard_lab_league";
     const LABS = {
-      MLB: { src: "./mlb-lab.js?v=4", global: "MlbLab", rootId: "mlb-lab-root", catalog: "MLB" },
-      KBO: { src: "./kbo-lab.js?v=1", global: "KboLab", rootId: "kbo-lab-root", catalog: "KBO" },
+      MLB: { src: "./mlb-lab.js?v=5", global: "MlbLab", rootId: "mlb-lab-root", catalog: "MLB" },
+      KBO: { src: "./kbo-lab.js?v=2", global: "KboLab", rootId: "kbo-lab-root", catalog: "KBO" },
     };
     const labLoading = {};
 
@@ -2986,7 +3061,7 @@
         return;
       }
       if (!labLoading[league]) {
-        root.innerHTML = `<div class="empty-state">📈 ${league} 기록실을 불러오는 중…</div>`;
+        root.innerHTML = `<div class="empty-state">${league} 기록실을 불러오는 중…</div>`;
         labLoading[league] = new Promise((resolve, reject) => {
           const tag = document.createElement("script");
           tag.src = cfg.src;
@@ -3013,7 +3088,7 @@
           return `
             <button class="team-item ${selected ? "selected" : ""}" data-tid="${team.id}" type="button">
               <span>${escapeHtml(team.name)}</span>
-              <span>${selected ? "⭐" : ""}</span>
+              <span>${selected ? FAV_STAR : ""}</span>
             </button>
           `;
         })
@@ -3150,7 +3225,7 @@
       const btn = document.getElementById("settings-btn");
       const hasToken = Boolean((localStorage.getItem(PAT_STORAGE_KEY) || "").trim());
       btn.classList.toggle("connected", hasToken);
-      btn.textContent = hasToken ? "⚙️✓" : "⚙️";
+      btn.innerHTML = `${icon("settings")}${hasToken ? '<span class="token-dot" aria-hidden="true"></span>' : ""}`;
       btn.title = hasToken ? "GitHub 토큰 연결됨" : "GitHub 토큰 설정 필요";
     }
 
@@ -3364,7 +3439,7 @@
 
       const btn = document.getElementById("collect-btn");
       btn.disabled = true;
-      btn.textContent = "요청중...";
+      btn.querySelector(".btn-label").textContent = "요청 중…";
       showToast(
         syncFavorites
           ? "⏳ 응원 구단 설정을 반영해 GitHub Actions 수집을 요청 중입니다..."
@@ -3426,7 +3501,7 @@
         showToast(`❌ 네트워크 오류: ${err.message}`, "err");
       } finally {
         btn.disabled = false;
-        btn.textContent = "⚡ 지금 수집";
+        btn.querySelector(".btn-label").textContent = "지금 수집";
       }
     }
 

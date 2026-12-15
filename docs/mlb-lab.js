@@ -367,7 +367,7 @@
         </select>
       </div>
       <div class="lab-search">
-        <input type="search" class="lab-search-input" placeholder="🔍 MLB 선수 검색 (한글·영문)" value="${esc(lab.query)}" autocomplete="off" />
+        <input type="search" class="lab-search-input" placeholder="MLB 선수 검색 (한글·영문)" value="${esc(lab.query)}" autocomplete="off" />
         <div class="lab-suggest hidden"></div>
       </div>
       <div class="lab-cats">
@@ -376,7 +376,7 @@
       <div class="lab-opts">
         <button type="button" class="lab-pill ${lab.pool === "qualified" ? "active" : ""}" data-pool="qualified">규정${lab.group === "hitting" ? "타석" : "이닝"}</button>
         <button type="button" class="lab-pill ${lab.pool === "all" ? "active" : ""}" data-pool="all">전체 선수</button>
-        <button type="button" class="lab-pill ${lab.favOnly ? "active" : ""}" data-fav="1">⭐ 응원팀만</button>
+        <button type="button" class="lab-pill ${lab.favOnly ? "active" : ""}" data-fav="1"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg>응원팀만</button>
       </div>
       <div class="lab-table" aria-live="polite"><div class="lab-loading">MLB 기록을 불러오는 중…</div></div>
       <p class="lab-foot">기록: MLB Stats API · Baseball Savant (누르는 순간 실시간 조회) · 선수를 누르면 상세 카드</p>
@@ -1022,7 +1022,7 @@
         const link = document.createElement("link");
         link.id = "lab-style";
         link.rel = "stylesheet";
-        link.href = "./lab.css?v=1";
+        link.href = "./lab.css?v=2";
         document.head.appendChild(link);
       }
       fetch("./player_names_ko.json", { cache: "no-cache" })

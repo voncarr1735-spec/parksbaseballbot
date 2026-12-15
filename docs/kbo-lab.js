@@ -181,7 +181,7 @@
         <span class="lab-season-label">${kbo.data ? `${esc(kbo.data.season)} 정규시즌` : ""}</span>
       </div>
       <div class="lab-search">
-        <input type="search" class="lab-search-input" placeholder="🔍 KBO 선수 검색" value="${esc(kbo.query)}" autocomplete="off" />
+        <input type="search" class="lab-search-input" placeholder="KBO 선수 검색" value="${esc(kbo.query)}" autocomplete="off" />
         <div class="lab-suggest hidden"></div>
       </div>
       <div class="lab-cats">
@@ -190,7 +190,7 @@
       <div class="lab-opts">
         <button type="button" class="lab-pill ${kbo.pool === "qualified" ? "active" : ""}" data-pool="qualified">규정${group === "hitters" ? "타석" : "이닝"}</button>
         <button type="button" class="lab-pill ${kbo.pool === "all" ? "active" : ""}" data-pool="all">전체 선수</button>
-        <button type="button" class="lab-pill ${kbo.favOnly ? "active" : ""}" data-fav="1">⭐ 응원팀만</button>
+        <button type="button" class="lab-pill ${kbo.favOnly ? "active" : ""}" data-fav="1"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg>응원팀만</button>
       </div>
       <div class="lab-table" aria-live="polite"><div class="lab-loading">KBO 기록을 불러오는 중…</div></div>
       <p class="lab-foot">${kbo.data
@@ -427,7 +427,7 @@
         const link = document.createElement("link");
         link.id = "lab-style";
         link.rel = "stylesheet";
-        link.href = "./lab.css?v=1";
+        link.href = "./lab.css?v=2";
         document.head.appendChild(link);
       }
       render();
