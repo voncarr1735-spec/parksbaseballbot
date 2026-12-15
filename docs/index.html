@@ -572,19 +572,15 @@
     }
     .sum-row.is-fav { border-color: rgba(251, 191, 36, 0.45); box-shadow: inset 3px 0 0 var(--gold); }
     .sum-rank { width: 22px; text-align: center; font-weight: 800; color: var(--text-muted); font-size: var(--fs-base); }
-    .sum-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .sum-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .sum-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: var(--fs-md); color: var(--text-muted); }
     .sum-top strong { font-size: var(--fs-lg); color: var(--text); }
-    .sum-bar { height: 7px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
-    .sum-bar i { display: block; height: 100%; border-radius: 99px; background: #34d399; }
-    .sum-bar i.move { background: #38bdf8; }
+    .sum-sub { font-size: var(--fs-md); color: var(--text-muted); }
     .sum-val { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
     .sum-val b { font-size: var(--fs-lg); color: #fbbf24; font-variant-numeric: tabular-nums; }
     .sum-val small { font-size: var(--fs-xs); color: var(--text-muted); }
     .sum-legend { display: flex; gap: 12px; font-size: var(--fs-xs); color: var(--text-muted); margin: 0 2px 2px; }
     .sum-legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .sum-legend i { width: 10px; height: 6px; border-radius: 3px; background: #34d399; display: inline-block; }
-    .sum-legend i.move { background: #38bdf8; }
     .tl-day { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; }
     .tl-date { font-size: var(--fs-sm); font-weight: 800; color: #fde68a; margin-bottom: 6px; }
     .tl-item { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: var(--fs-md); padding: 4px 0; border-top: 1px solid rgba(148, 163, 184, 0.09); }
@@ -1496,6 +1492,14 @@
     .cat-주요 { color: #cbd5e1; }
     .card-ext { flex: 0 0 auto; width: 0.95em; height: 0.95em; opacity: 0.5; }
     .news-card:hover .card-ext { opacity: 0.9; color: #60a5fa; }
+
+    /* 스토브 금액·숫자: 고정폭 숫자(tabular)와 800 굵기를 풀어 자연스러운 글자 모양으로 */
+    .fa-kpi-val, .fa-contract, .slot-amount, .sum-val b, .tl-item .tl-deal {
+      font-variant-numeric: normal;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .lg-flag { font-size: 1.05em; line-height: 1; }
   </style>
 </head>
 <body>
@@ -1538,13 +1542,13 @@
 
     <nav class="tabs" id="main-tabs" role="tablist" aria-label="리그 선택">
       <button class="tab-btn active" data-league="KBO" type="button">
-        KBO <span class="tab-count" id="count-KBO">0</span><span class="tab-new-dot hidden" id="new-KBO" title="새 기사 있음"></span>
+        <span class="lg-flag" aria-hidden="true">🇰🇷</span>KBO <span class="tab-count" id="count-KBO">0</span><span class="tab-new-dot hidden" id="new-KBO" title="새 기사 있음"></span>
       </button>
       <button class="tab-btn" data-league="MLB" type="button">
-        MLB <span class="tab-count" id="count-MLB">0</span><span class="tab-new-dot hidden" id="new-MLB" title="새 기사 있음"></span>
+        <span class="lg-flag" aria-hidden="true">🇺🇸</span>MLB <span class="tab-count" id="count-MLB">0</span><span class="tab-new-dot hidden" id="new-MLB" title="새 기사 있음"></span>
       </button>
       <button class="tab-btn" data-league="NPB" type="button">
-        NPB <span class="tab-count" id="count-NPB">0</span><span class="tab-new-dot hidden" id="new-NPB" title="새 기사 있음"></span>
+        <span class="lg-flag" aria-hidden="true">🇯🇵</span>NPB <span class="tab-count" id="count-NPB">0</span><span class="tab-new-dot hidden" id="new-NPB" title="새 기사 있음"></span>
       </button>
       <button class="tab-btn fa-tab" id="fa-tab-btn" data-league="FA2027" type="button">
         <svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg>스토브 <span class="tab-count" id="count-FA2027">22</span>
@@ -1610,8 +1614,8 @@
 
     <div id="mlb-lab-view" class="hidden" aria-live="polite">
       <div class="lab-league" role="tablist" aria-label="기록실 리그">
-        <button type="button" data-lab-league="MLB">MLB</button>
-        <button type="button" data-lab-league="KBO">KBO</button>
+        <button type="button" data-lab-league="MLB"><span class="lg-flag" aria-hidden="true">🇺🇸</span> MLB</button>
+        <button type="button" data-lab-league="KBO"><span class="lg-flag" aria-hidden="true">🇰🇷</span> KBO</button>
       </div>
       <div id="mlb-lab-root"></div>
       <div id="kbo-lab-root" class="hidden"></div>
@@ -2768,11 +2772,10 @@
           : `<div class="empty-state">검색과 맞는 구단이 없습니다.</div>`;
       } else {
         const ranked = [...signed].filter(matches).sort((a, b) => (Number(b.amount_eok) || 0) - (Number(a.amount_eok) || 0));
-        const max = Math.max(1, ...ranked.map((p) => Number(p.amount_eok) || 0));
         let rank = 0;
         let prev = null;
         box.innerHTML = ranked.length
-          ? `<div class="sum-legend"><span><i></i>잔류</span><span><i class="move"></i>이적</span><span>연평균 = 총액 ÷ 계약 연수(옵션 포함)</span></div>` +
+          ? `<div class="sum-legend"><span>연평균 = 총액 ÷ 계약 연수(옵션 포함)</span></div>` +
             ranked
               .map((p, i) => {
                 const amt = Number(p.amount_eok) || 0;
@@ -2786,9 +2789,9 @@
                     <div class="sum-top">
                       <strong>${isFavPlayer(p) ? FAV_STAR : ""}${escapeHtml(p.name)}</strong>
                       <span class="grade-badge grade-${escapeHtml(p.grade)}">${escapeHtml(p.grade)}</span>
-                      <span>${escapeHtml(p.pos)} · ${moveText(p)}</span>
+                      <span class="sum-tag ${p.status === "이적" ? "in" : "keep"}">${p.status === "이적" ? "이적" : "잔류"}</span>
                     </div>
-                    <div class="sum-bar"><i class="${p.status === "이적" ? "move" : ""}" style="width:${amt > 0 ? Math.max(2, (amt / max) * 100) : 0}%"></i></div>
+                    <div class="sum-sub">${escapeHtml(p.pos)} · ${p.status === "이적" ? moveText(p) : escapeHtml(p.origin_team)}</div>
                   </div>
                   <div class="sum-val"><b>${escapeHtml(p.amount_text || "비공개")}</b><small>${escapeHtml([p.years, perYear].filter(Boolean).join(" · "))}</small></div>
                 </article>`;
