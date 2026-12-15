@@ -427,7 +427,7 @@
         const link = document.createElement("link");
         link.id = "lab-style";
         link.rel = "stylesheet";
-        link.href = "./lab.css?v=2";
+        link.href = "./lab.css?v=3";
         document.head.appendChild(link);
       }
       render();
