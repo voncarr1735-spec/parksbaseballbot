@@ -1,0 +1,22 @@
+name: TEMP probe MLB YouTube feed (read-only)
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for id in UCoLrcjPV5PbUrUyXq5mjc_A; do
+            curl -s -o feed.xml -w "HTTP %{http_code} size %{size_download}\n" -A "BaseballNewsBot/8.0" "https://www.youtube.com/feeds/videos.xml?channel_id=$id"
+            grep -c "<entry>" feed.xml || true
+            grep -o "<published>[^<]*</published>" feed.xml | head -5
+            grep -o "<title>[^<]*</title>" feed.xml | head -4
+            head -c 400 feed.xml; echo
+          done
+          curl -s -A "Mozilla/5.0" "https://www.youtube.com/@mlb" | grep -o '"channelId":"[^"]*"' | sort | uniq -c | sort -rn | head -3
+          curl -s -A "Mozilla/5.0" "https://www.youtube.com/@MLB/videos" | grep -o '"publishedTimeText":{"simpleText":"[^"]*"' | head -5
