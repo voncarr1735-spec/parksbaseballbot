@@ -1,4 +1,4 @@
-name: TEMP live dashboard check (read-only)
+name: TEMP spray data completeness check (read-only)
 
 on:
   push:
@@ -11,58 +11,23 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 6
     steps:
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Install Playwright
+      - name: Compare
+        shell: python
         run: |
-          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i -s playwright@1.49.1 >/dev/null
-          npx playwright install --with-deps chromium >/dev/null 2>&1
-      - name: Live check
-        run: |
-          cd /tmp/pw && cat > live.js <<'JS'
-          const { chromium } = require("playwright");
-          (async () => {
-            const browser = await chromium.launch();
-            const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-            const errors = [], reqs = [];
-            page.on("console", (m) => { if (["error", "warning"].includes(m.type())) errors.push(m.type() + ": " + m.text().slice(0, 200)); });
-            page.on("pageerror", (e) => errors.push("PAGEERROR " + e.message));
-            page.on("requestfailed", (r) => errors.push("REQFAIL " + r.url().slice(0, 140) + " " + (r.failure() || {}).errorText));
-            page.on("response", async (r) => {
-              const u = r.url();
-              let size = 0; try { size = (await r.body()).length; } catch (e) {}
-              reqs.push([r.status(), size, u.slice(0, 150)]);
-            });
-            const t0 = Date.now();
-            await page.goto("https://voncarr1735-spec.github.io/parksbaseballbot/", { waitUntil: "networkidle" });
-            console.log("initial load ms", Date.now() - t0, "requests", reqs.length, "bytes", reqs.reduce((a, r) => a + r[1], 0));
-            reqs.forEach((r) => console.log("  ", r.join(" ")));
-            reqs.length = 0;
-            const tabs = await page.$$eval("#main-tabs .tab-btn", (b) => b.map((x) => x.textContent.replace(/\s+/g, " ").trim() + (x.classList.contains("hidden") ? "(hidden)" : "")));
-            console.log("tabs", JSON.stringify(tabs));
-            await page.click("#lab-tab-btn");
-            await page.waitForSelector(".lab-row", { timeout: 30000 });
-            await page.fill(".lab-search-input", "judge");
-            await page.waitForSelector(".lab-sg", { timeout: 30000 });
-            await page.click(".lab-sg");
-            await page.waitForSelector(".lab-tabs", { timeout: 30000 });
-            await page.click('.lab-tabs button[data-tab="batted"]');
-            const t1 = Date.now();
-            await page.waitForFunction(() => { const s = document.querySelector(".lab-spray-status"); return s && !/불러오는 중/.test(s.textContent); }, null, { timeout: 45000 }).catch(() => console.log("spray status still loading after 45s"));
-            console.log("spray wait ms", Date.now() - t1, "status:", await page.$eval(".lab-spray-status", (e) => e.textContent).catch(() => "none"), "dots:", await page.$$eval(".spray-dots circle", (c) => c.length).catch(() => -1));
-            await page.waitForTimeout(500);
-            await page.screenshot({ path: "/tmp/batted.jpg", type: "jpeg", quality: 70 });
-            reqs.forEach((r) => console.log("  ", r.join(" ")));
-            console.log("ERRORS:", JSON.stringify(errors, null, 1));
-            await browser.close();
-            console.log("@@BEGIN batted.jpg"); console.log(require("fs").readFileSync("/tmp/batted.jpg").toString("base64")); console.log("@@END batted.jpg");
-          })().catch((e) => { console.error("FAILED", e); process.exit(1); });
-          JS
-          node live.js
-      - name: CORS check for Savant endpoints used by spray chart
-        run: |
-          for u in "https://baseballsavant.mlb.com/statcast_search/csv?all=true&hfSea=2026%7C&player_type=batter&batters_lookup%5B%5D=592450&hfGT=R%7C&type=details" "https://baseballsavant.mlb.com/leaderboard/batted-ball?type=batter&csv=true&season%5B%5D=2026"; do
-            echo "== $u"; curl -s -o /tmp/o -D - -H "Origin: https://example.com" -A "Mozilla/5.0" "$u" | grep -i -E "^HTTP|access-control-allow-origin|content-type" | tr -d '\r'; echo "bytes $(wc -c </tmp/o) rows $(wc -l </tmp/o)"; head -c 300 /tmp/o; echo; done
+          import csv, io, json, urllib.request, collections
+          UA = {"User-Agent": "Mozilla/5.0"}
+          def get(u):
+              with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r: return r.read().decode("utf-8-sig", "replace")
+          base = "https://baseballsavant.mlb.com/statcast_search/csv?all=true&hfSea=2026%7C&player_type=batter&batters_lookup%5B%5D={pid}&hfGT=R%7C&hfAB=single%7Cdouble%7Ctriple%7Chome_run%7Cfield_out%7Cforce_out%7Cgrounded_into_double_play%7Csac_fly%7C&type=details"
+          for pid in (592450, 660271, 691718):
+              st = json.loads(get(f"https://statsapi.mlb.com/api/v1/people/{pid}/stats?stats=season&group=hitting&season=2026"))["stats"][0]["splits"][0]["stat"]
+              rows = list(csv.DictReader(io.StringIO(get(base.format(pid=pid)))))
+              ev = collections.Counter(r["events"] for r in rows)
+              dates = sorted(r["game_date"] for r in rows)
+              print(pid, "API hits", st["hits"], "HR", st["homeRuns"], "AB", st["atBats"], "| savant rows", len(rows), dict(ev), "dates", dates[:1], dates[-1:])
+              # without hfAB filter, batted balls only via type=details
+              rows2 = list(csv.DictReader(io.StringIO(get(f"https://baseballsavant.mlb.com/statcast_search/csv?all=true&hfSea=2026%7C&player_type=batter&batters_lookup%5B%5D={pid}&hfGT=R%7C&type=details"))))
+              ev2 = collections.Counter(r["events"] for r in rows2 if r["events"])
+              print("   no-filter rows", len(rows2), "PA-ending events", sum(ev2.values()), "HR", ev2.get("home_run"), "dates", min(r["game_date"] for r in rows2), max(r["game_date"] for r in rows2))
