@@ -2839,6 +2839,236 @@ def fetch_npb_records(team_short_by_id: dict[str, str]) -> dict[str, Any]:
     return result
 
 
+# ---- KBO 기록실: 구단별 전체 선수 시즌 기록 (docs/kbo_stats.json) ----------------
+# KBO 공식 기록실은 ASP.NET 페이지라 '구단 선택'·'페이지 넘김'이 폼 다시 보내기(postback)로 동작합니다.
+# 페이지 종류마다 한 번 GET한 폼 상태로 10개 구단을 동시에 POST하고, 30명이 넘으면 다음 페이지를 이어 받습니다.
+KBO_STATS_PATH = Path("docs/kbo_stats.json")
+KBO_STATS_TTL_HOURS = 6  # 시즌 중: 6시간 안에 받은 기록이 있으면 재사용
+KBO_STATS_OFFSEASON_TTL_HOURS = 24 * 7  # 11~2월(비시즌): 기록이 바뀌지 않으니 일주일
+KBO_FORM_PREFIX = "ctl00$ctl00$ctl00$cphContents$cphContents$cphContents$"
+KBO_TEAM_CODES = {"삼성": "SS", "KT": "KT", "KIA": "HT", "LG": "LG", "두산": "OB",
+                  "SSG": "SK", "롯데": "LT", "NC": "NC", "한화": "HH", "키움": "WO"}
+KBO_STATS_PAGES = {
+    "hitters": ("Player/HitterBasic/Basic1.aspx", "Player/HitterBasic/Basic2.aspx",
+                "Player/HitterBasic/Detail1.aspx", "Player/Runner/Basic.aspx"),
+    "pitchers": ("Player/PitcherBasic/Basic1.aspx", "Player/PitcherBasic/Basic2.aspx",
+                 "Player/PitcherBasic/Detail1.aspx", "Player/PitcherBasic/Detail2.aspx"),
+}
+
+
+def _kbo_form_fields(page: str) -> dict[str, str]:
+    """Hidden inputs + currently selected <select> values of an ASP.NET page (what the browser would post back)."""
+    fields: dict[str, str] = {}
+    for tag in re.findall(r"<input[^>]*type=\"hidden\"[^>]*>", page):
+        name = re.search(r'name="([^"]+)"', tag)
+        if name:
+            value = re.search(r'value="([^"]*)"', tag)
+            fields[name.group(1)] = html.unescape(value.group(1)) if value else ""
+    for name, body in re.findall(r'<select name="([^"]+)"[^>]*>(.*?)</select>', page, re.S):
+        sel = re.search(r'<option selected="selected" value="([^"]*)"', body)
+        fields[name] = html.unescape(sel.group(1)) if sel else ""
+    return fields
+
+
+def _kbo_postback(session: requests.Session, url: str, page: str, target: str, **values: str) -> str:
+    form = _kbo_form_fields(page)
+    form.update({"__EVENTTARGET": KBO_FORM_PREFIX + target, "__EVENTARGUMENT": ""})
+    for key, val in values.items():
+        form[KBO_FORM_PREFIX + key] = val
+    resp = session.post(url, data=form, headers={"User-Agent": SCORE_BROWSER_UA, "Referer": url}, timeout=15)
+    if not resp.ok:
+        raise RuntimeError(f"HTTP {resp.status_code}")
+    return resp.content.decode("utf-8", "replace")
+
+
+def _kbo_stat_rows(page: str) -> tuple[list[str], list[tuple[str, str, str, list[str]]]]:
+    """(stat column names, [(playerId, name, team, values)]) from a KBO player record table."""
+    table = re.search(r"<table[^>]*class=\"tData01[^\"]*\"[^>]*>(.*?)</table>", page, re.S) or re.search(
+        r"<table[^>]*>(.*?)</table>", page, re.S
+    )
+    if not table:
+        return [], []
+    header = [_strip_tags(h) for h in re.findall(r"<th[^>]*>(.*?)</th>", table.group(1), re.S)]
+    if "선수명" not in header:
+        return [], []
+    i_name, i_team = header.index("선수명"), header.index("팀명") if "팀명" in header else -1
+    keep = [i for i, h in enumerate(header) if h not in ("순위", "선수명", "팀명")]
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", table.group(1), re.S):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)
+        if len(cells) != len(header):
+            continue
+        pid = re.search(r"playerId=(\d+)", cells[i_name])
+        name = _strip_tags(cells[i_name])
+        if not pid or not name:
+            continue
+        team = _strip_tags(cells[i_team]) if i_team >= 0 else ""
+        rows.append((pid.group(1), name, team, [_strip_tags(cells[i]) for i in keep]))
+    return [header[i] for i in keep], rows
+
+
+def _kbo_pager_count(page: str) -> int:
+    return len(set(re.findall(r"ucPager_btnNo(\d+)", page))) or 1
+
+
+def _kbo_stat_value(text: str) -> Any:
+    """'0.312' → 0.312, '146 1/3' → '146 1/3' (innings stay text), '-' / '' → None."""
+    t = (text or "").strip().replace(",", "")
+    if t in ("", "-"):
+        return None
+    if re.fullmatch(r"-?\d+", t):
+        return int(t)
+    if re.fullmatch(r"-?\d*\.\d+", t):
+        return float(t)
+    return t
+
+
+def fetch_kbo_player_stats(team_short_by_id: dict[str, str], season_hint: str = "") -> dict[str, Any]:
+    """Every KBO player's regular-season record (all 10 clubs) + the official qualified lists."""
+    team_ids = {short: tid for tid, short in team_short_by_id.items()}
+    groups: dict[str, dict[str, Any]] = {g: {"cols": [], "players": {}} for g in KBO_STATS_PAGES}
+    qualified: dict[str, list[str]] = {g: [] for g in KBO_STATS_PAGES}
+    season = ""
+    errors = 0
+
+    def base_page(path: str) -> tuple[requests.Session, str, str]:
+        session = requests.Session()
+        url = f"{KBO_RECORD_BASE}/{path}"
+        resp = session.get(url, headers={"User-Agent": SCORE_BROWSER_UA}, timeout=15)
+        if not resp.ok:
+            raise RuntimeError(f"HTTP {resp.status_code}")
+        page = resp.content.decode("utf-8", "replace")
+        if season_hint and _kbo_form_fields(page).get(KBO_FORM_PREFIX + "ddlSeason$ddlSeason") != season_hint:
+            page = _kbo_postback(session, url, page, "ddlSeason$ddlSeason", **{"ddlSeason$ddlSeason": season_hint})
+        return session, url, page
+
+    def all_pages(session: requests.Session, url: str, first: str) -> list[str]:
+        pages = [first]
+        for n in range(2, _kbo_pager_count(first) + 1):
+            pages.append(_kbo_postback(session, url, pages[-1], f"ucPager$btnNo{n}"))
+        return pages
+
+    def team_job(path: str, session_url_page: tuple[requests.Session, str, str], code: str) -> list[str]:
+        base_session, url, page = session_url_page
+        session = requests.Session()  # 구단마다 따로: 같은 세션을 여러 스레드가 함께 쓰지 않게
+        session.cookies.update(base_session.cookies)
+        team_page = _kbo_postback(session, url, page, "ddlTeam$ddlTeam", **{"ddlTeam$ddlTeam": code})
+        return all_pages(session, url, team_page)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        bases: dict[str, tuple[requests.Session, str, str]] = {}
+        for path, res in zip(
+            [p for paths in KBO_STATS_PAGES.values() for p in paths],
+            pool.map(lambda p: _safe_call(base_page, p), [p for paths in KBO_STATS_PAGES.values() for p in paths]),
+        ):
+            if res is None:
+                errors += 1
+            else:
+                bases[path] = res
+        if not season:
+            first = bases.get(KBO_STATS_PAGES["hitters"][0])
+            if first:
+                season = _kbo_form_fields(first[2]).get(KBO_FORM_PREFIX + "ddlSeason$ddlSeason", "")
+        # 공식 규정타석·규정이닝 명단: 구단을 고르지 않은 기본 화면(타자 2쪽, 투수 1쪽 남짓).
+        for group in ("hitters", "pitchers"):
+            base = bases.get(KBO_STATS_PAGES[group][0])
+            if base:
+                pages = _safe_call(all_pages, *base) or [base[2]]
+                for pg in pages:
+                    qualified[group] += [pid for pid, *_ in _kbo_stat_rows(pg)[1]]
+        jobs = {
+            pool.submit(_safe_call, team_job, path, base, code): (group, path)
+            for group, paths in KBO_STATS_PAGES.items()
+            for path in paths
+            if (base := bases.get(path))
+            for code in KBO_TEAM_CODES.values()
+        }
+        for fut in as_completed(jobs):
+            group, path = jobs[fut]
+            pages = fut.result()
+            if pages is None:
+                errors += 1
+                continue
+            g = groups[group]
+            for pg in pages:
+                cols, rows = _kbo_stat_rows(pg)
+                for pid, name, team, values in rows:
+                    p = g["players"].setdefault(pid, {"name": name, "team": team, "stats": {}})
+                    for col, val in zip(cols, values):
+                        if path.endswith("Runner/Basic.aspx") and col == "G":
+                            continue  # 주루 기록의 경기 수는 타격 경기 수와 같은 값이라 중복
+                        if col not in g["cols"]:
+                            g["cols"].append(col)
+                        p["stats"].setdefault(col, _kbo_stat_value(val))
+
+    out: dict[str, Any] = {"season": season or season_hint or _default_record_season(), "errors": errors}
+    for group, g in groups.items():
+        cols = g["cols"]
+        out[group] = {
+            "cols": cols,
+            "rows": [
+                [int(pid), p["name"], team_ids.get(p["team"], "")] + [p["stats"].get(c) for c in cols]
+                for pid, p in sorted(g["players"].items(), key=lambda kv: (kv[1]["team"], kv[1]["name"]))
+            ],
+        }
+        out[f"qualified_{group}"] = [int(pid) for pid in dict.fromkeys(qualified[group])]
+    return out
+
+
+def _safe_call(fn: Any, *args: Any) -> Any:
+    try:
+        return fn(*args)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] KBO stats page failed ({getattr(fn, '__name__', 'call')}): {exc}", file=sys.stderr)
+        return None
+
+
+def kbo_stats_due(now_kst: datetime, path: Path = KBO_STATS_PATH) -> bool:
+    """Refresh only when the saved file is missing or stale (6 hours in season, a week in the off-season)."""
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        age_h = (now_kst.timestamp() - float(saved.get("updated_ts") or 0)) / 3600
+    except Exception:  # noqa: BLE001 - 없는 파일·깨진 파일이면 새로 받음
+        return True
+    ttl = KBO_STATS_OFFSEASON_TTL_HOURS if now_kst.month in (11, 12, 1, 2) else KBO_STATS_TTL_HOURS
+    return age_h >= ttl
+
+
+def update_kbo_player_stats(catalog: dict[str, list[dict[str, Any]]], now_kst: datetime) -> dict[str, Any] | None:
+    """Fetch the KBO stats payload (the caller writes it). None when the fetch came back too thin to trust."""
+    shorts = {t["id"]: t.get("short") or t.get("name", "") for t in catalog.get("KBO", [])}
+    data = fetch_kbo_player_stats(shorts)
+    hitters, pitchers = len(data["hitters"]["rows"]), len(data["pitchers"]["rows"])
+    # 시즌 시작 전(새 시즌 기록이 아직 없음)이면 지난 시즌 기록으로 다시 받습니다.
+    if hitters < 50 and str(data.get("season", "")).isdigit():
+        prev = str(int(data["season"]) - 1)
+        print(f"[INFO] KBO {data['season']} stats are empty; using {prev} season instead.")
+        data = fetch_kbo_player_stats(shorts, season_hint=prev)
+        hitters, pitchers = len(data["hitters"]["rows"]), len(data["pitchers"]["rows"])
+    if hitters < 100 or pitchers < 100 or data.get("errors", 0) > 8:
+        print(
+            f"[WARN] KBO stats fetch looks incomplete (hitters={hitters}, pitchers={pitchers}, "
+            f"failed pages={data.get('errors', 0)}); keeping the previous file.",
+            file=sys.stderr,
+        )
+        return None
+    data.pop("errors", None)
+    data["updated_kst"] = now_kst.strftime("%Y.%m.%d (") + WEEKDAYS_KO[now_kst.weekday()] + now_kst.strftime(") %H:%M KST")
+    data["updated_ts"] = int(now_kst.timestamp())
+    return data
+
+
+def write_kbo_stats(data: dict[str, Any], path: Path = KBO_STATS_PATH) -> None:
+    """One player per line keeps the file small and git diffs readable."""
+    head = {k: v for k, v in data.items() if k not in ("hitters", "pitchers")}
+    parts = [json.dumps(head, ensure_ascii=False)[:-1]]
+    for group in ("hitters", "pitchers"):
+        g = data[group]
+        rows = ",\n".join("    " + json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in g["rows"])
+        parts.append(f',\n"{group}": {{\n  "cols": {json.dumps(g["cols"], ensure_ascii=False)},\n  "rows": [\n{rows}\n  ]\n}}')
+    path.write_text("".join(parts) + "\n}\n", encoding="utf-8")
+
+
 def fetch_league_records(now_utc: datetime, catalog: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, Any]]:
     """Team standings + individual leaders per league for the dashboard (a failing league returns {})."""
     shorts = {
@@ -3144,8 +3374,39 @@ def main() -> int:
     # while YouTube & MLB scores finish in the background!
     t_fetch = time.monotonic()
     publish = args.publish and not args.dry_run
-    publish_paths = [DEFAULT_DATA_OUTPUT, FAVORITES_PATH, FA2027_PATH, FOREIGN2027_PATH, player_names.REGISTRY_PATH]
+    publish_paths = [
+        DEFAULT_DATA_OUTPUT, FAVORITES_PATH, FA2027_PATH, FOREIGN2027_PATH, player_names.REGISTRY_PATH, KBO_STATS_PATH,
+    ]
     name_book = player_names.NameBook()
+    # KBO 기록실(구단별 전체 선수 기록)은 수십 쪽을 받아야 해서 처음부터 뒤에서 따로 받습니다.
+    # 오래된 경우에만 다시 받고, 끝나는 시점에 맞춰 함께 게시하거나 마지막에 따로 게시합니다.
+    kbo_stats_call: BackgroundCall | None = (
+        BackgroundCall(update_kbo_player_stats, catalog, now_kst) if kbo_stats_due(now_kst) else None
+    )
+
+    def finish_kbo_stats(wait_sec: float) -> bool:
+        """Write docs/kbo_stats.json if the background fetch is done (waiting up to wait_sec). True when written."""
+        nonlocal kbo_stats_call
+        if kbo_stats_call is None:
+            return False
+        try:
+            data = kbo_stats_call.result(timeout=max(0.0, wait_sec))
+        except TimeoutError:
+            return False  # 아직 받는 중: 다음 게시 때 다시 확인
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] KBO player stats fetch failed: {exc}", file=sys.stderr)
+            kbo_stats_call = None
+            return False
+        kbo_stats_call = None
+        if not data:
+            return False
+        write_kbo_stats(data)
+        print(
+            f"[OK] KBO player stats saved: {data['season']} season, {len(data['hitters']['rows'])} hitters, "
+            f"{len(data['pitchers']['rows'])} pitchers ({time.monotonic() - t0:.1f}s)."
+        )
+        return True
+
     fa2027_data = load_fa2027_data()
     foreign2027_data = load_foreign2027_data()
     unsigned_fa_names = (
@@ -3273,6 +3534,7 @@ def main() -> int:
             print(f"[WARN] Gemini curation failed: {exc}", file=sys.stderr)
         ai_wait_sec = time.monotonic() - t_ai
         finish_names(20.0)
+        finish_kbo_stats(0)
         export_web_dashboard_data(
             news_by_league,
             videos_by_league,
@@ -3290,6 +3552,7 @@ def main() -> int:
             git_publish(publish_paths, "chore: update baseball dashboard data")
     else:
         ai_status = "pending" if ai_call else "off"
+        finish_kbo_stats(0)
         export_web_dashboard_data(
             quick_news,
             videos_by_league,
@@ -3341,6 +3604,7 @@ def main() -> int:
                     file=sys.stderr,
                 )
             finish_names(max(5.0, 30.0 - (time.monotonic() - t_ai)))
+            finish_kbo_stats(0)
             export_web_dashboard_data(
                 news_by_league,
                 videos_by_league,
@@ -3357,6 +3621,14 @@ def main() -> int:
             if publish:
                 git_publish(publish_paths, "chore: update baseball dashboard data")
         ai_wait_sec = time.monotonic() - t_ai
+
+    if kbo_stats_call is not None:
+        # 대시보드 게시는 이미 끝났고, KBO 기록만 아직 받는 중이면 조금 더 기다렸다가 따로 게시합니다.
+        if finish_kbo_stats(max(5.0, 120.0 - (time.monotonic() - t0))):
+            if publish:
+                git_publish([KBO_STATS_PATH], "chore: update KBO player stats")
+        elif kbo_stats_call is not None:
+            print("[WARN] KBO player stats still loading; keeping the previous file this run.", file=sys.stderr)
 
     counts = ", ".join(f"{lg}={len(items)}" for lg, items in news_by_league.items())
     yt_counts = ", ".join(f"{lg}={len(v)}" for lg, v in videos_by_league.items())

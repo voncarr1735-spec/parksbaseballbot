@@ -266,6 +266,31 @@
       .tabs.five-col .tab-count { display: none; }
     }
 
+    .lab-league {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      margin-bottom: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .lab-league button {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 0;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .lab-league button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--border);
+    }
     .tab-btn.lab-tab.active {
       background: linear-gradient(135deg, #0ea5e9, #6366f1);
       box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
@@ -489,7 +514,7 @@
     /* Stove Sub-tabs & Official-Color KBO Club Emblems */
     .stove-subtabs {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 12px;
     }
@@ -525,6 +550,44 @@
       gap: 5px;
       vertical-align: middle;
     }
+
+    /* 📊 스토브리그 현황·순위 */
+    .stove-summary { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .sum-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px;
+    }
+    .sum-row.is-fav { border-color: rgba(251, 191, 36, 0.45); box-shadow: inset 3px 0 0 var(--gold); }
+    .sum-rank { width: 22px; text-align: center; font-weight: 800; color: var(--text-muted); font-size: 0.85rem; }
+    .sum-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .sum-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-muted); }
+    .sum-top strong { font-size: 0.92rem; color: var(--text); }
+    .sum-bar { height: 7px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
+    .sum-bar i { display: block; height: 100%; border-radius: 99px; background: #34d399; }
+    .sum-bar i.move { background: #38bdf8; }
+    .sum-val { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+    .sum-val b { font-size: 1rem; color: #fbbf24; font-variant-numeric: tabular-nums; }
+    .sum-val small { font-size: 0.66rem; color: var(--text-muted); }
+    .sum-legend { display: flex; gap: 12px; font-size: 0.7rem; color: var(--text-muted); margin: 0 2px 2px; }
+    .sum-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .sum-legend i { width: 10px; height: 6px; border-radius: 3px; background: #34d399; display: inline-block; }
+    .sum-legend i.move { background: #38bdf8; }
+    .tl-day { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; }
+    .tl-date { font-size: 0.74rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+    .tl-item { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 0.8rem; padding: 4px 0; border-top: 1px solid rgba(148, 163, 184, 0.09); }
+    .tl-item:first-of-type { border-top: 0; }
+    .tl-item strong { font-size: 0.88rem; }
+    .tl-item .tl-deal { margin-left: auto; color: #fbbf24; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .sum-club-body { padding: 8px 13px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 0.79rem; }
+    .sum-line { display: flex; gap: 7px; align-items: baseline; line-height: 1.45; }
+    .sum-line > span:last-child { min-width: 0; }
+    .sum-tag { flex: 0 0 auto; font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .sum-tag.in { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .sum-tag.keep { background: rgba(52, 211, 153, 0.18); color: #34d399; }
+    .sum-tag.out { background: rgba(248, 113, 113, 0.18); color: #f87171; }
+    .sum-tag.wait { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+    .sum-tag.fg { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+    .sum-muted { color: var(--text-muted); }
 
     /* Foreign & Asian Quota Club Cards */
     .club-cards {
@@ -1426,7 +1489,7 @@
       <button class="tab-btn fa-tab" id="fa-tab-btn" data-league="FA2027" type="button">
         🔥 스토브 <span class="tab-count" id="count-FA2027">22</span>
       </button>
-      <button class="tab-btn lab-tab" id="lab-tab-btn" data-league="MLBLAB" type="button" title="MLB 기록실">
+      <button class="tab-btn lab-tab" id="lab-tab-btn" data-league="MLBLAB" type="button" title="MLB·KBO 기록실">
         📈 기록실
       </button>
     </nav>
@@ -1472,17 +1535,26 @@
 
     <div id="fa-view" class="hidden" aria-live="polite">
       <div class="stove-subtabs" id="stove-subtabs">
-        <button class="stove-subtab active" data-stove="FA" type="button">📋 2027 FA 총괄표</button>
-        <button class="stove-subtab" data-stove="FOREIGN" type="button">🌍 외국인·아쿼 (10구단)</button>
+        <button class="stove-subtab active" data-stove="FA" type="button">📋 FA 총괄표</button>
+        <button class="stove-subtab" data-stove="FOREIGN" type="button">🌍 외국인·아쿼</button>
+        <button class="stove-subtab" data-stove="SUMMARY" type="button">📊 현황·순위</button>
       </div>
       <section class="fa-kpis" id="fa-kpis"></section>
       <section class="filters" id="fa-filter-bar" aria-label="스토브리그 필터"></section>
       <section class="fa-table" id="fa-table"></section>
       <section class="club-cards hidden" id="foreign-cards"></section>
+      <section class="stove-summary hidden" id="stove-summary"></section>
       <section class="fa-footnote" id="fa-footnote"></section>
     </div>
 
-    <div id="mlb-lab-view" class="hidden" aria-live="polite"></div>
+    <div id="mlb-lab-view" class="hidden" aria-live="polite">
+      <div class="lab-league" role="tablist" aria-label="기록실 리그">
+        <button type="button" data-lab-league="MLB">🇺🇸 MLB</button>
+        <button type="button" data-lab-league="KBO">🇰🇷 KBO</button>
+      </div>
+      <div id="mlb-lab-root"></div>
+      <div id="kbo-lab-root" class="hidden"></div>
+    </div>
 
     <p class="section-label">바로가기</p>
     <section class="portal-grid">
@@ -1637,6 +1709,7 @@
       category: "전체",
       faFilter: "전체",
       foreignFilter: "전체 10구단",
+      stoveSummaryView: "총액 순위",
       query: "",
       onlyFavorites: false,
       onlyNew: false,
@@ -2323,11 +2396,14 @@
       document.querySelectorAll(".stove-subtab").forEach((b) => {
         b.classList.toggle("active", b.dataset.stove === state.stoveSubTab);
       });
-      const isForeign = state.stoveSubTab === "FOREIGN";
-      document.getElementById("fa-table").classList.toggle("hidden", isForeign);
-      document.getElementById("foreign-cards").classList.toggle("hidden", !isForeign);
-      if (isForeign) {
+      const sub = state.stoveSubTab;
+      document.getElementById("fa-table").classList.toggle("hidden", sub !== "FA");
+      document.getElementById("foreign-cards").classList.toggle("hidden", sub !== "FOREIGN");
+      document.getElementById("stove-summary").classList.toggle("hidden", sub !== "SUMMARY");
+      if (sub === "FOREIGN") {
         renderForeignView();
+      } else if (sub === "SUMMARY") {
+        renderStoveSummary();
       } else {
         renderFaView();
       }
@@ -2474,6 +2550,182 @@
         <strong>🌍 2027 KBO 외국인·아시아쿼터 총괄표 (${escapeHtml(fData.updated_kst || "")})</strong> · 공식 발표 시 자동 업데이트<br />
         • 구단당 외국인 3명(투수·타자, 동일 포지션 최대 2명) + <strong>아시아쿼터 1명</strong> 보유 가능<br />
         • 구단 배지는 각 10개 구단 공식 팀 컬러 기반 자체 제작 엠블럼입니다.
+      `;
+    }
+
+    // 📊 스토브리그 현황·순위: FA 총괄표·외국인 현황표 데이터를 다시 묶어 보여 줍니다(새 수집 없음).
+    function contractYears(text) {
+      const nums = String(text || "").match(/\d+/g);
+      return nums ? nums.reduce((a, n) => a + Number(n), 0) : 0; // "2+1년" → 3
+    }
+
+    function signedDateLabel(value) {
+      const m = String(value || "").match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+      if (!m) return "날짜 미상";
+      if (!m[3]) return `${Number(m[2])}월 중 (날짜 미상)`;
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return `${Number(m[2])}월 ${Number(m[3])}일 (${"일월화수목금토"[d.getDay()]})`;
+    }
+
+    function renderStoveSummary() {
+      const fa = getActiveFaData();
+      const fData = getActiveForeignData();
+      const kpisEl = document.getElementById("fa-kpis");
+      const filterBar = document.getElementById("fa-filter-bar");
+      const box = document.getElementById("stove-summary");
+      const footEl = document.getElementById("fa-footnote");
+      if (!fa || !Array.isArray(fa.players)) {
+        kpisEl.innerHTML = "";
+        filterBar.innerHTML = "";
+        box.innerHTML = `<div class="empty-state">2027 FA 데이터를 불러오는 중입니다...</div>`;
+        footEl.innerHTML = "";
+        return;
+      }
+
+      const players = fa.players;
+      const signed = players.filter((p) => p.status === "잔류" || p.status === "이적");
+      const priced = signed.filter((p) => Number(p.amount_eok) > 0);
+      const totalEok = Math.round(priced.reduce((a, p) => a + Number(p.amount_eok), 0) * 10) / 10;
+      const allSlots = (fData?.clubs || []).flatMap((c) => c.slots || []);
+      const fgDone = allSlots.filter((x) => x.status === "신규" || x.status === "재계약").length;
+      kpisEl.innerHTML = `
+        <div class="fa-kpi"><div class="fa-kpi-label">FA 계약</div><div class="fa-kpi-val ok">${signed.length}/${players.length}명</div></div>
+        <div class="fa-kpi"><div class="fa-kpi-label">FA 총액</div><div class="fa-kpi-val accent">${totalEok}억</div></div>
+        <div class="fa-kpi"><div class="fa-kpi-label">평균 총액</div><div class="fa-kpi-val">${priced.length ? Math.round((totalEok / priced.length) * 10) / 10 : 0}억</div></div>
+        <div class="fa-kpi"><div class="fa-kpi-label">외국인·아쿼</div><div class="fa-kpi-val">${fgDone}/${allSlots.length}명</div></div>
+      `;
+
+      const views = ["총액 순위", "계약 타임라인", "구단별 현황"];
+      filterBar.innerHTML = views
+        .map((v) => `<button class="filter-chip ${state.stoveSummaryView === v ? "active" : ""}" data-sum-view="${v}" type="button">${v}</button>`)
+        .join("");
+      filterBar.querySelectorAll("[data-sum-view]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          state.stoveSummaryView = btn.dataset.sumView;
+          renderStoveSummary();
+        })
+      );
+
+      const q = state.query.trim().toLowerCase();
+      const matches = (p) =>
+        !q || `${p.name} ${p.pos} ${p.origin_team} ${p.new_team} ${p.status}`.toLowerCase().includes(q);
+      const isFavPlayer = (p) =>
+        state.favorites.includes(p.origin_team_id) || (p.new_team_id && state.favorites.includes(p.new_team_id));
+      const moveText = (p) =>
+        p.status === "이적" ? `${escapeHtml(p.origin_team)} → ${escapeHtml(p.new_team)}` : `${escapeHtml(p.origin_team)} 잔류`;
+      const dealText = (p) => `${p.years ? `${p.years} ` : ""}${p.amount_text || "비공개"}`;
+
+      if (state.stoveSummaryView === "계약 타임라인") {
+        const byDay = new Map();
+        [...signed]
+          .filter(matches)
+          .sort((a, b) => String(b.signed_date || "").localeCompare(String(a.signed_date || "")) || (Number(b.amount_eok) || 0) - (Number(a.amount_eok) || 0))
+          .forEach((p) => {
+            const key = signedDateLabel(p.signed_date);
+            if (!byDay.has(key)) byDay.set(key, []);
+            byDay.get(key).push(p);
+          });
+        box.innerHTML = byDay.size
+          ? [...byDay.entries()]
+              .map(
+                ([day, list]) => `
+                <div class="tl-day">
+                  <div class="tl-date">🗓️ ${escapeHtml(day)} · ${list.length}명</div>
+                  ${list
+                    .map(
+                      (p) => `
+                    <div class="tl-item">
+                      <span class="status-pill status-${escapeHtml(p.status)}">${escapeHtml(p.status)}</span>
+                      <strong>${isFavPlayer(p) ? "⭐ " : ""}${escapeHtml(p.name)}</strong>
+                      <span class="sum-muted">${moveText(p)}</span>
+                      <span class="tl-deal">${escapeHtml(dealText(p))}</span>
+                    </div>`
+                    )
+                    .join("")}
+                </div>`
+              )
+              .join("")
+          : `<div class="empty-state">아직 계약을 마친 FA가 없습니다.</div>`;
+      } else if (state.stoveSummaryView === "구단별 현황") {
+        const clubs = (state.teamsCatalog.KBO || []).map((t) => {
+          const mine = (p, field) => p[field] === t.id;
+          const kept = signed.filter((p) => p.status === "잔류" && mine(p, "origin_team_id"));
+          const joined = signed.filter((p) => p.status === "이적" && mine(p, "new_team_id"));
+          const left = signed.filter((p) => p.status === "이적" && mine(p, "origin_team_id"));
+          const waiting = players.filter((p) => p.status === "미계약" && mine(p, "origin_team_id"));
+          const invest = Math.round([...kept, ...joined].reduce((a, p) => a + (Number(p.amount_eok) || 0), 0) * 10) / 10;
+          const fgClub = (fData?.clubs || []).find((c) => c.team_id === t.id);
+          const slots = fgClub?.slots || [];
+          return { t, kept, joined, left, waiting, invest, slots, isFav: state.favorites.includes(t.id) };
+        });
+        clubs.sort((a, b) => (b.isFav ? 1 : 0) - (a.isFav ? 1 : 0) || b.invest - a.invest);
+        const names = (list, withDeal) =>
+          list.map((p) => `${escapeHtml(p.name)}${withDeal ? ` <span class="sum-muted">(${escapeHtml(dealText(p))})</span>` : ""}`).join(" · ");
+        const line = (tag, cls, html) => (html ? `<div class="sum-line"><span class="sum-tag ${cls}">${tag}</span><span>${html}</span></div>` : "");
+        const shown = clubs.filter(
+          (c) => !q || `${c.t.name} ${c.t.short}`.toLowerCase().includes(q) || [...c.kept, ...c.joined, ...c.left, ...c.waiting].some(matches)
+        );
+        box.innerHTML = shown.length
+          ? shown
+              .map((c) => {
+                const done = c.slots.filter((x) => x.status === "신규" || x.status === "재계약");
+                const fresh = c.slots.filter((x) => x.status === "신규").map((x) => escapeHtml(x.name));
+                const fgHtml = c.slots.length
+                  ? `확정 ${done.length}/${c.slots.length}${fresh.length ? ` · 신규 ${fresh.join(", ")}` : ""}`
+                  : "";
+                const net = c.joined.length - c.left.length;
+                const body =
+                  line("영입", "in", names(c.joined, true)) +
+                  line("잔류", "keep", names(c.kept, true)) +
+                  line("유출", "out", c.left.map((p) => `${escapeHtml(p.name)} <span class="sum-muted">(→ ${escapeHtml(p.new_team)})</span>`).join(" · ")) +
+                  line("협상 중", "wait", names(c.waiting, false)) +
+                  line("외국인·아쿼", "fg", fgHtml);
+                return `
+                <article class="club-card ${c.isFav ? "is-fav" : ""}">
+                  <div class="club-head">
+                    <div class="club-head-left">${renderTeamEmblem(c.t.id, 24)}${c.isFav ? "⭐ " : ""}${escapeHtml(c.t.name)}</div>
+                    <span class="club-progress ${c.invest > 0 ? "done" : ""}">FA ${c.invest}억 · ${net > 0 ? "+" : ""}${net}명</span>
+                  </div>
+                  <div class="sum-club-body">${body || `<span class="sum-muted">FA 계약·외국인 소식이 아직 없습니다.</span>`}</div>
+                </article>`;
+              })
+              .join("")
+          : `<div class="empty-state">검색과 맞는 구단이 없습니다.</div>`;
+      } else {
+        const ranked = [...signed].filter(matches).sort((a, b) => (Number(b.amount_eok) || 0) - (Number(a.amount_eok) || 0));
+        const max = Math.max(1, ...ranked.map((p) => Number(p.amount_eok) || 0));
+        let rank = 0;
+        let prev = null;
+        box.innerHTML = ranked.length
+          ? `<div class="sum-legend"><span><i></i>잔류</span><span><i class="move"></i>이적</span><span>연평균 = 총액 ÷ 계약 연수(옵션 포함)</span></div>` +
+            ranked
+              .map((p, i) => {
+                const amt = Number(p.amount_eok) || 0;
+                if (amt !== prev) { rank = i + 1; prev = amt; }
+                const yrs = contractYears(p.years);
+                const perYear = amt > 0 && yrs ? `연 ${Math.round((amt / yrs) * 10) / 10}억` : "";
+                return `
+                <article class="sum-row ${isFavPlayer(p) ? "is-fav" : ""}">
+                  <span class="sum-rank">${amt > 0 ? rank : "-"}</span>
+                  <div class="sum-main">
+                    <div class="sum-top">
+                      <strong>${isFavPlayer(p) ? "⭐ " : ""}${escapeHtml(p.name)}</strong>
+                      <span class="grade-badge grade-${escapeHtml(p.grade)}">${escapeHtml(p.grade)}</span>
+                      <span>${escapeHtml(p.pos)} · ${moveText(p)}</span>
+                    </div>
+                    <div class="sum-bar"><i class="${p.status === "이적" ? "move" : ""}" style="width:${amt > 0 ? Math.max(2, (amt / max) * 100) : 0}%"></i></div>
+                  </div>
+                  <div class="sum-val"><b>${escapeHtml(p.amount_text || "비공개")}</b><small>${escapeHtml([p.years, perYear].filter(Boolean).join(" · "))}</small></div>
+                </article>`;
+              })
+              .join("")
+          : `<div class="empty-state">아직 계약을 마친 FA가 없습니다.</div>`;
+      }
+
+      footEl.innerHTML = `
+        <strong>📊 2027 스토브리그 현황 (${escapeHtml(fa.updated_kst || "")})</strong> · FA 총괄표·외국인 현황표와 같은 데이터<br />
+        • 계약 날짜는 자동 반영된 날 기준입니다. 11월 초기 입력분은 월 단위만 있습니다.<br />
+        • 금액 비공개 계약은 총액·평균 계산에서 빠집니다. 외국인 계약은 날짜 정보가 없어 타임라인에 넣지 않습니다.
       `;
     }
 
@@ -2679,41 +2931,75 @@
       rememberSeen();
     }
 
-    // 📈 MLB 기록실: 탭을 처음 열 때만 docs/mlb-lab.js를 불러와 브라우저에서 MLB 기록을 직접 조회합니다.
-    let mlbLabLoading = null;
+    // 📈 기록실: MLB(브라우저가 MLB 서버에서 실시간 조회) / KBO(수집 때 받아 둔 docs/kbo_stats.json).
+    // 각 리그 스크립트는 그 리그를 처음 고를 때만 불러옵니다.
+    const LAB_LEAGUE_KEY = "baseball_dashboard_lab_league";
+    const LABS = {
+      MLB: { src: "./mlb-lab.js?v=4", global: "MlbLab", rootId: "mlb-lab-root", catalog: "MLB" },
+      KBO: { src: "./kbo-lab.js?v=1", global: "KboLab", rootId: "kbo-lab-root", catalog: "KBO" },
+    };
+    const labLoading = {};
+
+    function labCtx(league) {
+      return {
+        escapeHtml,
+        teamShort: (tid) => {
+          const t = (state.teamsCatalog[LABS[league].catalog] || []).find((x) => x.id === tid);
+          return t ? t.short || t.name : "";
+        },
+        favorites: () => new Set(state.favorites || []),
+        loadStats: () => fetchRepoJson("docs/kbo_stats.json", "./kbo_stats.json"),
+      };
+    }
+
+    function currentLabLeague() {
+      const saved = localStorage.getItem(LAB_LEAGUE_KEY);
+      return saved === "KBO" || saved === "MLB" ? saved : "MLB";
+    }
+
     function openMlbLab() {
-      const root = document.getElementById("mlb-lab-view");
-      if (window.MlbLab) {
+      const league = currentLabLeague();
+      const view = document.getElementById("mlb-lab-view");
+      view.querySelectorAll("[data-lab-league]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.labLeague === league);
+        if (!b.dataset.bound) {
+          b.dataset.bound = "1";
+          b.addEventListener("click", () => {
+            localStorage.setItem(LAB_LEAGUE_KEY, b.dataset.labLeague);
+            openMlbLab();
+          });
+        }
+      });
+      for (const [lg, cfg] of Object.entries(LABS)) {
+        document.getElementById(cfg.rootId).classList.toggle("hidden", lg !== league);
+      }
+      const cfg = LABS[league];
+      const root = document.getElementById(cfg.rootId);
+      const lab = window[cfg.global];
+      if (lab) {
         if (!root.dataset.mounted) {
           root.dataset.mounted = "1";
-          window.MlbLab.mount(root, {
-            escapeHtml,
-            teamShort: (tid) => {
-              const t = (state.teamsCatalog.MLB || []).find((x) => x.id === tid);
-              return t ? t.short || t.name : "";
-            },
-            favorites: () => new Set(state.favorites || []),
-          });
+          lab.mount(root, labCtx(league));
         } else {
-          window.MlbLab.render();
+          lab.render();
         }
         return;
       }
-      if (!mlbLabLoading) {
-        root.innerHTML = '<div class="empty-state">📈 MLB 기록실을 불러오는 중…</div>';
-        mlbLabLoading = new Promise((resolve, reject) => {
+      if (!labLoading[league]) {
+        root.innerHTML = `<div class="empty-state">📈 ${league} 기록실을 불러오는 중…</div>`;
+        labLoading[league] = new Promise((resolve, reject) => {
           const tag = document.createElement("script");
-          tag.src = "./mlb-lab.js?v=3";
+          tag.src = cfg.src;
           tag.onload = resolve;
           tag.onerror = reject;
           document.head.appendChild(tag);
         })
           .then(() => {
-            if (state.league === "MLBLAB") openMlbLab();
+            if (state.league === "MLBLAB" && currentLabLeague() === league) openMlbLab();
           })
           .catch(() => {
-            mlbLabLoading = null;
-            root.innerHTML = '<div class="empty-state">MLB 기록실을 불러오지 못했습니다. 다시 눌러 주세요.</div>';
+            labLoading[league] = null;
+            root.innerHTML = `<div class="empty-state">${league} 기록실을 불러오지 못했습니다. 다시 눌러 주세요.</div>`;
           });
       }
     }

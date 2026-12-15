@@ -408,6 +408,48 @@ def validate_player_names() -> None:
     print("[OK] player-name localization (kana rules, registry, tokens) verified")
 
 
+def validate_kbo_stats(kbo_ids: set[str]) -> None:
+    """docs/kbo_stats.json (KBO 기록실) structure + the KBO record-table parser on a small sample."""
+    import main as bot
+
+    data = load_json("docs/kbo_stats.json")
+    assert isinstance(data, dict) and str(data.get("season", "")).isdigit(), "kbo_stats.json: season missing"
+    must = {"hitters": {"AVG", "PA", "HR", "OPS", "SB"}, "pitchers": {"ERA", "IP", "SO", "WHIP", "K/9"}}
+    for group, needed in must.items():
+        g = data.get(group)
+        assert isinstance(g, dict), f"kbo_stats.json: {group} missing"
+        cols, rows = g.get("cols", []), g.get("rows", [])
+        assert needed <= set(cols), f"kbo_stats.json {group}: missing columns {needed - set(cols)}"
+        assert len(rows) >= 100, f"kbo_stats.json {group}: only {len(rows)} players"
+        seen = set()
+        for r in rows:
+            assert len(r) == 3 + len(cols), f"kbo_stats.json {group}: row width mismatch {r[:3]}"
+            assert isinstance(r[0], int) and r[0] not in seen, f"kbo_stats.json {group}: bad/duplicate id {r[:3]}"
+            seen.add(r[0])
+            assert r[2] == "" or r[2] in kbo_ids, f"kbo_stats.json {group}: unknown team {r[2]}"
+        q = data.get(f"qualified_{group}", [])
+        assert set(q) <= seen, f"kbo_stats.json: qualified {group} not in the player list"
+
+    sample = (
+        '<table class="tData01 tt"><thead><tr><th>순위</th><th>선수명</th><th>팀명</th><th>AVG</th><th>IP</th></tr></thead>'
+        '<tbody><tr><td>1</td><td><a href="/Record/Player/HitterDetail/Basic.aspx?playerId=123">홍길동</a></td>'
+        "<td>KIA</td><td>0.312</td><td>146 1/3</td></tr>"
+        "<tr><td>2</td><td><a href=\"x?playerId=7\">김철수</a></td><td>LG</td><td>-</td><td>12</td></tr></tbody></table>"
+    )
+    cols, rows = bot._kbo_stat_rows(sample)
+    assert cols == ["AVG", "IP"] and rows[0] == ("123", "홍길동", "KIA", ["0.312", "146 1/3"]), (cols, rows)
+    assert [bot._kbo_stat_value(v) for v in ("0.312", "146 1/3", "-", "12", "1,234")] == [0.312, "146 1/3", None, 12, 1234]
+    form = bot._kbo_form_fields(
+        '<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="a&amp;b" />'
+        '<select name="x$ddlTeam"><option value="">팀</option><option selected="selected" value="HT">KIA</option></select>'
+    )
+    assert form == {"__VIEWSTATE": "a&b", "x$ddlTeam": "HT"}, form
+    print(
+        f"[OK] docs/kbo_stats.json validated ({data['season']}: {len(data['hitters']['rows'])} hitters, "
+        f"{len(data['pitchers']['rows'])} pitchers) and KBO record parser verified"
+    )
+
+
 def main() -> int:
     ids_by_league = validate_teams()
     validate_fa2027(ids_by_league["KBO"])
@@ -415,6 +457,7 @@ def main() -> int:
     validate_other_json()
     validate_main_logic()
     validate_player_names()
+    validate_kbo_stats(ids_by_league["KBO"])
     print("[SUCCESS] All CI validations passed.")
     return 0
 

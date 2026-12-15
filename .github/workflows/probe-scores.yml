@@ -1,0 +1,27 @@
+name: TEMP verify KBO stats collection (read-only)
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Collect (forced KBO stats refresh, no publish)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          rm docs/kbo_stats.json
+          python main.py --collect-only --dry-run 2>&1 | grep -v '^\[DEBUG' | grep -E "TIMING|OK|WARN|INFO|ERROR|Traceback|Error" | tail -30
+          ls -la docs/kbo_stats.json && python scripts/validate_data.py | tail -3
+      - name: Second run reuses the fresh file
+        run: |
+          python main.py --collect-only --dry-run 2>&1 | grep -E "KBO|TIMING\] news" | tail -5

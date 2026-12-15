@@ -11,6 +11,8 @@ on:
       - "requirements.txt"
       - "docs/index.html"
       - "docs/mlb-lab.js"
+      - "docs/kbo-lab.js"
+      - "docs/kbo_stats.json"
       - "docs/teams.json"
       - "docs/fa2027.json"
       - "docs/foreign2027.json"
@@ -64,4 +66,5 @@ jobs:
           '
           node --check /tmp/dashboard_check.js
           node --check docs/mlb-lab.js
+          node --check docs/kbo-lab.js
           echo "[OK] docs/index.html inline JavaScript syntax passed."
