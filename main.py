@@ -2911,6 +2911,20 @@ def _kbo_pager_count(page: str) -> int:
     return len(set(re.findall(r"ucPager_btnNo(\d+)", page))) or 1
 
 
+# 쪽을 나눌 때 기준으로 쓸 열(값이 고르게 퍼진 누적 기록일수록 좋음). 앞에 있는 열부터 고릅니다.
+KBO_SPLIT_SORT_PREFERENCE = ("PA", "TBF", "IP", "G", "P/G", "GO", "SO")
+
+
+def _kbo_sort_code(page: str) -> str:
+    """Sort code (e.g. 'PA_CN') of the best column to split pages by, read from the table header links."""
+    codes = {}
+    for th in re.findall(r"<th[^>]*>(.*?)</th>", page, re.S):
+        code = re.search(r"sort\('(\w+)'\)", th)
+        if code:
+            codes[_strip_tags(th)] = code.group(1)
+    return next((codes[c] for c in KBO_SPLIT_SORT_PREFERENCE if c in codes), "")
+
+
 def _kbo_stat_value(text: str) -> Any:
     """'0.312' → 0.312, '146 1/3' → '146 1/3' (innings stay text), '-' / '' → None."""
     t = (text or "").strip().replace(",", "")
@@ -2942,45 +2956,60 @@ def fetch_kbo_player_stats(team_short_by_id: dict[str, str], season_hint: str = 
             page = _kbo_postback(session, url, page, "ddlSeason$ddlSeason", **{"ddlSeason$ddlSeason": season_hint})
         return session, url, page
 
-    def all_pages(session: requests.Session, url: str, first: str) -> list[str]:
+    def all_pages(session: requests.Session, url: str, first: str, split_by_sort: bool = True) -> list[str]:
+        """Every row of a (possibly multi-page) list.
+
+        KBO 사이트는 같은 기록끼리의 순서를 요청마다 섞어서, '다음 쪽'을 받으면 쪽 경계의 선수가 빠지거나 겹칠 수
+        있습니다. 그래서 30명이 넘으면 한 열을 기준으로 큰 순(DESC)·작은 순(ASC) 첫 쪽을 각각 받아 합칩니다.
+        60명 이하면 이 두 쪽이 모든 선수를 덮고, 더 많으면 두 순서의 모든 쪽을 받습니다.
+        """
+        count = _kbo_pager_count(first)
+        if count == 1:
+            return [first]
+        code = _kbo_sort_code(first) if split_by_sort else ""
+        if not code:
+            pages = [first]
+            for n in range(2, count + 1):
+                pages.append(_kbo_postback(session, url, pages[-1], f"ucPager$btnNo{n}"))
+            return pages
         pages = [first]
-        for n in range(2, _kbo_pager_count(first) + 1):
-            pages.append(_kbo_postback(session, url, pages[-1], f"ucPager$btnNo{n}"))
+        for order in ("DESC", "ASC"):
+            sorted_first = _kbo_postback(
+                session, url, first, "lbtnOrderBy", hfOrderByCol=code, hfOrderBy=order
+            )
+            pages.append(sorted_first)
+            if count > 2:
+                for n in range(2, count + 1):
+                    pages.append(_kbo_postback(session, url, pages[-1], f"ucPager$btnNo{n}"))
         return pages
 
-    def team_job(path: str, session_url_page: tuple[requests.Session, str, str], code: str) -> list[str]:
-        base_session, url, page = session_url_page
-        session = requests.Session()  # 구단마다 따로: 같은 세션을 여러 스레드가 함께 쓰지 않게
-        session.cookies.update(base_session.cookies)
+    def team_job(path: str, code: str) -> list[str]:
+        # 구단마다 새 접속(세션)으로 받습니다. KBO 서버는 세션별로 화면 상태를 기억해서,
+        # 같은 세션으로 여러 구단을 동시에 요청하면 서로 섞여 일부 선수가 빠집니다.
+        session, url, page = base_page(path)
         team_page = _kbo_postback(session, url, page, "ddlTeam$ddlTeam", **{"ddlTeam$ddlTeam": code})
         return all_pages(session, url, team_page)
 
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        bases: dict[str, tuple[requests.Session, str, str]] = {}
-        for path, res in zip(
-            [p for paths in KBO_STATS_PAGES.values() for p in paths],
-            pool.map(lambda p: _safe_call(base_page, p), [p for paths in KBO_STATS_PAGES.values() for p in paths]),
-        ):
+    def qualified_job(group: str) -> tuple[str, list[str], str]:
+        # 공식 규정타석·규정이닝 명단: 구단을 고르지 않은 기본 화면(타율·평균자책 순).
+        # 다른 열로 정렬하면 전체 선수 명단으로 바뀌므로 '다음 쪽'으로만 넘깁니다.
+        session, url, page = base_page(KBO_STATS_PAGES[group][0])
+        found = _kbo_form_fields(page).get(KBO_FORM_PREFIX + "ddlSeason$ddlSeason", "")
+        return group, all_pages(session, url, page, split_by_sort=False), found
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        for res in pool.map(lambda g: _safe_call(qualified_job, g), ("hitters", "pitchers")):
             if res is None:
                 errors += 1
-            else:
-                bases[path] = res
-        if not season:
-            first = bases.get(KBO_STATS_PAGES["hitters"][0])
-            if first:
-                season = _kbo_form_fields(first[2]).get(KBO_FORM_PREFIX + "ddlSeason$ddlSeason", "")
-        # 공식 규정타석·규정이닝 명단: 구단을 고르지 않은 기본 화면(타자 2쪽, 투수 1쪽 남짓).
-        for group in ("hitters", "pitchers"):
-            base = bases.get(KBO_STATS_PAGES[group][0])
-            if base:
-                pages = _safe_call(all_pages, *base) or [base[2]]
-                for pg in pages:
-                    qualified[group] += [pid for pid, *_ in _kbo_stat_rows(pg)[1]]
+                continue
+            group, pages, found = res
+            season = season or found
+            for pg in pages:
+                qualified[group] += [pid for pid, *_ in _kbo_stat_rows(pg)[1]]
         jobs = {
-            pool.submit(_safe_call, team_job, path, base, code): (group, path)
+            pool.submit(_safe_call, team_job, path, code): (group, path)
             for group, paths in KBO_STATS_PAGES.items()
             for path in paths
-            if (base := bases.get(path))
             for code in KBO_TEAM_CODES.values()
         }
         for fut in as_completed(jobs):

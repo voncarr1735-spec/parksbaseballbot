@@ -23,5 +23,5 @@ jobs:
           d = main.update_kbo_player_stats(main.load_teams_catalog(), datetime.now(main.KST))
           for g in ("hitters", "pitchers"):
               a = {r[0]: r for r in old[g]["rows"]}; b = {r[0]: r for r in d[g]["rows"]}
-              print(g, len(a), len(b), "only_committed:", [a[k][:6] for k in a.keys() - b.keys()], "only_runner:", [b[k][:6] for k in b.keys() - a.keys()])
+              print(g, len(a), len(b), "only_committed:", [a[k][:3] for k in a.keys() - b.keys()], "only_runner:", [b[k][:3] for k in b.keys() - a.keys()], "qualified", len(d["qualified_" + g]))
           PY
