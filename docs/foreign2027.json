@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.11 (금) 17:19 KST",
-  "updated_ts": 1796977175,
+  "updated_kst": "2026.12.18 (금) 12:39 KST",
+  "updated_ts": 1797565167,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -208,10 +208,11 @@
         {
           "slot": "외국인 1",
           "role": "투수",
-          "name": "물색 중",
-          "status": "미확정",
-          "amount": "-",
-          "note": "라일리 MLB 메츠 이적"
+          "name": "제이슨 알렉산더",
+          "status": "신규",
+          "amount": "$90만",
+          "note": "라일리 대체 새 외국인 투수 영입",
+          "source_url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE95N0dEN0tBTGhPVldZTjBRVVYzR1V5YVZjakVkZnVfNDBDMm9CUmY3NGpoMGhqUjdqWjVweGNlVFFXMnZET2ZfMXBYS0NDeExiRE9Ieko3cVJEajJSTDFBTdIBeEFVX3lxTFAxeUZaYWlvd0pZV0ZjVngySlJCb0VDa3I0cTVQUXdZZHhMcVdaclFDa2pBNE1tQVNzVExQN1pGSE5uQzJqXzFiOF9sd3hsWWZKQ3MzN0Q1TGpRRDNrV3hOUlFHZDhlMjkwNTFUQzN0NGZ6LTlHV2FKVA?oc=5"
         },
         {
           "slot": "외국인 2",
@@ -299,17 +300,19 @@
           "slot": "외국인 2",
           "role": "투수",
           "name": "아리엘 후라도",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "status": "재계약",
+          "amount": "비공개",
+          "note": "우승 주역 외인 투수 재계약",
+          "source_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1sYjFwaDZ4Znpsckc5OEtQd2plc285dGYtLTE0TEZsTS1sUjAzR1hIa3BNenFVU0F6a3JlYmNNMXFIbldwb0FmVlJidVJ0dW5SQmwwNXBLaVZEZlNjM0dEb0hQS2hBaC16VlFucVJjSQ?oc=5"
         },
         {
           "slot": "외국인 3",
           "role": "타자",
           "name": "르윈 디아즈",
-          "status": "보류·협상",
-          "amount": "-",
-          "note": "보류권 유지"
+          "status": "재계약",
+          "amount": "비공개",
+          "note": "우승 주역 외인 타자 재계약",
+          "source_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1sYjFwaDZ4Znpsckc5OEtQd2plc285dGYtLTE0TEZsTS1sUjAzR1hIa3BNenFVU0F6a3JlYmNNMXFIbldwb0FmVlJidVJ0dW5SQmwwNXBLaVZEZlNjM0dEb0hQS2hBaC16VlFucVJjSQ?oc=5"
         },
         {
           "slot": "아시아쿼터",
