@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.18 (금) 12:39 KST",
-  "updated_ts": 1797565167,
+  "updated_kst": "2026.12.19 (토) 16:30 KST",
+  "updated_ts": 1797665400,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -225,10 +225,11 @@
         {
           "slot": "외국인 3",
           "role": "타자",
-          "name": "물색 중",
-          "status": "미확정",
-          "amount": "-",
-          "note": "블레인 크림 결별"
+          "name": "줄리엔",
+          "status": "신규",
+          "amount": "$100만",
+          "note": "ML 단일 시즌 16홈런·출루율 0.426 거포",
+          "source_url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFAtZ2VhSXdCWTJhb2JHUkVaYkRiNW1JYnVrb2xMRE5YZmFOQlpwQWlwN3AwSWVXUEl0NE1nUUVHZF9kZTY0VW5qVmltR3c0bmhNRi1LTm5oaHVBQmpNZE5SY1loelBFMWlRZ0HSAW9BVV95cUxNNWhFNjJRNU5yc1BEdjNvZml4NHZla1lqRnNyRzFnVUxpT0lXaDg3NGE4R2Nzc0lRanFTSnF3Nk5HbG5aNkJtWE5JTXpvaHVTN0lnZTZrejVPMmtkR0VmNlBkUDNrMFFBRFRDSkQyT1k?oc=5"
         },
         {
           "slot": "아시아쿼터",
@@ -291,10 +292,11 @@
         {
           "slot": "외국인 1",
           "role": "투수",
-          "name": "물색 중",
-          "status": "미확정",
-          "amount": "-",
-          "note": "크리스 페덱 NPB 지바 롯데 이적"
+          "name": "브라이언 마타",
+          "status": "신규",
+          "amount": "$90만",
+          "note": "요미우리 출신 강속구 투수",
+          "source_url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5QNUVDQy1DTjRjZlFwM0ZHbWRmLWNxYlVydkItVUVxVEVSMjJRQmc5U0tER0pmUzlnQjluNXh3NzdIQml2VVpTMjNTZnRsYklhWlAyadIBWEFVX3lxTFA5cXUyUTVEVlFQeWRUVFljSWx2QVlFYlp1QWdFam9ha0Z5cVlWVlhNTlVsSmhpSDc4MmdHYVpENEtPeEhONlNsMi14R3FZY0RPd3h1Z2dheS0?oc=5"
         },
         {
           "slot": "외국인 2",
