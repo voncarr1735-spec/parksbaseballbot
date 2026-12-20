@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.19 (토) 16:30 KST",
-  "updated_ts": 1797665400,
+  "updated_kst": "2026.12.20 (일) 10:33 KST",
+  "updated_ts": 1797730429,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {
@@ -318,14 +318,15 @@
       "grade": "C",
       "origin_team": "KIA",
       "origin_team_id": "kbo-kia",
-      "status": "미계약",
-      "new_team": "",
-      "new_team_id": "",
-      "years": "",
-      "amount_eok": 0,
-      "amount_text": "-",
-      "detail": "협상 중",
-      "signed_date": ""
+      "status": "이적",
+      "new_team": "키움",
+      "new_team_id": "kbo-kiwoom",
+      "years": "4년",
+      "amount_eok": 55.0,
+      "amount_text": "55억",
+      "detail": "KIA 떠나 키움과 4년 총액 55억원 FA 계약",
+      "signed_date": "2026-12-20",
+      "source_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBidjYwOTRSREh2enNranp5a1BkbEhUdlN0Tks4c1F4UGpUVHVBQm9xY3Y3enNHYXdaSXJYbDhPYmtzU2oyQjhTN05URXR2eVlQLWtZbmllaU9xM25PU1VZOW1xNXdEZjB4SlFPSm9NOVpma1kzRHAzV1BNV1Zodw?oc=5"
     },
     {
       "name": "전병우",
