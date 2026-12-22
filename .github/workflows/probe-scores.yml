@@ -1,0 +1,35 @@
+name: TEMP probe MLB YouTube feed (read-only)
+
+on:
+  push:
+    branches: [ccr-045e6703-m0zknx]
+    paths: [".github/workflows/probe-scores.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        run: |
+          python3 - <<'PY'
+          import urllib.request, re
+          urls = {
+            "channel": "https://www.youtube.com/feeds/videos.xml?channel_id=UCoLrcjPV5PbUrUyXq5mjc_A",
+            "uploads": "https://www.youtube.com/feeds/videos.xml?playlist_id=UUoLrcjPV5PbUrUyXq5mjc_A",
+            "dodgers": "https://www.youtube.com/feeds/videos.xml?channel_id=UCwWpe4TQsCmFRA3dGG6tZ0w",
+          }
+          for k, u in urls.items():
+              try:
+                  req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+                  t = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")
+                  pubs = re.findall(r"<published>([^<]+)</published>", t)
+                  titles = re.findall(r"<media:title>([^<]+)</media:title>", t)
+                  print(f"== {k}: entries={len(titles)} newest={pubs[1:4]}")
+                  for x in titles[:3]: print("   ", x[:90])
+              except Exception as e:
+                  print(f"== {k}: ERROR {e}")
+          PY
