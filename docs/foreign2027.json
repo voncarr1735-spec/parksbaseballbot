@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.19 (토) 16:30 KST",
-  "updated_ts": 1797665400,
+  "updated_kst": "2026.12.22 (화) 11:33 KST",
+  "updated_ts": 1797906784,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -344,10 +344,11 @@
         {
           "slot": "외국인 2",
           "role": "투수",
-          "name": "물색 중",
-          "status": "미확정",
-          "amount": "-",
-          "note": "로건 앨런 보류 제외"
+          "name": "마이클 로렌젠",
+          "status": "신규",
+          "amount": "$100만",
+          "note": "시즌 중 MLB 복귀 조항 포함",
+          "source_url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5wamNtd2ZIRXhCME5mNDBWdWM2bFdpX0tWNkhRUlJHWTZNQkp1ZGhfc2dsZ2FlVzVfWFU2X0E0aHlkTTBLZ2JBUjJ1NXFBRXZCZlRqMEl1Z2pkZGhT?oc=5"
         },
         {
           "slot": "외국인 3",

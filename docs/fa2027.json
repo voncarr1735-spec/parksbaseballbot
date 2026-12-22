@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.20 (일) 10:33 KST",
-  "updated_ts": 1797730429,
+  "updated_kst": "2026.12.22 (화) 11:33 KST",
+  "updated_ts": 1797906784,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {
@@ -134,14 +134,15 @@
       "grade": "A",
       "origin_team": "KT",
       "origin_team_id": "kbo-kt",
-      "status": "미계약",
-      "new_team": "",
-      "new_team_id": "",
-      "years": "",
-      "amount_eok": 0,
-      "amount_text": "-",
-      "detail": "협상 중",
-      "signed_date": ""
+      "status": "이적",
+      "new_team": "두산",
+      "new_team_id": "kbo-doosan",
+      "years": "3년",
+      "amount_eok": 14.0,
+      "amount_text": "14억",
+      "detail": "KT에서 사인 앤드 트레이드로 두산 이적",
+      "signed_date": "2026-12-22",
+      "source_url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBtUWRuZUJjM0J4UzdneTBqaHZXbmtKamlhanlzcTZJNVllU1EtQ0ppRHdDRmRRQXNTc0FGeURZU014eFNTZl9JOXRsMHF1YncyT1NVQWozbXphODQxOGxZMzNwTjlCWk5PRHfSAW9BVV95cUxNaVlieXdtSUpUcW5UbUdZTkVSV1BYWlc3eV9ZN1JKdVNvMmRoTXpvZmNxU3ZLR0FQN1ZOMUxlNFFGX01tZndGRWMzOWs0TE1QUFJ4RXNCTVZmM0w3bXhqSG1QMjNLNFhvVjFxYTBDYkk?oc=5"
     },
     {
       "name": "박상원",
@@ -165,14 +166,15 @@
       "grade": "B",
       "origin_team": "LG",
       "origin_team_id": "kbo-lg",
-      "status": "미계약",
-      "new_team": "",
-      "new_team_id": "",
-      "years": "",
-      "amount_eok": 0,
-      "amount_text": "-",
-      "detail": "협상 중",
-      "signed_date": ""
+      "status": "이적",
+      "new_team": "두산",
+      "new_team_id": "kbo-doosan",
+      "years": "4년",
+      "amount_eok": 50.0,
+      "amount_text": "50억",
+      "detail": "LG에서 두산으로 FA 이적",
+      "signed_date": "2026-12-22",
+      "source_url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5nSUR2ZjRoLW1zYmRLMjR6Sl9vZml2R0JLV0lrMWNPRHJPbjB3N3BIdmdPOE1FcjhEUldYZkZQb1ViMHBobWpYMmdXV2FLc3kwUDJIaUZPcU1obHg4dU5NOGNlVWVLZjNlNVE?oc=5"
     },
     {
       "name": "김태군",
