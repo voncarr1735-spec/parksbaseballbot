@@ -71,6 +71,28 @@
     hitters: [["AVG", false], ["OBP", false], ["SLG", false], ["OPS", false], ["ISOP", false], ["RISP", false], ["BB/K", false], ["SB", false]],
     pitchers: [["ERA", true], ["WHIP", true], ["K/9", false], ["BB/9", true], ["K/BB", false], ["AVG", true], ["OPS", true], ["P/IP", true]],
   };
+  const BAR_HELP = {
+    hitters: {
+      AVG: "안타 ÷ 타수. 타석에서 얼마나 자주 안타를 치는지 보여 줍니다.",
+      OBP: "안타·볼넷·사구로 베이스에 나간 비율. 아웃되지 않는 능력입니다.",
+      SLG: "타수당 얻은 평균 루타(2루타·홈런일수록 높음). 장타력을 뜻합니다.",
+      OPS: "출루율 + 장타율. 타자의 종합 공격력을 한눈에 보는 대표 지표입니다.",
+      ISOP: "장타율 − 타율(순수장타율). 단타를 빼고 순수하게 장타를 치는 힘입니다.",
+      RISP: "주자가 2·3루에 있을 때의 타율. 찬스에서의 해결 능력을 보여 줍니다.",
+      "BB/K": "볼넷 ÷ 삼진. 1에 가까울수록 삼진 대비 볼넷을 잘 골라내는 선구안입니다.",
+      SB: "시즌 도루 성공 횟수. 주루 적극성과 기동력을 보여 줍니다.",
+    },
+    pitchers: {
+      ERA: "9이닝당 평균 자책점. 낮을수록 실점을 적게 내주는 투수입니다.",
+      WHIP: "이닝당 허용한 안타 + 볼넷. 낮을수록 주자를 덜 내보냅니다.",
+      "K/9": "9이닝당 탈삼진 수. 높을수록 삼진으로 타자를 직접 돌려세우는 힘이 강합니다.",
+      "BB/9": "9이닝당 볼넷 수. 낮을수록 제구력이 안정적입니다.",
+      "K/BB": "탈삼진 ÷ 볼넷. 높을수록 볼넷은 적고 삼진은 많이 잡는 제구·구위 지표입니다.",
+      AVG: "상대 타자에게 허용한 타율(피안타율). 낮을수록 안타를 덜 맞습니다.",
+      OPS: "상대 타자의 출루율 + 장타율(피OPS). 낮을수록 출루와 장타를 모두 억제합니다.",
+      "P/IP": "1이닝을 막는 데 던진 평균 투구 수. 낮을수록 효율적으로 이닝을 소화합니다.",
+    },
+  };
   const SECTIONS = {
     hitters: {
       "기본 기록": ["G", "PA", "AB", "H", "2B", "3B", "HR", "TB", "RBI", "R", "BB", "IBB", "HBP", "SO", "GDP", "SAC", "SF"],
@@ -195,7 +217,7 @@
       <div class="lab-table" aria-live="polite"><div class="lab-loading">KBO 기록을 불러오는 중…</div></div>
       <p class="lab-foot">${kbo.data
         ? `기록: KBO 공식 기록실 · ${esc(kbo.data.season)} 정규시즌 · ${esc(kbo.data.updated_kst || "")} 수집 · 선수를 누르면 상세 카드`
-        : "기록: KBO 공식 기록실 (⚡ 지금 수집 때 함께 받아 둠)"}</p>
+        : "기록: KBO 공식 기록실 (지금 수집 때 함께 받아 둠)"}</p>
     `;
     bindMain();
     renderTable();
@@ -206,13 +228,16 @@
     try {
       await ensureData();
     } catch (err) {
-      box.innerHTML = `<div class="lab-empty">KBO 기록을 불러오지 못했습니다 (${esc(err.message)}). ⚡ 지금 수집 후 다시 열어 주세요.</div>`;
+      box.innerHTML = `<div class="lab-empty">KBO 기록을 불러오지 못했습니다 (${esc(err.message)}). 지금 수집 후 다시 열어 주세요.</div>`;
       return;
     }
     const seasonLabel = kbo.root.querySelector(".lab-season-label");
-    if (seasonLabel && !seasonLabel.textContent) {
-      render(); // 처음 데이터가 들어오면 시즌·수집 시각까지 다시 그림
-      return;
+    if (seasonLabel && !seasonLabel.textContent && kbo.data) {
+      seasonLabel.textContent = `${kbo.data.season} 정규시즌`;
+      const foot = kbo.root.querySelector(".lab-foot");
+      if (foot) {
+        foot.textContent = `기록: KBO 공식 기록실 · ${kbo.data.season} 정규시즌 · ${kbo.data.updated_kst || ""} 수집 · 선수를 누르면 상세 카드`;
+      }
     }
     const group = kbo.group;
     const cat = CATS[group].find((c) => c[0] === kbo.cat[group]) || CATS[group][0];
@@ -386,8 +411,9 @@
           const r = rankAmong(group, col, asc, p, pctPool);
           if (!r) return "";
           const hue = Math.round(220 - (220 * r.pct) / 100); // 파랑(하위) → 빨강(상위)
-          return `<div class="lab-bar"><span class="lab-bar-l"><span>${esc(label(group, col))}</span><span class="lab-bar-sub">${esc(fmt(col, stat(p, col)))}</span></span>
-            <span class="lab-bar-t"><i style="width:${Math.max(3, r.pct)}%;background:hsl(${hue} 72% 52%)"></i></span><b>${r.pct}</b></div>`;
+          const help = BAR_HELP[group]?.[col] || "";
+          return `<div class="lab-bar-wrap"><button type="button" class="lab-bar lab-bar-btn" aria-expanded="false"><span class="lab-bar-l"><span>${esc(label(group, col))}</span><span class="lab-bar-sub">${esc(fmt(col, stat(p, col)))}</span></span>
+            <span class="lab-bar-t"><i style="width:${Math.max(3, r.pct)}%;background:hsl(${hue} 72% 52%)"></i></span><b>${r.pct}</b></button>${help ? `<div class="lab-bar-help hidden">${esc(help)}</div>` : ""}</div>`;
         }).join("")
       : `<div class="lab-empty">${group === "hitters" ? "100타석" : "30이닝"} 이상인 선수만 백분위를 계산합니다.</div>`;
 
@@ -405,11 +431,18 @@
         ${twoWay ? `<div class="lab-seg small"><button type="button" data-cg="hitters" class="${group === "hitters" ? "active" : ""}">타자</button><button type="button" data-cg="pitchers" class="${group === "pitchers" ? "active" : ""}">투수</button></div>` : ""}
       </div>
       <div class="lab-tiles">${tiles}</div>
-      <div class="lab-h-row"><p class="lab-h">리그 백분위</p><span class="lab-h-tip">${group === "hitters" ? "100타석" : "30이닝"} 이상 ${pctPool.length}명 중 · 100이 최고</span></div>
+      <div class="lab-h-row"><p class="lab-h">리그 백분위</p><span class="lab-h-tip">${group === "hitters" ? "100타석" : "30이닝"} 이상 ${pctPool.length}명 중 · 누르면 설명</span></div>
       ${bars}
       ${sections}
       <p class="lab-note">KBO 공식 기록실 기준. 구종·구속 같은 투구 추적 기록은 KBO가 공개하지 않아 제공하지 않습니다.</p>
     `;
+    el.querySelectorAll(".lab-bar-btn").forEach((btn) => btn.addEventListener("click", () => {
+      const help = btn.nextElementSibling;
+      if (!help || !help.classList.contains("lab-bar-help")) return;
+      const open = !help.classList.contains("hidden");
+      help.classList.toggle("hidden", open);
+      btn.setAttribute("aria-expanded", String(!open));
+    }));
     el.querySelectorAll("[data-cg]").forEach((b) => b.addEventListener("click", () => {
       kbo.card.group = b.dataset.cg;
       document.getElementById("kbo-lab-modal").querySelector(".lab-ext").href = OFFICIAL[kbo.card.group] + encodeURIComponent(pid);

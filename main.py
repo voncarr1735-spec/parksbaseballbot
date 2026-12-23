@@ -1014,6 +1014,10 @@ def _resolve_kbo_source_url(
     return link if link.startswith(("http://", "https://")) else None
 
 
+def _is_missing_amount(value: Any) -> bool:
+    return str(value or "").strip() in ("", "-", "비공개", "미공개", "미정")
+
+
 def apply_foreign2027_updates(
     foreign_data: dict[str, Any] | None,
     updates: list[dict[str, Any]],
@@ -1065,12 +1069,13 @@ def apply_foreign2027_updates(
 
         slots = club.get("slots", [])
         target_slot = None
+        enriching_existing = False
         if is_aq:
             target_slot = next((s for s in slots if s.get("slot") == "아시아쿼터"), None)
             if target_slot and target_slot.get("status") in ("신규", "재계약") and _same_foreign_player(
                 str(target_slot.get("name") or ""), name
             ):
-                continue
+                enriching_existing = True
         else:
             non_aq_slots = [s for s in slots if s.get("slot") != "아시아쿼터"]
             # 1) Match existing player by full or surname match first (prevents duplicating '레이예스' over another pitcher!)
@@ -1079,9 +1084,9 @@ def apply_foreign2027_updates(
                 None,
             )
             if matched_existing:
-                if matched_existing.get("status") in ("신규", "재계약"):
-                    continue
                 target_slot = matched_existing
+                if matched_existing.get("status") in ("신규", "재계약"):
+                    enriching_existing = True
             else:
                 # 2) Prefer truly open ('미확정') slots matching role before touching '보류·협상' slots
                 for cand_status in ("미확정", "보류·협상"):
@@ -1104,12 +1109,35 @@ def apply_foreign2027_updates(
 
         if not target_slot:
             continue
-        if target_slot.get("status") in ("신규", "재계약") and _same_foreign_player(
-            str(target_slot.get("name") or ""), name
-        ):
-            continue
 
         existing_name = str(target_slot.get("name") or "").strip()
+        if enriching_existing or (
+            target_slot.get("status") in ("신규", "재계약") and _same_foreign_player(existing_name, name)
+        ):
+            # Already confirmed same player: allow enriching missing/undisclosed amount or shorter surname → full name.
+            can_enrich_amount = _is_missing_amount(target_slot.get("amount")) and not _is_missing_amount(amount)
+            can_enrich_name = (
+                bool(existing_name)
+                and _same_foreign_player(existing_name, name)
+                and len(_norm_player_key(name)) > len(_norm_player_key(existing_name))
+            )
+            if not can_enrich_amount and not can_enrich_name:
+                continue
+            if can_enrich_name:
+                target_slot["name"] = name
+            if can_enrich_amount:
+                target_slot["amount"] = amount
+                if note:
+                    target_slot["note"] = note
+            if source_url:
+                target_slot["source_url"] = source_url
+            changed = True
+            print(
+                f"[OK] Enriched 2027 Foreign/AQ tracker: {club.get('short', team_raw)} "
+                f"{target_slot['name']} ({target_slot['status']}, {target_slot['amount']})"
+            )
+            continue
+
         if (
             existing_name
             and existing_name not in ("물색 중", "협상 중", "미확정")
@@ -1524,6 +1552,7 @@ def fetch_raw_youtube_videos(
         return []
 
     videos: list[dict[str, Any]] = []
+    fallback_videos: list[dict[str, Any]] = []
     for item in parsed.entries[: limit * 3]:
         title = (item.get("title") or "").strip()
         link = (item.get("link") or "").strip()
@@ -1532,31 +1561,32 @@ def fetch_raw_youtube_videos(
             continue
 
         pub_dt = parse_published_dt(item)
+        thumb = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" if video_id else ""
+        entry = {
+            "title": title,
+            "original_title": "",
+            "link": link,
+            "channel": channel_name,
+            "handle": handle,
+            "lang": lang,
+            "team_id": team_id or "",
+            "thumbnail": thumb,
+            "translated": False,
+            "age_label": format_relative_time(pub_dt, now_utc),
+            "published_ts": pub_dt.timestamp() if pub_dt else 0.0,
+        }
         if max_age_days is not None and pub_dt is not None:
             age_days = (now_utc - pub_dt).total_seconds() / 86400
             if age_days > max_age_days:
+                if len(fallback_videos) < limit:
+                    fallback_videos.append(entry)
                 continue
 
-        thumb = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" if video_id else ""
-        videos.append(
-            {
-                "title": title,
-                "original_title": "",
-                "link": link,
-                "channel": channel_name,
-                "handle": handle,
-                "lang": lang,
-                "team_id": team_id or "",
-                "thumbnail": thumb,
-                "translated": False,
-                "age_label": format_relative_time(pub_dt, now_utc),
-                "published_ts": pub_dt.timestamp() if pub_dt else 0.0,
-            }
-        )
+        videos.append(entry)
         if len(videos) >= limit:
             break
 
-    return videos
+    return videos if videos else fallback_videos
 
 
 def collect_all_youtube_parallel(
@@ -1583,11 +1613,11 @@ def collect_all_youtube_parallel(
     ][:4]
     for team in fav_mlb:
         jobs.append(
-            ("MLB", team["name"], team["youtube_handle"], "en", team.get("youtube_channel_id"), team["id"], 2, 14)
+            ("MLB", team["name"], team["youtube_handle"], "en", team.get("youtube_channel_id"), team["id"], 2, 60)
         )
     mlb_ch = LEAGUE_OFFICIAL_YOUTUBE["MLB"]
     jobs.append(
-        ("MLB", mlb_ch["name"], mlb_ch["handle"], "en", mlb_ch.get("channel_id") or None, None, 5, 7)
+        ("MLB", mlb_ch["name"], mlb_ch["handle"], "en", mlb_ch.get("channel_id") or None, None, 5, 60)
     )
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
@@ -2945,8 +2975,7 @@ def fetch_kbo_player_stats(team_short_by_id: dict[str, str], season_hint: str = 
     season = ""
     errors = 0
 
-    def base_page(path: str) -> tuple[requests.Session, str, str]:
-        session = requests.Session()
+    def base_page(session: requests.Session, path: str) -> tuple[str, str]:
         url = f"{KBO_RECORD_BASE}/{path}"
         resp = session.get(url, headers={"User-Agent": SCORE_BROWSER_UA}, timeout=15)
         if not resp.ok:
@@ -2954,7 +2983,7 @@ def fetch_kbo_player_stats(team_short_by_id: dict[str, str], season_hint: str = 
         page = resp.content.decode("utf-8", "replace")
         if season_hint and _kbo_form_fields(page).get(KBO_FORM_PREFIX + "ddlSeason$ddlSeason") != season_hint:
             page = _kbo_postback(session, url, page, "ddlSeason$ddlSeason", **{"ddlSeason$ddlSeason": season_hint})
-        return session, url, page
+        return url, page
 
     def all_pages(session: requests.Session, url: str, first: str, split_by_sort: bool = True) -> list[str]:
         """Every row of a (possibly multi-page) list.
@@ -2986,16 +3015,18 @@ def fetch_kbo_player_stats(team_short_by_id: dict[str, str], season_hint: str = 
     def team_job(path: str, code: str) -> list[str]:
         # 구단마다 새 접속(세션)으로 받습니다. KBO 서버는 세션별로 화면 상태를 기억해서,
         # 같은 세션으로 여러 구단을 동시에 요청하면 서로 섞여 일부 선수가 빠집니다.
-        session, url, page = base_page(path)
-        team_page = _kbo_postback(session, url, page, "ddlTeam$ddlTeam", **{"ddlTeam$ddlTeam": code})
-        return all_pages(session, url, team_page)
+        with requests.Session() as session:
+            url, page = base_page(session, path)
+            team_page = _kbo_postback(session, url, page, "ddlTeam$ddlTeam", **{"ddlTeam$ddlTeam": code})
+            return all_pages(session, url, team_page)
 
     def qualified_job(group: str) -> tuple[str, list[str], str]:
         # 공식 규정타석·규정이닝 명단: 구단을 고르지 않은 기본 화면(타율·평균자책 순).
         # 다른 열로 정렬하면 전체 선수 명단으로 바뀌므로 '다음 쪽'으로만 넘깁니다.
-        session, url, page = base_page(KBO_STATS_PAGES[group][0])
-        found = _kbo_form_fields(page).get(KBO_FORM_PREFIX + "ddlSeason$ddlSeason", "")
-        return group, all_pages(session, url, page, split_by_sort=False), found
+        with requests.Session() as session:
+            url, page = base_page(session, KBO_STATS_PAGES[group][0])
+            found = _kbo_form_fields(page).get(KBO_FORM_PREFIX + "ddlSeason$ddlSeason", "")
+            return group, all_pages(session, url, page, split_by_sort=False), found
 
     with ThreadPoolExecutor(max_workers=12) as pool:
         for res in pool.map(lambda g: _safe_call(qualified_job, g), ("hitters", "pitchers")):
@@ -3044,12 +3075,17 @@ def fetch_kbo_player_stats(team_short_by_id: dict[str, str], season_hint: str = 
     return out
 
 
-def _safe_call(fn: Any, *args: Any) -> Any:
-    try:
-        return fn(*args)
-    except Exception as exc:  # noqa: BLE001
-        print(f"[WARN] KBO stats page failed ({getattr(fn, '__name__', 'call')}): {exc}", file=sys.stderr)
-        return None
+def _safe_call(fn: Any, *args: Any, retries: int = 1) -> Any:
+    last_exc: Exception | None = None
+    for attempt in range(retries + 1):
+        try:
+            return fn(*args)
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if attempt < retries:
+                time.sleep(0.5)
+    print(f"[WARN] KBO stats page failed ({getattr(fn, '__name__', 'call')}): {last_exc}", file=sys.stderr)
+    return None
 
 
 def kbo_stats_due(now_kst: datetime, path: Path = KBO_STATS_PATH) -> bool:
@@ -3074,7 +3110,7 @@ def update_kbo_player_stats(catalog: dict[str, list[dict[str, Any]]], now_kst: d
         print(f"[INFO] KBO {data['season']} stats are empty; using {prev} season instead.")
         data = fetch_kbo_player_stats(shorts, season_hint=prev)
         hitters, pitchers = len(data["hitters"]["rows"]), len(data["pitchers"]["rows"])
-    if hitters < 100 or pitchers < 100 or data.get("errors", 0) > 8:
+    if hitters < 100 or pitchers < 100 or data.get("errors", 0) > 2:
         print(
             f"[WARN] KBO stats fetch looks incomplete (hitters={hitters}, pitchers={pitchers}, "
             f"failed pages={data.get('errors', 0)}); keeping the previous file.",

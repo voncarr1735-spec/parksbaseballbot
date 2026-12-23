@@ -12,6 +12,7 @@ on:
       - "docs/index.html"
       - "docs/mlb-lab.js"
       - "docs/kbo-lab.js"
+      - "docs/lab.css"
       - "docs/kbo_stats.json"
       - "docs/teams.json"
       - "docs/fa2027.json"

@@ -2999,7 +2999,7 @@
     const LAB_LEAGUE_KEY = "baseball_dashboard_lab_league";
     const LABS = {
       MLB: { src: "./mlb-lab.js?v=6", global: "MlbLab", rootId: "mlb-lab-root", catalog: "MLB" },
-      KBO: { src: "./kbo-lab.js?v=3", global: "KboLab", rootId: "kbo-lab-root", catalog: "KBO" },
+      KBO: { src: "./kbo-lab.js?v=4", global: "KboLab", rootId: "kbo-lab-root", catalog: "KBO" },
     };
     const labLoading = {};
 
@@ -3094,15 +3094,6 @@
 
     const BOX_LINK_LABELS = { KBO: "KBO 게임센터 ↗", MLB: "MLB Gameday ↗", NPB: "스포츠나비 기록 ↗" };
 
-    function safeHttpsUrl(value) {
-      try {
-        const url = new URL(String(value || ""));
-        return url.protocol === "https:" ? url.href : "";
-      } catch {
-        return "";
-      }
-    }
-
     function scoreStatusText(g) {
       let text = g.status || "";
       if (g.state === "live" && g.detail) text = g.status === "진행중" ? g.detail : `${g.status} ${g.detail}`;
@@ -3182,7 +3173,7 @@
       }
 
       const link = document.getElementById("box-link");
-      const url = safeHttpsUrl(box.url);
+      const url = safeWebUrl(box.url);
       link.classList.toggle("hidden", !url);
       if (url) {
         link.href = url;

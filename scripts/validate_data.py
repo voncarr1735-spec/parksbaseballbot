@@ -158,6 +158,8 @@ def validate_main_logic() -> None:
             {"title": "롯데, 레이예스 180만 달러 재계약", "link": "https://example.com/reyes"},
             {"title": "삼성, 테스트B 4년 80억 잔류 계약", "link": "https://example.com/koo"},
             {"title": "두산, 새 외국인 투수 테스트 100만 달러 영입", "link": "https://example.com/doosan-p"},
+            {"title": "삼성, 아리엘 후라도 170만 달러 재계약", "link": "https://example.com/jurado"},
+            {"title": "NC, 새 외국인 타자 에드워드 줄리엔 100만 달러 영입", "link": "https://example.com/julien"},
         ]
 
         fg_data = {
@@ -257,6 +259,63 @@ def validate_main_logic() -> None:
         beasley = next(s for s in lotte["slots"] if s["slot"] == "외국인 2")
         assert beasley["name"] == "제레미 비슬리" and beasley["status"] == "재계약", (
             f"Shorter surname overwrote full name: {beasley}"
+        )
+        # Enrichment: undisclosed amount & shorter surname on an already-confirmed player must be upgraded
+        enrich_fg = {
+            "active": True,
+            "updated_kst": "",
+            "updated_ts": 0,
+            "clubs": [
+                {
+                    "team_id": "kbo-samsung",
+                    "team": "삼성 라이온즈",
+                    "short": "삼성",
+                    "slots": [
+                        {"slot": "외국인 2", "role": "투수", "name": "아리엘 후라도", "status": "재계약", "amount": "비공개"},
+                    ],
+                },
+                {
+                    "team_id": "kbo-nc",
+                    "team": "NC 다이노스",
+                    "short": "NC",
+                    "slots": [
+                        {"slot": "외국인 3", "role": "타자", "name": "줄리엔", "status": "신규", "amount": "$100만"},
+                    ],
+                },
+            ],
+        }
+        bot.apply_foreign2027_updates(
+            enrich_fg,
+            [
+                {
+                    "source_index": 4,
+                    "team": "삼성",
+                    "name": "아리엘 후라도",
+                    "role": "투수",
+                    "status": "재계약",
+                    "is_asian_quota": False,
+                    "amount": "$170만",
+                    "note": "보장 $160만",
+                },
+                {
+                    "source_index": 5,
+                    "team": "NC",
+                    "name": "에드워드 줄리엔",
+                    "role": "타자",
+                    "status": "신규",
+                    "is_asian_quota": False,
+                    "amount": "비공개",
+                },
+            ],
+            now_kst,
+            path=fg_out,
+            kbo_candidates=kbo_candidates,
+        )
+        jurado = enrich_fg["clubs"][0]["slots"][0]
+        assert jurado["amount"] == "$170만", f"Failed to enrich undisclosed amount: {jurado}"
+        julien = enrich_fg["clubs"][1]["slots"][0]
+        assert julien["name"] == "에드워드 줄리엔" and julien["amount"] == "$100만", (
+            f"Failed to enrich full name while preserving known amount: {julien}"
         )
 
         fa_data = {

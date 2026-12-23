@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.22 (화) 11:33 KST",
-  "updated_ts": 1797906784,
+  "updated_kst": "2026.12.23 (수) 20:40 KST",
+  "updated_ts": 1798026000,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -225,10 +225,10 @@
         {
           "slot": "외국인 3",
           "role": "타자",
-          "name": "줄리엔",
+          "name": "에드워드 줄리엔",
           "status": "신규",
           "amount": "$100만",
-          "note": "ML 단일 시즌 16홈런·출루율 0.426 거포",
+          "note": "계약금 $20만 · 연봉 $80만 · ML 통산 30홈런 내야수",
           "source_url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFAtZ2VhSXdCWTJhb2JHUkVaYkRiNW1JYnVrb2xMRE5YZmFOQlpwQWlwN3AwSWVXUEl0NE1nUUVHZF9kZTY0VW5qVmltR3c0bmhNRi1LTm5oaHVBQmpNZE5SY1loelBFMWlRZ0HSAW9BVV95cUxNNWhFNjJRNU5yc1BEdjNvZml4NHZla1lqRnNyRzFnVUxpT0lXaDg3NGE4R2Nzc0lRanFTSnF3Nk5HbG5aNkJtWE5JTXpvaHVTN0lnZTZrejVPMmtkR0VmNlBkUDNrMFFBRFRDSkQyT1k?oc=5"
         },
         {
@@ -303,8 +303,8 @@
           "role": "투수",
           "name": "아리엘 후라도",
           "status": "재계약",
-          "amount": "비공개",
-          "note": "우승 주역 외인 투수 재계약",
+          "amount": "$170만",
+          "note": "보장 $160만 · 인센티브 $10만 (3년 동행)",
           "source_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1sYjFwaDZ4Znpsckc5OEtQd2plc285dGYtLTE0TEZsTS1sUjAzR1hIa3BNenFVU0F6a3JlYmNNMXFIbldwb0FmVlJidVJ0dW5SQmwwNXBLaVZEZlNjM0dEb0hQS2hBaC16VlFucVJjSQ?oc=5"
         },
         {
@@ -312,8 +312,8 @@
           "role": "타자",
           "name": "르윈 디아즈",
           "status": "재계약",
-          "amount": "비공개",
-          "note": "우승 주역 외인 타자 재계약",
+          "amount": "$140만",
+          "note": "보장 $140만 재계약 (4년 동행)",
           "source_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1sYjFwaDZ4Znpsckc5OEtQd2plc285dGYtLTE0TEZsTS1sUjAzR1hIa3BNenFVU0F6a3JlYmNNMXFIbldwb0FmVlJidVJ0dW5SQmwwNXBLaVZEZlNjM0dEb0hQS2hBaC16VlFucVJjSQ?oc=5"
         },
         {
@@ -364,8 +364,8 @@
           "role": "투수",
           "name": "루이스 소프",
           "status": "신규",
-          "amount": "비공개",
-          "note": "호주 출신 좌완 투수, 아시아쿼터 계약",
+          "amount": "$20만",
+          "note": "호주 좌완 · 계약금 $3만 · 연봉 $10만 · 옵션 $7만",
           "source_url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5JQTV2c2ZLM05FM2Z6Si0zTUx4dzVLSjVzTklRXzl4TVBBTXpGLVh6bklFVzBfdFJWTnlESFMtQjFTZlFMbEpnVi1ZU3RoTWx5LWZ6ZjV2alVpcjdRUnlJX9IBYEFVX3lxTE5JQTV2c2ZLM05FM2Z6Si0zTUx4dzVLSjVzTklRXzl4TVBBTXpGLVh6bklFVzBfdFJWTnlESFMtQjFTZlFMbEpnVi1ZU3RoTWx5LWZ6ZjV2alVpcjdRUnlJXw?oc=5"
         }
       ]
