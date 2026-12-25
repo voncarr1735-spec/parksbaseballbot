@@ -113,7 +113,11 @@
   const kbo = {
     ctx: null,
     root: null,
-    data: null, // { season, updated_kst, hitters: { cols, rows }, pitchers: {...}, qualified_* }
+    data: null, // { season, seasons, updated_kst, hitters: { cols, rows }, pitchers: {...}, qualified_* }
+    latestSeason: "",
+    season: "",
+    seasons: [],
+    cache: {},
     players: { hitters: [], pitchers: [] },
     byId: { hitters: new Map(), pitchers: new Map() },
     qualified: { hitters: new Set(), pitchers: new Set() },
@@ -121,10 +125,11 @@
     cat: { hitters: "AVG", pitchers: "ERA" },
     pool: "qualified",
     favOnly: false,
+    team: "",
     shown: 30,
     query: "",
     card: null,
-    loading: null,
+    loading: {},
   };
 
   // ---------------------------------------------------------------- 도우미
@@ -161,19 +166,55 @@
       kbo.byId[group] = new Map(list.map((p) => [p.id, p]));
       kbo.qualified[group] = new Set(data[`qualified_${group}`] || []);
     }
+    kbo.season = String(data.season || "");
+    if (!kbo.latestSeason) kbo.latestSeason = kbo.season;
+    const list = Array.isArray(data.seasons) && data.seasons.length ? data.seasons.map(String) : [kbo.season];
+    if (!kbo.seasons.length || kbo.season === kbo.latestSeason) {
+      kbo.seasons = [...new Set([kbo.latestSeason, ...list].filter(Boolean))].sort((a, b) => Number(b) - Number(a));
+    }
   }
 
-  async function ensureData() {
-    if (kbo.data) return kbo.data;
-    if (!kbo.loading) {
-      kbo.loading = kbo.ctx.loadStats().then((d) => {
+  async function ensureData(targetSeason = "") {
+    const key = !targetSeason || targetSeason === kbo.latestSeason ? "latest" : String(targetSeason);
+    if (kbo.cache[key]) {
+      if (kbo.data !== kbo.cache[key]) {
+        kbo.data = kbo.cache[key];
+        index(kbo.data);
+      }
+      return kbo.cache[key];
+    }
+    if (!kbo.loading[key]) {
+      const arg = key === "latest" ? "" : key;
+      kbo.loading[key] = kbo.ctx.loadStats(arg).then((d) => {
         if (!d || !d.hitters) throw new Error("기록 파일이 없습니다");
+        kbo.cache[key] = d;
+        if (key === "latest" && d.season) kbo.cache[String(d.season)] = d;
         kbo.data = d;
         index(d);
         return d;
-      }).finally(() => { kbo.loading = null; });
+      }).finally(() => { delete kbo.loading[key]; });
     }
-    return kbo.loading;
+    return kbo.loading[key];
+  }
+
+  function seasonControlHtml() {
+    if (kbo.seasons.length > 1) {
+      return `<select class="lab-season" aria-label="시즌">${kbo.seasons
+        .map((y) => `<option value="${esc(y)}" ${y === kbo.season ? "selected" : ""}>${esc(y)} 시즌</option>`)
+        .join("")}</select>`;
+    }
+    return `<span class="lab-season-label">${kbo.data ? `${esc(kbo.data.season)} 정규시즌` : ""}</span>`;
+  }
+
+  function teamOptionsHtml() {
+    const teams = (typeof kbo.ctx.teams === "function" ? kbo.ctx.teams() : []) || [];
+    const favs = kbo.ctx.favorites();
+    return `<option value="">전체 구단</option>` + teams
+      .map((t) => {
+        const labelText = `${favs.has(t.id) ? "★ " : ""}${t.short || t.name}`;
+        return `<option value="${esc(t.id)}" ${kbo.team === t.id ? "selected" : ""}>${esc(labelText)}</option>`;
+      })
+      .join("");
   }
 
   function eligible(group, p, cat) {
@@ -200,7 +241,7 @@
           <button type="button" data-group="hitters" class="${group === "hitters" ? "active" : ""}">타자</button>
           <button type="button" data-group="pitchers" class="${group === "pitchers" ? "active" : ""}">투수</button>
         </div>
-        <span class="lab-season-label">${kbo.data ? `${esc(kbo.data.season)} 정규시즌` : ""}</span>
+        <div class="lab-season-slot">${seasonControlHtml()}</div>
       </div>
       <div class="lab-search">
         <input type="search" class="lab-search-input" placeholder="KBO 선수 검색" value="${esc(kbo.query)}" autocomplete="off" />
@@ -213,6 +254,7 @@
         <button type="button" class="lab-pill ${kbo.pool === "qualified" ? "active" : ""}" data-pool="qualified">규정${group === "hitters" ? "타석" : "이닝"}</button>
         <button type="button" class="lab-pill ${kbo.pool === "all" ? "active" : ""}" data-pool="all">전체 선수</button>
         <button type="button" class="lab-pill ${kbo.favOnly ? "active" : ""}" data-fav="1"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg>응원팀만</button>
+        <select class="lab-team-select ${kbo.team ? "active" : ""}" aria-label="구단별 필터">${teamOptionsHtml()}</select>
       </div>
       <div class="lab-table" aria-live="polite"><div class="lab-loading">KBO 기록을 불러오는 중…</div></div>
       <p class="lab-foot">${kbo.data
@@ -225,32 +267,37 @@
 
   async function renderTable() {
     const box = kbo.root.querySelector(".lab-table");
+    const wantSeason = kbo.season;
     try {
-      await ensureData();
+      await ensureData(wantSeason);
     } catch (err) {
       box.innerHTML = `<div class="lab-empty">KBO 기록을 불러오지 못했습니다 (${esc(err.message)}). 지금 수집 후 다시 열어 주세요.</div>`;
       return;
     }
-    const seasonLabel = kbo.root.querySelector(".lab-season-label");
-    if (seasonLabel && !seasonLabel.textContent && kbo.data) {
-      seasonLabel.textContent = `${kbo.data.season} 정규시즌`;
-      const foot = kbo.root.querySelector(".lab-foot");
-      if (foot) {
-        foot.textContent = `기록: KBO 공식 기록실 · ${kbo.data.season} 정규시즌 · ${kbo.data.updated_kst || ""} 수집 · 선수를 누르면 상세 카드`;
-      }
+    if (wantSeason && kbo.season !== wantSeason) return;
+    const seasonSlot = kbo.root.querySelector(".lab-season-slot");
+    if (seasonSlot && (!seasonSlot.textContent.trim() || (kbo.seasons.length > 1 && !seasonSlot.querySelector("select")))) {
+      seasonSlot.innerHTML = seasonControlHtml();
+      bindSeasonSelect();
+    }
+    const foot = kbo.root.querySelector(".lab-foot");
+    if (foot && kbo.data) {
+      foot.textContent = `기록: KBO 공식 기록실 · ${kbo.data.season} 정규시즌 · ${kbo.data.updated_kst || ""} 수집 · 선수를 누르면 상세 카드`;
     }
     const group = kbo.group;
     const cat = CATS[group].find((c) => c[0] === kbo.cat[group]) || CATS[group][0];
     const [col, l, asc] = cat;
     const favs = kbo.ctx.favorites();
     let rows = kbo.players[group].filter((p) => eligible(group, p, cat));
-    if (kbo.favOnly) rows = rows.filter((p) => favs.has(p.team));
+    if (kbo.team) rows = rows.filter((p) => p.team === kbo.team);
+    else if (kbo.favOnly) rows = rows.filter((p) => favs.has(p.team));
     rows.sort((a, b) => {
       const d = num(stat(a, col)) - num(stat(b, col));
       return asc ? d : -d;
     });
     if (!rows.length) {
-      box.innerHTML = `<div class="lab-empty">${kbo.favOnly ? "응원팀 선수 중 " : ""}해당 기록이 있는 선수가 없습니다.</div>`;
+      const scope = kbo.team ? `${teamName(kbo.team)} 선수 중 ` : kbo.favOnly ? "응원팀 선수 중 " : "";
+      box.innerHTML = `<div class="lab-empty">${esc(scope)}해당 기록이 있는 선수가 없습니다.${kbo.pool === "qualified" ? " (전체 선수를 눌러 확인해 보세요)" : ""}</div>`;
       return;
     }
     let rank = 0, prev = null;
@@ -270,7 +317,8 @@
         </button>`;
     }).join("");
     const more = rows.length > kbo.shown ? `<button type="button" class="lab-more">더보기 (${rows.length - kbo.shown}명 더)</button>` : "";
-    box.innerHTML = `<div class="lab-count">${esc(kbo.data.season)} 시즌 · ${kbo.pool === "all" ? "전체" : "규정"} ${rows.length}명 · ${esc(l)} 순</div>${html}${more}`;
+    const teamTag = kbo.team ? ` · ${teamName(kbo.team)}` : kbo.favOnly ? " · 응원팀" : "";
+    box.innerHTML = `<div class="lab-count">${esc(kbo.data.season)} 시즌${esc(teamTag)} · ${kbo.pool === "all" ? "전체" : "규정"} ${rows.length}명 · ${esc(l)} 순</div>${html}${more}`;
     box.querySelectorAll(".lab-row").forEach((b) => b.addEventListener("click", () => openCard(Number(b.dataset.pid), b.dataset.group)));
     box.querySelector(".lab-more")?.addEventListener("click", () => { kbo.shown += 50; renderTable(); });
   }
@@ -280,10 +328,29 @@
     root.querySelectorAll(".lab-cats .filter-chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === kbo.cat[kbo.group]));
     root.querySelectorAll("[data-pool]").forEach((b) => b.classList.toggle("active", b.dataset.pool === kbo.pool));
     root.querySelector("[data-fav]")?.classList.toggle("active", kbo.favOnly);
+    const sel = root.querySelector(".lab-team-select");
+    if (sel) {
+      sel.value = kbo.team;
+      sel.classList.toggle("active", Boolean(kbo.team));
+    }
+  }
+
+  function bindSeasonSelect() {
+    const sel = kbo.root?.querySelector(".lab-season");
+    if (!sel || sel.dataset.bound) return;
+    sel.dataset.bound = "1";
+    sel.addEventListener("change", () => {
+      kbo.season = sel.value;
+      kbo.shown = 30;
+      const box = kbo.root.querySelector(".lab-table");
+      if (box) box.innerHTML = `<div class="lab-loading">${esc(kbo.season)} 시즌 기록을 불러오는 중…</div>`;
+      renderTable();
+    });
   }
 
   function bindMain() {
     const root = kbo.root;
+    bindSeasonSelect();
     root.querySelectorAll(".lab-seg button").forEach((b) => b.addEventListener("click", () => {
       kbo.group = b.dataset.group;
       kbo.shown = 30;
@@ -305,6 +372,15 @@
     }));
     root.querySelector("[data-fav]").addEventListener("click", () => {
       kbo.favOnly = !kbo.favOnly;
+      if (kbo.favOnly) kbo.team = "";
+      kbo.shown = 30;
+      syncControls();
+      renderTable();
+    });
+    root.querySelector(".lab-team-select")?.addEventListener("change", (e) => {
+      kbo.team = e.target.value;
+      if (kbo.team) kbo.favOnly = false;
+      kbo.shown = 30;
       syncControls();
       renderTable();
     });
@@ -460,7 +536,7 @@
         const link = document.createElement("link");
         link.id = "lab-style";
         link.rel = "stylesheet";
-        link.href = "./lab.css?v=3";
+        link.href = "./lab.css?v=4";
         document.head.appendChild(link);
       }
       render();

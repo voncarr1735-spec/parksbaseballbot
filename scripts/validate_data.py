@@ -503,9 +503,86 @@ def validate_kbo_stats(kbo_ids: set[str]) -> None:
         '<select name="x$ddlTeam"><option value="">팀</option><option selected="selected" value="HT">KIA</option></select>'
     )
     assert form == {"__VIEWSTATE": "a&b", "x$ddlTeam": "HT"}, form
+
+    # Verify KBO box-score highlights extractor (starter + key batters)
+    kbo_bx = {
+        "arrPitcher": [
+            {
+                "table": json.dumps({
+                    "headers": [{"row": [{"Text": h} for h in ["선수명", "등판", "결과", "이닝", "삼진", "실점", "자책"]]}],
+                    "rows": [{"row": [{"Text": v} for v in ["원태인", "선발", "승", "7", "7", "0", "0"]]}],
+                }),
+            },
+            {
+                "table": json.dumps({
+                    "headers": [{"row": [{"Text": h} for h in ["선수명", "등판", "결과", "이닝", "삼진", "실점", "자책"]]}],
+                    "rows": [{"row": [{"Text": v} for v in ["박세웅", "선발", "패", "6", "5", "3", "2"]]}],
+                }),
+            },
+        ],
+        "arrHitter": [
+            {
+                "table1": json.dumps({"rows": [{"row": [{"Text": "3"}, {"Text": "1루"}, {"Text": "디아즈"}]}]}),
+                "table2": json.dumps({"rows": [{"row": [{"Text": "좌홈"}, {"Text": "중안"}]}]}),
+                "table3": json.dumps({"rows": [{"row": [{"Text": "4"}, {"Text": "2"}, {"Text": "3"}, {"Text": "1"}, {"Text": "0.310"}]}]}),
+            },
+            {
+                "table1": json.dumps({"rows": [{"row": [{"Text": "1"}, {"Text": "중견"}, {"Text": "황성빈"}]}]}),
+                "table2": json.dumps({"rows": [{"row": [{"Text": "삼진"}, {"Text": "유땅"}]}]}),
+                "table3": json.dumps({"rows": [{"row": [{"Text": "4"}, {"Text": "0"}, {"Text": "0"}, {"Text": "0"}, {"Text": "0.280"}]}]}),
+            },
+        ],
+    }
+    kbo_hl = bot._extract_kbo_box_highlights(kbo_bx)
+    assert kbo_hl["away"]["sp"] == "원태인 7이닝 무실점 7K (승)", kbo_hl
+    assert kbo_hl["home"]["sp"] == "박세웅 6이닝 3실점(2자책) 5K (패)", kbo_hl
+    assert kbo_hl["away"]["batters"] == ["디아즈 4타수 2안타(1홈런) 3타점"], kbo_hl
+    assert kbo_hl["home"]["batters"] == [], kbo_hl
+
+    # Verify MLB box-score highlights extractor (uses player_names token for auto Korean translation)
+    mlb_bx = {
+        "teams": {
+            "away": {
+                "pitchers": [808967],
+                "batters": [660271],
+                "players": {
+                    "ID808967": {
+                        "person": {"id": 808967, "fullName": "Yoshinobu Yamamoto"},
+                        "stats": {"pitching": {"inningsPitched": "7.0", "runs": 0, "earnedRuns": 0, "strikeOuts": 7, "wins": 1}},
+                    },
+                    "ID660271": {
+                        "person": {"id": 660271, "fullName": "Shohei Ohtani"},
+                        "stats": {"batting": {"atBats": 4, "hits": 3, "homeRuns": 1, "rbi": 2, "runs": 2, "doubles": 1, "triples": 0}},
+                    },
+                },
+            },
+            "home": {"pitchers": [], "batters": [], "players": {}},
+        }
+    }
+    mlb_hl = bot._extract_mlb_box_highlights(mlb_bx)
+    assert "7.0이닝 무실점 7K (승)" in mlb_hl["away"]["sp"] and "⟦mlb|808967|" in mlb_hl["away"]["sp"], mlb_hl
+    assert "4타수 3안타(1홈런) 2타점" in mlb_hl["away"]["batters"][0], mlb_hl
+
+    # Verify automatic prior-season archiving in write_kbo_stats (2026 -> 2027 rollover)
+    tmp_dir = ROOT / "scripts" / ".tmp_kbo_archive"
+    tmp_dir.mkdir(exist_ok=True)
+    try:
+        base_file = tmp_dir / "kbo_stats.json"
+        s2026 = {"season": "2026", "hitters": {"cols": ["AVG"], "rows": [[1, "홍길동", "kbo-kia", 0.3]]}, "pitchers": {"cols": ["ERA"], "rows": [[2, "김투수", "kbo-lg", 2.5]]}, "qualified_hitters": [1], "qualified_pitchers": [2]}
+        s2027 = {"season": "2027", "hitters": {"cols": ["AVG"], "rows": [[1, "홍길동", "kbo-kia", 0.35]]}, "pitchers": {"cols": ["ERA"], "rows": [[2, "김투수", "kbo-lg", 2.1]]}, "qualified_hitters": [1], "qualified_pitchers": [2]}
+        assert bot.write_kbo_stats(s2026, base_file) is None
+        archived = bot.write_kbo_stats(s2027, base_file)
+        assert archived == tmp_dir / "kbo_stats_2026.json" and archived.exists(), archived
+        saved_2027 = json.loads(base_file.read_text(encoding="utf-8"))
+        assert saved_2027.get("seasons") == ["2027", "2026"], saved_2027.get("seasons")
+    finally:
+        for child in tmp_dir.glob("*"):
+            child.unlink(missing_ok=True)
+        tmp_dir.rmdir()
+
     print(
         f"[OK] docs/kbo_stats.json validated ({data['season']}: {len(data['hitters']['rows'])} hitters, "
-        f"{len(data['pitchers']['rows'])} pitchers) and KBO record parser verified"
+        f"{len(data['pitchers']['rows'])} pitchers), box highlights & season archiving verified"
     )
 
 

@@ -295,6 +295,7 @@
     ctx: null,
     root: null,
     season: defaultSeason,
+    seasonPicked: false,
     group: "hitting",
     cat: { hitting: "ops", pitching: "era" },
     pool: "qualified",
@@ -406,6 +407,15 @@
       favOnly !== lab.favOnly ||
       shown !== lab.shown
     ) return; // 그 사이 다른 버튼을 누름
+    // 개막 전(3월 초 등)에 새 시즌 기록이 아직 비어 있으면 자동으로 직전 시즌으로 전환
+    if (!list.length && !lab.seasonPicked && season === defaultSeason && season > 2024) {
+      lab.season = season - 1;
+      lab.seasonPicked = true;
+      const sel = lab.root.querySelector(".lab-season");
+      if (sel) sel.value = String(lab.season);
+      renderTable();
+      return;
+    }
     const [, label, block, field, asc, f] = cat;
     const favs = lab.ctx.favorites();
     let rows = list.filter((p) => sortValue(p[block][field], f) !== null);
@@ -476,6 +486,7 @@
     );
     root.querySelector(".lab-season").addEventListener("change", (e) => {
       lab.season = Number(e.target.value);
+      lab.seasonPicked = true;
       lab.shown = 30;
       render();
     });
@@ -1022,7 +1033,7 @@
         const link = document.createElement("link");
         link.id = "lab-style";
         link.rel = "stylesheet";
-        link.href = "./lab.css?v=3";
+        link.href = "./lab.css?v=4";
         document.head.appendChild(link);
       }
       fetch("./player_names_ko.json", { cache: "no-cache" })

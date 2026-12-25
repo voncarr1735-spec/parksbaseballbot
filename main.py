@@ -1780,19 +1780,120 @@ def _mlb_note_and_box(g: dict[str, Any], state: str, pk: Any) -> tuple[str, dict
     return note, box
 
 
+def _format_pitcher_line(name: str, ip: str, r: int | None, er: int | None, so: int | None, dec: str = "") -> str:
+    """Format a compact Korean starter line: '원태인 7이닝 무실점 7K (승)'."""
+    parts = [name]
+    if ip:
+        parts.append(f"{ip}이닝")
+    if r is not None:
+        if r == 0:
+            parts.append("무실점")
+        elif er is not None and er != r:
+            parts.append(f"{r}실점({er}자책)")
+        else:
+            parts.append(f"{r}실점")
+    if so is not None and so > 0:
+        parts.append(f"{so}K")
+    if dec:
+        parts.append(f"({dec})")
+    return " ".join(parts)
+
+
+def _format_batter_line(name: str, ab: int, h: int, hr: int, rbi: int, r: int) -> str:
+    """Format a compact Korean key-batter line: '디아즈 4타수 2안타(1홈런) 3타점'."""
+    hit_part = f"{ab}타수 {h}안타" if ab > 0 else f"{h}안타"
+    if hr > 0:
+        hit_part += f"({hr}홈런)"
+    extras = []
+    if rbi > 0:
+        extras.append(f"{rbi}타점")
+    if r > 0 and not extras:
+        extras.append(f"{r}득점")
+    return " ".join([name, hit_part, *extras])
+
+
+def _extract_mlb_box_highlights(bx: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Extract starter pitcher + top 3 key batters per team from MLB /game/{pk}/boxscore."""
+    teams = bx.get("teams") or {}
+    out: dict[str, dict[str, Any]] = {}
+    for side in ("away", "home"):
+        t = teams.get(side) or {}
+        players = t.get("players") or {}
+        pitcher_ids = t.get("pitchers") or []
+        sp_line = ""
+        if pitcher_ids:
+            p0 = players.get(f"ID{pitcher_ids[0]}") or {}
+            person = p0.get("person") or {}
+            st = (p0.get("stats") or {}).get("pitching") or {}
+            ip = str(st.get("inningsPitched") or "").strip()
+            pname = player_names.token("mlb", person.get("id"), person.get("fullName"))
+            if pname and ip:
+                dec = "승" if st.get("wins") else "패" if st.get("losses") else ""
+                sp_line = _format_pitcher_line(
+                    pname, ip, _to_int(st.get("runs")), _to_int(st.get("earnedRuns")), _to_int(st.get("strikeOuts")), dec
+                )
+
+        batter_scored: list[tuple[float, str]] = []
+        for bid in t.get("batters") or []:
+            bp = players.get(f"ID{bid}") or {}
+            person = bp.get("person") or {}
+            st = (bp.get("stats") or {}).get("batting") or {}
+            ab = _to_int(st.get("atBats")) or 0
+            h = _to_int(st.get("hits")) or 0
+            hr = _to_int(st.get("homeRuns")) or 0
+            rbi = _to_int(st.get("rbi")) or 0
+            r = _to_int(st.get("runs")) or 0
+            d2 = _to_int(st.get("doubles")) or 0
+            d3 = _to_int(st.get("triples")) or 0
+            if hr < 1 and h < 2 and rbi < 2:
+                continue
+            bname = player_names.token("mlb", person.get("id"), person.get("fullName"))
+            if not bname:
+                continue
+            score = hr * 4.0 + rbi * 2.0 + h * 1.5 + d2 * 0.6 + d3 * 1.2 + r * 0.4
+            batter_scored.append((score, _format_batter_line(bname, ab, h, hr, rbi, r)))
+
+        batter_scored.sort(key=lambda x: -x[0])
+        batters = [line for _, line in batter_scored[:3]]
+        if sp_line or batters:
+            out[side] = {"sp": sp_line, "batters": batters}
+    return out
+
+
+def attach_mlb_box(card: dict[str, Any]) -> None:
+    """Attach starter pitcher + key batters summary to a live/final MLB score card."""
+    pk = card.get("_mlb_pk")
+    if not pk or card.get("state") not in ("live", "final"):
+        return
+    try:
+        resp = HTTP_SESSION.get(
+            f"https://statsapi.mlb.com/api/v1/game/{pk}/boxscore",
+            headers={"User-Agent": USER_AGENT},
+            timeout=7,
+        )
+        if not resp.ok:
+            return
+        hl = _extract_mlb_box_highlights(resp.json() or {})
+        if hl:
+            card.setdefault("box", {"notes": []})["highlights"] = hl
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] MLB boxscore fetch failed ({pk}): {exc}", file=sys.stderr)
+
+
 def fetch_mlb_official_scores(
     now_utc: datetime, team_short_by_id: dict[str, str] | None = None
 ) -> list[dict[str, Any]]:
     """Fetch official MLB games/scores (Spring Training, Regular, Postseason) via MLB Stats API.
 
-    Covers yesterday and today in US Eastern time (DST-aware), so both last night's finals
-    and today's live/upcoming games are shown. Team names are Korean (docs/teams.json).
+    Covers yesterday, today, and tomorrow in US Eastern time (DST-aware), so last night's finals,
+    today's live/upcoming games, and tomorrow's probable starters are all shown.
     """
     team_short_by_id = team_short_by_id or {}
     now_et = now_utc.astimezone(US_ET)
     dates_to_check = [
         (now_et - timedelta(days=1)).strftime("%Y-%m-%d"),
         now_et.strftime("%Y-%m-%d"),
+        (now_et + timedelta(days=1)).strftime("%Y-%m-%d"),
     ]
     game_type_labels = {
         "S": "시범",
@@ -1851,6 +1952,7 @@ def fetch_mlb_official_scores(
 
                 games.append(
                     {
+                        "_mlb_pk": pk,
                         "date": date_str,
                         "game_type": game_type_labels.get(g.get("gameType", ""), ""),
                         "away_team": away_name,
@@ -1869,7 +1971,14 @@ def fetch_mlb_official_scores(
                     }
                 )
 
-    return sort_score_games(games)[:40]
+    ordered = sort_score_games(games)[:48]
+    targets = [c for c in ordered if c.get("state") in ("live", "final")]
+    if targets:
+        with ThreadPoolExecutor(max_workers=min(8, len(targets))) as pool:
+            list(pool.map(attach_mlb_box, targets))
+    for c in ordered:
+        c.pop("_mlb_pk", None)
+    return ordered
 
 
 # KBO 공식 홈페이지·스포츠나비는 봇 UA를 막을 수 있어 일반 브라우저 UA로 요청합니다(수집 1회당 각 2건).
@@ -1932,8 +2041,13 @@ def _kbo_game_to_card(g: dict[str, Any], team_short_by_id: dict[str, str]) -> di
         state, status, detail = "scheduled", "예정", ""
 
     sc_id = _to_int(g.get("GAME_SC_ID"))
+    sr_id = _to_int(g.get("SR_ID"))
     sc_name = str(g.get("GAME_SC_NM") or "").strip()
-    game_type = {0: "정규", 4: "시범"}.get(sc_id if sc_id is not None else -1) or sc_name.replace("경기", "")
+    game_type = (
+        {1: "시범", 3: "PS", 4: "와카", 5: "준PO", 7: "PO", 8: "KS", 9: "올스타"}.get(sr_id if sr_id is not None else -1)
+        or {0: "정규", 4: "시범"}.get(sc_id if sc_id is not None else -1)
+        or sc_name.replace("경기", "")
+    )
     header_no = _to_int(g.get("HEADER_NO")) or 0
     if header_no > 0:
         game_type = f"{game_type} DH{header_no}".strip()
@@ -2028,8 +2142,85 @@ def _kbo_table_rows(raw: Any) -> list[list[str]]:
     return out
 
 
+def _kbo_table_with_headers(raw: Any) -> tuple[list[str], list[list[str]]]:
+    """(header cells, body rows) from a KBO GameCenter JSON table."""
+    try:
+        obj = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return [], []
+    if not isinstance(obj, dict):
+        return [], []
+    headers: list[str] = []
+    for h in obj.get("headers") or []:
+        cells = [_strip_tags(str(c.get("Text") or "")) for c in (h.get("row") or []) if isinstance(c, dict)]
+        if cells:
+            headers = cells
+            break
+    rows = _kbo_table_rows(obj)
+    return headers, rows
+
+
+def _extract_kbo_box_highlights(bx: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Extract starter pitcher + top 3 key batters per team from KBO GetBoxScoreScroll."""
+    arr_h = bx.get("arrHitter") if isinstance(bx.get("arrHitter"), list) else []
+    arr_p = bx.get("arrPitcher") if isinstance(bx.get("arrPitcher"), list) else []
+    out: dict[str, dict[str, Any]] = {}
+    for idx, side in enumerate(("away", "home")):
+        sp_line = ""
+        if idx < len(arr_p) and isinstance(arr_p[idx], dict):
+            phdr, prows = _kbo_table_with_headers(arr_p[idx].get("table"))
+            if phdr and prows:
+                col_i = {name: i for i, name in enumerate(phdr)}
+                # Prefer row explicitly marked 선발, otherwise first pitcher row
+                i_role = col_i.get("등판", -1)
+                sp_row = next((r for r in prows if i_role >= 0 and i_role < len(r) and "선발" in r[i_role]), prows[0])
+                def pget(key: str) -> str:
+                    ci = col_i.get(key, -1)
+                    return sp_row[ci].strip() if 0 <= ci < len(sp_row) else ""
+
+                pname = pget("선수명")
+                ip = pget("이닝")
+                dec = pget("결과")
+                if pname and ip:
+                    sp_line = _format_pitcher_line(
+                        pname, ip, _to_int(pget("실점")), _to_int(pget("자책")), _to_int(pget("삼진")), dec
+                    )
+
+        batter_scored: list[tuple[float, str]] = []
+        if idx < len(arr_h) and isinstance(arr_h[idx], dict):
+            t1 = _kbo_table_rows(arr_h[idx].get("table1"))
+            t2 = _kbo_table_rows(arr_h[idx].get("table2"))
+            t3 = _kbo_table_rows(arr_h[idx].get("table3"))
+            for i in range(min(len(t1), len(t3))):
+                if len(t1[i]) < 3 or len(t3[i]) < 4:
+                    continue
+                bname = t1[i][2].strip()
+                if not bname or bname == "합계":
+                    continue
+                ab = _to_int(t3[i][0]) or 0
+                h = _to_int(t3[i][1]) or 0
+                rbi = _to_int(t3[i][2]) or 0
+                r = _to_int(t3[i][3]) or 0
+                hr = 0
+                if i < len(t2):
+                    for cell in t2[i]:
+                        for tok in cell.split():
+                            if re.search(r"홈$", tok):
+                                hr += 1
+                if hr < 1 and h < 2 and rbi < 2:
+                    continue
+                score = hr * 4.0 + rbi * 2.0 + h * 1.5 + r * 0.4
+                batter_scored.append((score, _format_batter_line(bname, ab, h, hr, rbi, r)))
+
+        batter_scored.sort(key=lambda x: -x[0])
+        batters = [line for _, line in batter_scored[:3]]
+        if sp_line or batters:
+            out[side] = {"sp": sp_line, "batters": batters}
+    return out
+
+
 def attach_kbo_box(card: dict[str, Any]) -> None:
-    """Add line score, R/H/E/B and game notes (결승타·홈런·실책…) to a live/final KBO card."""
+    """Add line score, R/H/E/B, starter/key-batter highlights, and game notes to a live/final KBO card."""
     gid = card.get("_kbo_gid") or ""
     if not gid or card.get("state") not in ("live", "final"):
         return
@@ -2077,6 +2268,9 @@ def attach_kbo_box(card: dict[str, Any]) -> None:
             for row in _kbo_table_rows(bx.get("tableEtc")):
                 if len(row) >= 2 and row[0] in KBO_BOX_NOTE_LABELS and row[1]:
                     box["notes"].append([row[0], row[1][:160]])
+            hl = _extract_kbo_box_highlights(bx)
+            if hl:
+                box["highlights"] = hl
     if card.get("note") and card.get("state") == "final":
         box["notes"].insert(0, ["승·패·세", card["note"]])
 
@@ -2084,7 +2278,7 @@ def attach_kbo_box(card: dict[str, Any]) -> None:
 def fetch_kbo_scores(
     now_utc: datetime, team_short_by_id: dict[str, str] | None = None
 ) -> list[dict[str, Any]]:
-    """Fetch yesterday/today KBO games (시범·정규·포스트시즌) from the KBO official site.
+    """Fetch yesterday/today/tomorrow KBO games (시범·정규·포스트시즌) from the KBO official site.
 
     Returns [] in the off-season or on any failure, so the dashboard falls back to its guide banner.
     """
@@ -2092,7 +2286,7 @@ def fetch_kbo_scores(
     now_kst = now_utc.astimezone(KST)
     games: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for day in (now_kst - timedelta(days=1), now_kst):
+    for day in (now_kst - timedelta(days=1), now_kst, now_kst + timedelta(days=1)):
         date_key = day.strftime("%Y%m%d")
         try:
             resp = HTTP_SESSION.post(
@@ -2365,7 +2559,7 @@ def attach_npb_box(card: dict[str, Any], team_short_by_id: dict[str, str] | None
 def fetch_npb_scores(
     now_utc: datetime, team_short_by_id: dict[str, str] | None = None
 ) -> list[dict[str, Any]]:
-    """Fetch yesterday/today NPB 1군 games (오픈전·정규·교류전·CS·일본시리즈) from スポーツナビ.
+    """Fetch yesterday/today/tomorrow NPB 1군 games (오픈전·정규·교류전·CS·일본시리즈) from スポーツナビ.
 
     Japan time equals KST. Returns [] in the off-season or on any failure.
     """
@@ -2373,7 +2567,7 @@ def fetch_npb_scores(
     now_kst = now_utc.astimezone(KST)
     games: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for day in (now_kst - timedelta(days=1), now_kst):
+    for day in (now_kst - timedelta(days=1), now_kst, now_kst + timedelta(days=1)):
         url = f"https://baseball.yahoo.co.jp/npb/schedule/?date={day.strftime('%Y-%m-%d')}"
         try:
             resp = HTTP_SESSION.get(url, headers={"User-Agent": SCORE_BROWSER_UA}, timeout=8)
@@ -3095,7 +3289,8 @@ def kbo_stats_due(now_kst: datetime, path: Path = KBO_STATS_PATH) -> bool:
         age_h = (now_kst.timestamp() - float(saved.get("updated_ts") or 0)) / 3600
     except Exception:  # noqa: BLE001 - 없는 파일·깨진 파일이면 새로 받음
         return True
-    ttl = KBO_STATS_OFFSEASON_TTL_HOURS if now_kst.month in (11, 12, 1, 2) else KBO_STATS_TTL_HOURS
+    is_offseason = now_kst.month in (11, 12, 1, 2) or (now_kst.month == 3 and now_kst.day < 20)
+    ttl = KBO_STATS_OFFSEASON_TTL_HOURS if is_offseason else KBO_STATS_TTL_HOURS
     return age_h >= ttl
 
 
@@ -3123,8 +3318,42 @@ def update_kbo_player_stats(catalog: dict[str, list[dict[str, Any]]], now_kst: d
     return data
 
 
-def write_kbo_stats(data: dict[str, Any], path: Path = KBO_STATS_PATH) -> None:
-    """One player per line keeps the file small and git diffs readable."""
+def _kbo_archived_seasons(base_path: Path = KBO_STATS_PATH) -> list[str]:
+    """List archived seasons found alongside docs/kbo_stats.json (e.g. docs/kbo_stats_2026.json)."""
+    found: set[str] = set()
+    for p in base_path.parent.glob(f"{base_path.stem}_*.json"):
+        m = re.fullmatch(rf"{re.escape(base_path.stem)}_(\d{{4}})\.json", p.name)
+        if m:
+            found.add(m.group(1))
+    return sorted(found, reverse=True)
+
+
+def write_kbo_stats(data: dict[str, Any], path: Path = KBO_STATS_PATH) -> Path | None:
+    """One player per line keeps the file small and git diffs readable.
+
+    When a newer season arrives, archives the previous season file as docs/kbo_stats_<season>.json
+    so users can switch between current and prior seasons in the KBO record room.
+    Returns the archive path if a new archive file was created.
+    """
+    archived_path: Path | None = None
+    new_season = str(data.get("season") or "")
+    if path.exists() and new_season.isdigit():
+        try:
+            old_raw = path.read_text(encoding="utf-8")
+            old_season = str(json.loads(old_raw).get("season") or "")
+            if old_season.isdigit() and old_season != new_season:
+                cand = path.with_name(f"{path.stem}_{old_season}.json")
+                if not cand.exists():
+                    cand.write_text(old_raw, encoding="utf-8")
+                    archived_path = cand
+                    print(f"[OK] Archived prior KBO stats season to {cand}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] Failed to archive prior KBO stats: {exc}", file=sys.stderr)
+
+    seasons = sorted({s for s in [new_season, *_kbo_archived_seasons(path)] if s.isdigit()}, reverse=True)
+    if seasons:
+        data = {**data, "seasons": seasons}
+
     head = {k: v for k, v in data.items() if k not in ("hitters", "pitchers")}
     parts = [json.dumps(head, ensure_ascii=False)[:-1]]
     for group in ("hitters", "pitchers"):
@@ -3132,6 +3361,7 @@ def write_kbo_stats(data: dict[str, Any], path: Path = KBO_STATS_PATH) -> None:
         rows = ",\n".join("    " + json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in g["rows"])
         parts.append(f',\n"{group}": {{\n  "cols": {json.dumps(g["cols"], ensure_ascii=False)},\n  "rows": [\n{rows}\n  ]\n}}')
     path.write_text("".join(parts) + "\n}\n", encoding="utf-8")
+    return archived_path
 
 
 def fetch_league_records(now_utc: datetime, catalog: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, Any]]:
@@ -3288,13 +3518,17 @@ MLB_ROSTER_NAMES_PER_RUN = 270  # 기록실용: 아직 한글명이 없는 MLB �
 def add_mlb_roster_names(found: dict[tuple[str, str], dict[str, str]], book: Any, now_utc: datetime) -> int:
     """Queue this season's MLB players without a Korean name (for the 📈 기록실 tab) behind the players already found."""
     season = now_utc.astimezone(US_ET).year if now_utc.astimezone(US_ET).month >= 3 else now_utc.astimezone(US_ET).year - 1
-    try:
-        data = _mlb_json(f"https://statsapi.mlb.com/api/v1/sports/1/players?season={season}&fields=people,id,fullName")
-    except Exception as exc:  # noqa: BLE001
-        print(f"[WARN] MLB roster for name translation failed: {exc}", file=sys.stderr)
-        return 0
+    people: list[dict[str, Any]] = []
+    for yr in (season, season - 1):
+        try:
+            data = _mlb_json(f"https://statsapi.mlb.com/api/v1/sports/1/players?season={yr}&fields=people,id,fullName")
+            people = data.get("people") or []
+            if people:
+                break
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] MLB roster for name translation failed ({yr}): {exc}", file=sys.stderr)
     added = 0
-    for p in data.get("people") or []:
+    for p in people:
         pid, name = str(p.get("id") or ""), str(p.get("fullName") or "").strip()
         if added >= MLB_ROSTER_NAMES_PER_RUN:
             break
@@ -3449,6 +3683,8 @@ def main() -> int:
         BackgroundCall(update_kbo_player_stats, catalog, now_kst) if kbo_stats_due(now_kst) else None
     )
 
+    kbo_stats_written_paths: list[Path] = [KBO_STATS_PATH]
+
     def finish_kbo_stats(wait_sec: float) -> bool:
         """Write docs/kbo_stats.json if the background fetch is done (waiting up to wait_sec). True when written."""
         nonlocal kbo_stats_call
@@ -3465,7 +3701,12 @@ def main() -> int:
         kbo_stats_call = None
         if not data:
             return False
-        write_kbo_stats(data)
+        archived = write_kbo_stats(data)
+        if archived is not None:
+            if archived not in publish_paths:
+                publish_paths.append(archived)
+            if archived not in kbo_stats_written_paths:
+                kbo_stats_written_paths.append(archived)
         print(
             f"[OK] KBO player stats saved: {data['season']} season, {len(data['hitters']['rows'])} hitters, "
             f"{len(data['pitchers']['rows'])} pitchers ({time.monotonic() - t0:.1f}s)."
@@ -3691,7 +3932,7 @@ def main() -> int:
         # 대시보드 게시는 이미 끝났고, KBO 기록만 아직 받는 중이면 조금 더 기다렸다가 따로 게시합니다.
         if finish_kbo_stats(max(5.0, 120.0 - (time.monotonic() - t0))):
             if publish:
-                git_publish([KBO_STATS_PATH], "chore: update KBO player stats")
+                git_publish(kbo_stats_written_paths, "chore: update KBO player stats")
         elif kbo_stats_call is not None:
             print("[WARN] KBO player stats still loading; keeping the previous file this run.", file=sys.stderr)
 

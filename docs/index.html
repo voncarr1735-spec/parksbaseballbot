@@ -953,6 +953,45 @@
     .box-line .rhe { font-weight: 700; color: var(--text); background: rgba(59, 130, 246, 0.08); }
     .box-line .rhe-first { border-left: 1px solid var(--border); }
     .box-line tr.is-fav .team { color: var(--gold); }
+    .box-hl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+    @media (max-width: 460px) { .box-hl { grid-template-columns: 1fr; } }
+    .box-hl-team {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+    .box-hl-team.is-fav { border-color: rgba(251, 191, 36, 0.45); }
+    .box-hl-name {
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .box-hl-row { color: var(--text); display: flex; gap: 5px; }
+    .box-hl-tag { color: #7dd3fc; font-weight: 700; flex: 0 0 auto; font-size: 0.7rem; }
+    .box-hl-tag.bat { color: #fbbf24; }
+    .dday-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #93c5fd;
+      font-size: 0.7rem;
+      font-weight: 800;
+      vertical-align: 1px;
+    }
     .box-notes {
       margin: 0 0 12px;
       display: grid;
@@ -1676,6 +1715,7 @@
       <h3 id="box-modal-title"></h3>
       <p class="box-sub" id="box-modal-sub"></p>
       <div class="box-line-wrap" id="box-line"></div>
+      <div class="box-hl hidden" id="box-highlights"></div>
       <dl class="box-notes" id="box-notes"></dl>
       <div class="modal-actions">
         <button class="btn-secondary" id="close-box-btn" type="button">닫기</button>
@@ -1699,9 +1739,11 @@
         desc: "시범경기(3월) 시작 시 공식 스코어 자동 연동 · 연습경기는 SOOP/구단 유튜브",
         label: "일정 보기 ↗",
         url: "https://www.koreabaseball.com/Schedule/Schedule.aspx",
+        campDate: "2027-01-25",
+        openDate: "2027-03-20",
       },
       MLB: {
-        title: "MLB 오프시즌",
+        title: "MLB 경기 일정",
         desc: "시범경기(Spring Training) 시작 시 공식 스코어 자동 연동",
         label: "MLB 일정 ↗",
         url: "https://www.mlb.com/scores",
@@ -1711,8 +1753,36 @@
         desc: "오픈전 시작 시 스코어 자동 연동 · 춘계캠프 연습경기는 공식 일정 확인",
         label: "NPB 일정 ↗",
         url: "https://npb.jp/games/",
+        openDate: "2027-03-26",
       },
     };
+
+    function kstTodayStr(offsetDays = 0) {
+      const d = new Date(Date.now() + 9 * 3600 * 1000 + offsetDays * 86400 * 1000);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function ddayFromKst(targetIso) {
+      if (!targetIso) return null;
+      const todayMs = Date.parse(`${kstTodayStr()}T00:00:00Z`);
+      const targetMs = Date.parse(`${targetIso}T00:00:00Z`);
+      if (!Number.isFinite(todayMs) || !Number.isFinite(targetMs)) return null;
+      return Math.round((targetMs - todayMs) / 86400000);
+    }
+
+    function relativeScoreWhen(g) {
+      const today = kstTodayStr(0);
+      const yest = kstTodayStr(-1);
+      const tom = kstTodayStr(1);
+      const mmdd = g.start_kst ? g.start_kst.slice(0, 5) : String(g.date || "").slice(5);
+      const hhmm = g.start_kst && g.start_kst.length >= 11 ? g.start_kst.slice(6, 11) : "";
+      const dayLabel =
+        mmdd === today.slice(5) ? "오늘"
+        : mmdd === tom.slice(5) ? "내일"
+        : mmdd === yest.slice(5) ? "어제"
+        : mmdd;
+      return g.state === "scheduled" && hhmm ? `${dayLabel} ${hhmm}` : dayLabel;
+    }
 
     const KBO_EMBLEMS = {
       "kbo-kia":     { label: "KIA",  bg: "#EA0029", ring: "#06141F", fg: "#FFFFFF", fs: 10 },
@@ -2157,13 +2227,7 @@
             const awayScore = hasScore ? String(g.away_score ?? "-") : "";
             const homeScore = hasScore ? String(g.home_score ?? "-") : "";
             const typeTag = g.game_type ? `[${escapeHtml(g.game_type)}] ` : "";
-            // 예정 경기는 한국시간 시작 시각, 나머지는 한국시간 날짜(구버전 데이터는 현지 날짜)
-            const when =
-              g.state === "scheduled" && g.start_kst
-                ? g.start_kst
-                : g.start_kst
-                  ? g.start_kst.slice(0, 5)
-                  : String(g.date || "").slice(5);
+            const when = relativeScoreWhen(g);
             const statusText = scoreStatusText(g);
             const statusCls = g.state === "live" ? "is-live" : g.state === "cancelled" ? "is-off" : "";
             let awayCls = "";
@@ -2180,7 +2244,7 @@
             return `
               <div class="score-card ${fav ? "is-fav" : ""} ${hasBox ? "has-box" : ""}"${boxAttrs}>
                 <div class="score-top">
-                  <span>${typeTag}${escapeHtml(when)}</span>
+                  <span>${fav ? FAV_STAR : ""}${typeTag}${escapeHtml(when)}</span>
                   <span class="score-status ${statusCls}">${escapeHtml(statusText)}</span>
                 </div>
                 <div class="score-line ${awayCls}">
@@ -2204,11 +2268,21 @@
       }
 
       const guide = CAMP_GUIDES[state.league];
+      const openLeft = ddayFromKst(guide.openDate);
+      const campLeft = ddayFromKst(guide.campDate);
+      const ddayPill = openLeft !== null && openLeft > 0 ? `<span class="dday-pill">개막 D-${openLeft}</span>` : "";
+      let descText = guide.desc;
+      if (openLeft !== null && openLeft > 0) {
+        const parts = [];
+        if (campLeft !== null && campLeft > 0) parts.push(`캠프 ${guide.campDate.slice(5).replace("-", "/")} (D-${campLeft})`);
+        parts.push(`2027 개막 ${guide.openDate.slice(5).replace("-", "/")}`);
+        descText = `${parts.join(" · ")} · ${guide.desc}`;
+      }
       strip.innerHTML = `
         <div class="status-banner">
           <div>
-            <strong>${escapeHtml(guide.title)}</strong><br />
-            <span>${escapeHtml(guide.desc)}</span>
+            <strong>${escapeHtml(guide.title)}</strong>${ddayPill}<br />
+            <span>${escapeHtml(descText)}</span>
           </div>
           <a class="status-link" ${linkAttrs(guide.url)}>${escapeHtml(guide.label)}</a>
         </div>
@@ -2998,8 +3072,8 @@
     // 각 리그 스크립트는 그 리그를 처음 고를 때만 불러옵니다.
     const LAB_LEAGUE_KEY = "baseball_dashboard_lab_league";
     const LABS = {
-      MLB: { src: "./mlb-lab.js?v=6", global: "MlbLab", rootId: "mlb-lab-root", catalog: "MLB" },
-      KBO: { src: "./kbo-lab.js?v=4", global: "KboLab", rootId: "kbo-lab-root", catalog: "KBO" },
+      MLB: { src: "./mlb-lab.js?v=7", global: "MlbLab", rootId: "mlb-lab-root", catalog: "MLB" },
+      KBO: { src: "./kbo-lab.js?v=5", global: "KboLab", rootId: "kbo-lab-root", catalog: "KBO" },
     };
     const labLoading = {};
 
@@ -3010,8 +3084,12 @@
           const t = (state.teamsCatalog[LABS[league].catalog] || []).find((x) => x.id === tid);
           return t ? t.short || t.name : "";
         },
+        teams: () => state.teamsCatalog[LABS[league].catalog] || [],
         favorites: () => new Set(state.favorites || []),
-        loadStats: () => fetchRepoJson("docs/kbo_stats.json", "./kbo_stats.json"),
+        loadStats: (season = "") => {
+          const file = season ? `kbo_stats_${season}.json` : "kbo_stats.json";
+          return fetchRepoJson(`docs/${file}`, `./${file}`);
+        },
       };
     }
 
@@ -3139,6 +3217,32 @@
       return `<table class="box-line"><thead><tr>${head.join("")}</tr></thead><tbody>${row("away", g.away_team, g.away_id)}${row("home", g.home_team, g.home_id)}</tbody></table>`;
     }
 
+    function renderBoxHighlights(g, box) {
+      const hl = box.highlights;
+      if (!hl || (!hl.away && !hl.home)) return "";
+      const favSet = new Set(state.favorites);
+      const sides = [
+        ["away", g.away_team, g.away_id],
+        ["home", g.home_team, g.home_id],
+      ];
+      return sides
+        .map(([side, name, teamId]) => {
+          const info = hl[side];
+          if (!info || (!info.sp && !(info.batters && info.batters.length))) return "";
+          const isFav = favSet.has(teamId);
+          const rows = [];
+          if (info.sp) {
+            rows.push(`<div class="box-hl-row"><span class="box-hl-tag">선발</span><span>${escapeHtml(info.sp)}</span></div>`);
+          }
+          for (const b of info.batters || []) {
+            rows.push(`<div class="box-hl-row"><span class="box-hl-tag bat">타격</span><span>${escapeHtml(b)}</span></div>`);
+          }
+          return `<div class="box-hl-team ${isFav ? "is-fav" : ""}"><div class="box-hl-name">${isFav ? FAV_STAR : ""}${escapeHtml(name)}</div>${rows.join("")}</div>`;
+        })
+        .filter(Boolean)
+        .join("");
+    }
+
     function openBoxModal(g, league) {
       if (!g) return;
       const box = g.box || {};
@@ -3160,11 +3264,16 @@
       lineWrap.innerHTML = lineHtml;
       lineWrap.classList.toggle("hidden", !lineHtml);
 
+      const hlWrap = document.getElementById("box-highlights");
+      const hlHtml = renderBoxHighlights(g, box);
+      hlWrap.innerHTML = hlHtml;
+      hlWrap.classList.toggle("hidden", !hlHtml);
+
       const notes = (Array.isArray(box.notes) ? box.notes : []).filter((n) => Array.isArray(n) && n[1]);
       const notesEl = document.getElementById("box-notes");
       if (notes.length) {
         notesEl.innerHTML = notes.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("");
-      } else if (lineHtml) {
+      } else if (lineHtml || hlHtml) {
         notesEl.innerHTML = "";
       } else {
         notesEl.innerHTML = `<div class="box-empty">${

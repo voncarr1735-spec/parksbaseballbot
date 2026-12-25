@@ -85,3 +85,5 @@
 .lab-seg button,.lab-tabs button{min-height:var(--tap-sm)}
 .lab-pill{min-height:36px;display:inline-flex;align-items:center;gap:4px}
 .lab-pill .ico{width:.95em;height:.95em;color:var(--gold)}
+.lab-team-select{min-height:36px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);border-radius:999px;padding:0 12px;font-size:.74rem;font-weight:600;cursor:pointer}
+.lab-team-select.active{border-color:var(--accent);color:#fff;background:var(--accent-soft)}
