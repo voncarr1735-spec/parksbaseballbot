@@ -560,7 +560,7 @@ def validate_kbo_stats(kbo_ids: set[str]) -> None:
         }
     }
     mlb_hl = bot._extract_mlb_box_highlights(mlb_bx)
-    assert "7.0이닝 무실점 7K (승)" in mlb_hl["away"]["sp"] and "⟦mlb|808967|" in mlb_hl["away"]["sp"], mlb_hl
+    assert "7.0이닝 무실점 7K (승)" in mlb_hl["away"]["sp"] and "⟦mlb:808967|" in mlb_hl["away"]["sp"], mlb_hl
     assert "4타수 3안타(1홈런) 2타점" in mlb_hl["away"]["batters"][0], mlb_hl
 
     # Verify automatic prior-season archiving in write_kbo_stats (2026 -> 2027 rollover)
