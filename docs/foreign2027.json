@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.23 (수) 20:40 KST",
-  "updated_ts": 1798026000,
+  "updated_kst": "2026.12.29 (화) 15:45 KST",
+  "updated_ts": 1798526734,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -146,10 +146,11 @@
         {
           "slot": "외국인 3",
           "role": "타자",
-          "name": "요나단 페라자",
-          "status": "보류·협상",
+          "name": "페어차일드",
+          "status": "신규",
           "amount": "-",
-          "note": "보류권 유지"
+          "note": "WBC 대만 대표 출신",
+          "source_url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9yWHJxaTBTSzJxaGkxeERfbmZLamdCYmRZVEU2c0xqcE02dUQxWW5weDc2cTUxWlppS3ZRdjliblVtcVUwTEpBUndiLVR0UmY3Zzd5UGxVRnlrbkZIN0JxOTUtTFY5d2NLOXc?oc=5"
         },
         {
           "slot": "아시아쿼터",
@@ -217,10 +218,11 @@
         {
           "slot": "외국인 2",
           "role": "투수",
-          "name": "물색 중",
-          "status": "미확정",
-          "amount": "-",
-          "note": "커티스 테일러 결별"
+          "name": "우드포드",
+          "status": "신규",
+          "amount": "$90만",
+          "note": "최대 총액 90만 달러 계약",
+          "source_url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5zVW9Eb25OeTVqOThMYWJTLVFyN2tIZWs2TFh2V1J0dWpIV1pCclZWUi1sQXJDWnk5cHoyT3NvQ2FDTmlUcnItVGRQanhxNnNoN2F5eVFuZWlWN05BNVNhQ3dqQUplUQ?oc=5"
         },
         {
           "slot": "외국인 3",
