@@ -580,9 +580,36 @@ def validate_kbo_stats(kbo_ids: set[str]) -> None:
             child.unlink(missing_ok=True)
         tmp_dir.rmdir()
 
+    # Verify YouTube outage fallback preserves previous channel videos and refreshes age_label
+    now_utc = datetime(2026, 12, 29, 7, 30, tzinfo=timezone.utc)
+    old_ts = datetime(2026, 12, 27, 7, 30, tzinfo=timezone.utc).timestamp()
+    new_ts = datetime(2026, 12, 29, 5, 30, tzinfo=timezone.utc).timestamp()
+    prev_yt = {
+        "KBO": [
+            {"title": "KIA 구영상", "link": "https://youtu.be/kia1", "team_id": "kbo-kia", "handle": "@kiatigers", "published_ts": old_ts, "age_label": "1시간 전"},
+            {"title": "LG 구영상", "link": "https://youtu.be/lg1", "team_id": "kbo-lg", "handle": "@lgtwins", "published_ts": old_ts, "age_label": "1시간 전"},
+        ],
+        "MLB": [
+            {"title": "MLB 영상", "link": "https://youtu.be/mlb1", "team_id": "", "handle": "@mlb", "published_ts": old_ts, "age_label": "1시간 전"},
+        ],
+        "NPB": [],
+    }
+    fresh_yt = {
+        "KBO": [
+            {"title": "KIA 신영상", "link": "https://youtu.be/kia2", "team_id": "kbo-kia", "handle": "@kiatigers", "published_ts": new_ts, "age_label": "2시간 전"},
+        ],
+        "MLB": [],
+        "NPB": [],
+    }
+    merged_yt = bot.merge_with_previous_youtube(fresh_yt, prev_yt, now_utc)
+    kbo_links = [v["link"] for v in merged_yt["KBO"]]
+    assert kbo_links == ["https://youtu.be/kia2", "https://youtu.be/lg1"], f"Bad KBO merge: {merged_yt['KBO']}"
+    assert merged_yt["KBO"][1]["age_label"] == "2일 전", f"age_label not refreshed: {merged_yt['KBO'][1]}"
+    assert [v["link"] for v in merged_yt["MLB"]] == ["https://youtu.be/mlb1"], f"MLB outage not preserved: {merged_yt['MLB']}"
+
     print(
         f"[OK] docs/kbo_stats.json validated ({data['season']}: {len(data['hitters']['rows'])} hitters, "
-        f"{len(data['pitchers']['rows'])} pitchers), box highlights & season archiving verified"
+        f"{len(data['pitchers']['rows'])} pitchers), box highlights, season archiving & YouTube fallback verified"
     )
 
 

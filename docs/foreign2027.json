@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO 외국인 · 아시아쿼터",
-  "updated_kst": "2026.12.29 (화) 15:45 KST",
-  "updated_ts": 1798526734,
+  "updated_kst": "2026.12.29 (화) 16:52 KST",
+  "updated_ts": 1798530720,
   "clubs": [
     {
       "team_id": "kbo-ssg",
@@ -146,10 +146,10 @@
         {
           "slot": "외국인 3",
           "role": "타자",
-          "name": "페어차일드",
+          "name": "스튜어트 페어차일드",
           "status": "신규",
-          "amount": "-",
-          "note": "WBC 대만 대표 출신",
+          "amount": "$80만",
+          "note": "WBC 대만 대표 · 계약금 $10만 · 연봉 $40만 · 옵션 $30만",
           "source_url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9yWHJxaTBTSzJxaGkxeERfbmZLamdCYmRZVEU2c0xqcE02dUQxWW5weDc2cTUxWlppS3ZRdjliblVtcVUwTEpBUndiLVR0UmY3Zzd5UGxVRnlrbkZIN0JxOTUtTFY5d2NLOXc?oc=5"
         },
         {
@@ -218,10 +218,10 @@
         {
           "slot": "외국인 2",
           "role": "투수",
-          "name": "우드포드",
+          "name": "제이크 우드포드",
           "status": "신규",
           "amount": "$90만",
-          "note": "최대 총액 90만 달러 계약",
+          "note": "MLB 7시즌 우완 · 계약금 $14만 · 연봉 $56만 · 옵션 $20만",
           "source_url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5zVW9Eb25OeTVqOThMYWJTLVFyN2tIZWs2TFh2V1J0dWpIV1pCclZWUi1sQXJDWnk5cHoyT3NvQ2FDTmlUcnItVGRQanhxNnNoN2F5eVFuZWlWN05BNVNhQ3dqQUplUQ?oc=5"
         },
         {

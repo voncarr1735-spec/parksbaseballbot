@@ -755,7 +755,8 @@ def collect_all_candidates_parallel(
         fa_urls.add(feed_cfg["url"])
         tasks.append(("KBO", feed_cfg, catalog.get("KBO", []), 25, None, 0))
 
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+    # YouTube RSS 서버의 간헐적 503/404 방지를 위해 동시 요청 수를 6개로 제한합니다.
+    with ThreadPoolExecutor(max_workers=6) as pool:
         future_map = {
             pool.submit(
                 fetch_feed_entries,
@@ -1543,12 +1544,27 @@ def fetch_raw_youtube_videos(
         return []
 
     rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={resolved_id}"
-    try:
-        resp = HTTP_SESSION.get(rss_url, headers={"User-Agent": USER_AGENT}, timeout=YOUTUBE_TIMEOUT)
-        resp.raise_for_status()
-        parsed = feedparser.parse(resp.content)
-    except Exception as exc:  # noqa: BLE001
-        print(f"[WARN] YouTube RSS fetch failed ({handle}): {exc}", file=sys.stderr)
+    parsed = None
+    last_exc: Exception | None = None
+    for attempt in range(3):
+        try:
+            resp = HTTP_SESSION.get(rss_url, headers={"User-Agent": USER_AGENT}, timeout=YOUTUBE_TIMEOUT)
+            if resp.status_code in (404, 429, 500, 502, 503, 504):
+                last_exc = RuntimeError(f"HTTP {resp.status_code}")
+                if attempt < 2:
+                    time.sleep(0.6 * (attempt + 1))
+                    continue
+                break
+            resp.raise_for_status()
+            parsed = feedparser.parse(resp.content)
+            last_exc = None
+            break
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if attempt < 2:
+                time.sleep(0.6 * (attempt + 1))
+    if parsed is None:
+        print(f"[WARN] YouTube RSS fetch failed ({handle}): {last_exc}", file=sys.stderr)
         return []
 
     videos: list[dict[str, Any]] = []
@@ -1620,7 +1636,8 @@ def collect_all_youtube_parallel(
         ("MLB", mlb_ch["name"], mlb_ch["handle"], "en", mlb_ch.get("channel_id") or None, None, 5, 60)
     )
 
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+    # YouTube RSS 서버의 간헐적 503/404 방지를 위해 동시 요청 수를 6개로 제한합니다.
+    with ThreadPoolExecutor(max_workers=6) as pool:
         future_map = {
             pool.submit(
                 fetch_raw_youtube_videos,
@@ -1673,6 +1690,82 @@ def collect_all_youtube_parallel(
                     v["translated"] = True
 
     return final_by_league
+
+
+def merge_with_previous_youtube(
+    fresh_by_league: dict[str, list[dict[str, Any]]],
+    prev_by_league: dict[str, list[dict[str, Any]]] | None,
+    now_utc: datetime,
+    favorite_ids: set[str] | None = None,
+) -> dict[str, list[dict[str, Any]]]:
+    """Preserve previously collected YouTube videos per channel/league when YouTube RSS has an outage (503/404)."""
+    if not prev_by_league:
+        return fresh_by_league
+    favorite_ids = favorite_ids or set()
+    limits = {"KBO": 10, "NPB": 12, "MLB": 8}
+    merged: dict[str, list[dict[str, Any]]] = {}
+
+    for league, limit in limits.items():
+        fresh = list(fresh_by_league.get(league) or [])
+        prev = list(prev_by_league.get(league) or [])
+        if not prev:
+            merged[league] = fresh[:limit]
+            continue
+
+        # KBO/NPB는 구단별 1영상, MLB는 채널·링크 기준으로 중복 제거하면서 누락 채널만 이전 목록에서 보완
+        seen_links = {str(v.get("link") or "") for v in fresh if v.get("link")}
+        seen_channels = {
+            (str(v.get("team_id") or ""), str(v.get("handle") or "").lower())
+            for v in fresh
+            if v.get("team_id") or v.get("handle")
+        }
+        kept_prev: list[dict[str, Any]] = []
+        for item in prev:
+            if not isinstance(item, dict) or not item.get("link"):
+                continue
+            link = str(item["link"])
+            ch_key = (str(item.get("team_id") or ""), str(item.get("handle") or "").lower())
+            if link in seen_links:
+                continue
+            if league in ("KBO", "NPB") and ch_key in seen_channels:
+                continue
+            # MLB는 새 영상이 이미 1건 이상 들어왔고 같은 채널이면 이전 캐시를 섞지 않음
+            if league == "MLB" and fresh and ch_key in seen_channels:
+                continue
+            copy_item = dict(item)
+            ts = float(copy_item.get("published_ts") or 0)
+            if ts > 0:
+                copy_item["age_label"] = format_relative_time(datetime.fromtimestamp(ts, tz=timezone.utc), now_utc)
+            kept_prev.append(copy_item)
+            seen_links.add(link)
+            if league in ("KBO", "NPB"):
+                seen_channels.add(ch_key)
+
+        combined = fresh + kept_prev
+        combined.sort(
+            key=lambda v: (
+                1 if v.get("team_id") in favorite_ids else 0,
+                float(v.get("published_ts") or 0.0),
+            ),
+            reverse=True,
+        )
+        merged[league] = combined[:limit]
+        if kept_prev:
+            print(
+                f"[INFO] Preserved {len(kept_prev)} previous {league} YouTube video(s) due to RSS outage "
+                f"(fresh={len(fresh)}, total={len(merged[league])})."
+            )
+    return merged
+
+
+def load_previous_youtube(path: Path = DEFAULT_DATA_OUTPUT) -> dict[str, list[dict[str, Any]]]:
+    """Read previously saved YouTube lists from docs/data.json as an outage fallback."""
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        yt = saved.get("youtube") if isinstance(saved, dict) else None
+        return yt if isinstance(yt, dict) else {}
+    except Exception:  # noqa: BLE001
+        return {}
 
 
 # MLB Stats API 팀 ID → docs/teams.json 팀 ID (한글 팀명·응원팀 표시용)
@@ -3774,7 +3867,9 @@ def main() -> int:
         )
 
         quick_news = quick_fut.result()
-        videos_by_league = yt_fut.result()
+        videos_by_league = merge_with_previous_youtube(
+            yt_fut.result(), load_previous_youtube(), now_utc, favorite_ids=favorite_set
+        )
         scores_by_league = scores_fut.result()
         records_by_league = records_fut.result()
 
