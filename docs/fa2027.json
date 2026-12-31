@@ -1,8 +1,8 @@
 {
   "active": true,
   "season": "2027 KBO FA",
-  "updated_kst": "2026.12.22 (화) 11:33 KST",
-  "updated_ts": 1797906784,
+  "updated_kst": "2027.01.01 (금) 01:21 KST",
+  "updated_ts": 1798734105,
   "non_applicants_note": "FA 미신청 6명: 서진용·김성현·한유섬(SSG), 박승욱(롯데), 이재원(한화), 최주환(키움)",
   "players": [
     {
@@ -119,14 +119,15 @@
       "grade": "A",
       "origin_team": "KT",
       "origin_team_id": "kbo-kt",
-      "status": "미계약",
-      "new_team": "",
-      "new_team_id": "",
-      "years": "",
-      "amount_eok": 0,
-      "amount_text": "-",
-      "detail": "협상 중",
-      "signed_date": ""
+      "status": "잔류",
+      "new_team": "KT",
+      "new_team_id": "kbo-kt",
+      "years": "4년",
+      "amount_eok": 20.0,
+      "amount_text": "최대 20억",
+      "detail": "KT와 4년 최대 20억 원 FA 잔류 계약",
+      "signed_date": "2027-01-01",
+      "source_url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBXSlVHNVFsdmpuT1NpdkRkNFBWYTE4azA0WjdqblhXQkdlQ3RTR193UzMzVjY1VXVNQzliRkw5WjJVMWVnY2Jxc1E3VmpXZmlJOVRKdzdrY1dOVVVLNGNuSmh2SEdKUGpScmNj0gFvQVVfeXFMTjZJNG15YXRpTmprNDVBYVpYVElHR2dJcTNFcVIzSHBlVzgzUDRkV3ZWZk4xZmRiNW1yakh5ekFOZnFCMEhXVGd6eE41ajRsSXNxYTkyU0MwOFVsbXZDekRqZzF1amI4YzNrdEpIRGZR?oc=5"
     },
     {
       "name": "배정대",
